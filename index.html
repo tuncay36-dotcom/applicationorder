@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sipariş Takip Paneli</title>
+  <title>Modern Mobil Web Uygulaması</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #f1f5f9;
+      --primary: #1a66ff;
+      --primary-light: #e8f0fe;
+      --primary-grad: linear-gradient(135deg, #1a66ff 0%, #3b82f6 100%);
+      --bg: #f4f7fb;
       --surface: #ffffff;
-      --text: #0f172a;
+      --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
-      --success: #16a34a;
-      --warning: #d97706;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -24,185 +24,282 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #cbd5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #dbeafe;
       color: var(--text);
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
 
-    /* Mobil Uygulama Çerçevesi */
-    .app-shell {
+    .app-container {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
     }
 
-    /* Üst Başlık */
-    .topbar {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 18px 20px 24px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-    }
-
-    .topbar-row {
+    /* Üst Bar */
+    .header {
+      background: var(--surface);
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .topbar h1 {
-      font-size: 1.15rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
     }
 
-    .badge-user {
-      background: rgba(255, 255, 255, 0.2);
-      padding: 4px 10px;
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    .admin-toggle {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
       border-radius: 20px;
       font-size: 0.8rem;
-    }
-
-    /* Arama Kutusu */
-    .search-box {
-      display: flex;
-      gap: 8px;
-    }
-
-    .search-box input {
-      flex: 1;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-box button {
-      background: #0f172a;
-      color: #fff;
-      border: none;
-      padding: 0 16px;
-      border-radius: 10px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* İçerik Alanı */
-    .content {
+    /* Sayfa İçeriği */
+    .main {
       flex: 1;
-      padding: 18px 16px 84px;
-      overflow-y: auto;
+      padding: 16px 16px 88px;
     }
 
-    .tab-page {
+    .page {
       display: none;
     }
 
-    .tab-page.active {
+    .page.active {
       display: block;
     }
 
-    /* 4'lü Hızlı Kategori Kutuları */
-    .quick-grid {
+    /* Üst Banner */
+    .hero-banner {
+      background: var(--primary-grad);
+      border-radius: 16px;
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(26, 102, 255, 0.25);
+    }
+
+    .hero-banner h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    /* 4'lü Özellik Kartları */
+    .feature-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
 
-    .quick-card {
+    .f-card {
       background: var(--surface);
-      padding: 14px;
       border-radius: 14px;
-      border: 1px solid var(--border);
+      padding: 14px;
+      box-shadow: var(--shadow);
       cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.8);
       transition: transform 0.15s;
     }
 
-    .quick-card:active {
+    .f-card:active {
       transform: scale(0.98);
     }
 
-    .quick-card h3 {
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-      color: var(--primary-dark);
+    .f-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
     }
 
-    .quick-card p {
+    .f-card h3 {
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+
+    .f-card p {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Duyuru Şeridi */
+    .notice-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+    }
+
+    .notice-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* Katalog / Hizmet Kartları */
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .item-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-info h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .item-info p {
       font-size: 0.8rem;
       color: var(--muted);
     }
 
-    /* Kartlar ve Sipariş Listesi */
-    .section-header {
-      font-size: 1rem;
+    .item-meta {
+      margin-top: 6px;
+      font-size: 0.82rem;
       font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      color: var(--primary);
     }
 
-    .order-card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .order-id {
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .status {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 10px;
+    .btn-action {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
       border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .status.shipping {
-      background: #fef3c7;
-      color: var(--warning);
+    /* Profil Ekranı */
+    .profile-header {
+      background: var(--primary-grad);
+      border-radius: 16px;
+      padding: 18px;
+      color: #fff;
+      margin-bottom: 14px;
     }
 
-    .status.delivered {
-      background: #dcfce7;
-      color: var(--success);
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
     }
 
-    .order-info {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.5;
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
     }
 
-    /* Yeni Sipariş Formu */
-    .form-card {
+    .p-stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .p-stat-lbl {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .list-menu {
       background: var(--surface);
-      padding: 16px;
       border-radius: 14px;
-      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .list-row {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Admin Paneli Formları */
+    .admin-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
     }
 
     .form-group {
@@ -211,233 +308,249 @@
 
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       margin-bottom: 4px;
+      color: var(--muted);
     }
 
     .form-group input,
-    .form-group select {
+    .form-group textarea {
       width: 100%;
-      padding: 10px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.9rem;
+      font-family: inherit;
     }
 
-    .btn-primary {
+    .btn-full {
       width: 100%;
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 12px;
+      padding: 11px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.95rem;
       cursor: pointer;
     }
 
-    /* Profil Özeti */
-    .profile-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+    .btn-delete {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .stat-box {
-      background: var(--surface);
-      padding: 16px;
-      border-radius: 14px;
-      text-align: center;
-      border: 1px solid var(--border);
-    }
-
-    .stat-box .num {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .stat-box .lbl {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .menu-list {
-      background: var(--surface);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .menu-item {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-    }
-
-    .menu-item:last-child {
-      border-bottom: none;
-    }
-
-    /* Alt Navigasyon Menüsü */
+    /* Alt Navigasyon (5 Sekme) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 0;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 0 10px;
+      z-index: 30;
     }
 
-    .nav-btn {
+    .nav-item {
       background: none;
       border: none;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      font-size: 0.75rem;
+      gap: 3px;
       color: var(--muted);
+      font-size: 0.7rem;
       cursor: pointer;
-      font-weight: 500;
     }
 
-    .nav-btn.active {
+    .nav-item.active {
       color: var(--primary);
       font-weight: 700;
     }
 
     .nav-icon {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
     }
   </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <!-- Üst Alan -->
-    <div class="topbar">
-      <div class="topbar-row">
-        <h1>Sipariş Takip</h1>
-        <span class="badge-user">Müşteri Paneli</span>
+  <div class="app-container">
+    <!-- Üst Başlık -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-dot">N</div>
+        <span>Portal Uygulaması</span>
       </div>
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Sipariş no ara (Örn: SP-1024)..." />
-        <button onclick="filterOrders()">Ara</button>
-      </div>
-    </div>
+      <button class="admin-toggle" onclick="openTab('admin')">Yönetim Paneli</button>
+    </header>
 
-    <!-- Ana İçerik -->
-    <div class="content">
+    <main class="main">
 
-      <!-- 1. Sekme: Ana Sayfa -->
-      <div id="tab-home" class="tab-page active">
-        <div class="quick-grid">
-          <div class="quick-card" onclick="switchTab('orders')">
-            <h3>Aktif Kargolar</h3>
-            <p>Yoldaki gönderileri izle</p>
+      <!-- 1. SEKME: ANA SAYFA -->
+      <section id="page-home" class="page active">
+        <div class="hero-banner">
+          <h2>Kurumsal Hizmet ve Katalog</h2>
+          <p>Hizmet paketlerini inceleyin, taleplerinizi kolayca oluşturun ve süreçlerinizi tek ekrandan yönetin.</p>
+        </div>
+
+        <div class="notice-box">
+          <span class="notice-tag">DUYURU</span>
+          <span id="liveNoticeText">Yeni dönem hizmet kataloğu ve destek saatleri güncellendi.</span>
+        </div>
+
+        <div class="feature-grid">
+          <div class="f-card" onclick="openTab('catalog')">
+            <div class="f-icon" style="background:#fef3c7;color:#d97706;">&#128188;</div>
+            <h3>Hizmetlerimiz</h3>
+            <p>Aktif paket ve çözümler</p>
           </div>
-          <div class="quick-card" onclick="switchTab('new')">
-            <h3>Yeni Sipariş</h3>
-            <p>Hızlı gönderi kaydı aç</p>
+          <div class="f-card" onclick="openTab('orders')">
+            <div class="f-icon" style="background:#e0e7ff;color:#4f46e5;">&#128203;</div>
+            <h3>Taleplerim</h3>
+            <p>Oluşturulan kayıtları gör</p>
           </div>
-          <div class="quick-card" onclick="switchTab('orders')">
-            <h3>Teslim Edilenler</h3>
-            <p>Geçmiş teslimat arşivi</p>
+          <div class="f-card" onclick="openTab('info')">
+            <div class="f-icon" style="background:#dcfce7;color:#16a34a;">&#128214;</div>
+            <h3>Bilgi Merkezi</h3>
+            <p>Sıkça sorulan sorular</p>
           </div>
-          <div class="quick-card" onclick="switchTab('profile')">
-            <h3>Adres & Destek</h3>
-            <p>Hesap ve iletişim bilgileri</p>
+          <div class="f-card" onclick="openTab('profile')">
+            <div class="f-icon" style="background:#fce7f3;color:#db2777;">&#128100;</div>
+            <h3>Hesabım</h3>
+            <p>Profil ve ayarlar</p>
           </div>
         </div>
 
-        <div class="section-header">
-          <span>Son Sipariş Hareketleri</span>
-        </div>
-        <div id="homeOrderList"></div>
-      </div>
+        <h3 class="section-title">Öne Çıkan Hizmetler</h3>
+        <div id="homeCatalogPreview"></div>
+      </section>
 
-      <!-- 2. Sekme: Tüm Siparişler -->
-      <div id="tab-orders" class="tab-page">
-        <div class="section-header">
-          <span>Tüm Siparişlerim</span>
-          <button onclick="resetFilter()" style="background:none;border:none;color:var(--primary);cursor:pointer;font-size:0.85rem;">Tümünü Göster</button>
+      <!-- 2. SEKME: BİLGİ MERKEZİ -->
+      <section id="page-info" class="page">
+        <h3 class="section-title">Kurumsal Bilgi ve Rehber</h3>
+        <div class="admin-card">
+          <h4 style="margin-bottom:6px;">Nasıl Çalışır?</h4>
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
+            Katalog bölümünden ihtiyacınıza uygun hizmeti seçerek talep oluşturabilirsiniz. Oluşturduğunuz tüm kayıtlar Taleplerim sekmesinde listelenir.
+          </p>
         </div>
-        <div id="allOrderList"></div>
-      </div>
+        <div class="admin-card">
+          <h4 style="margin-bottom:6px;">Müşteri Desteği</h4>
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
+            Hafta içi 09:00 - 18:00 saatleri arasında destek ekibimiz üzerinden bilgi alabilirsiniz.
+          </p>
+        </div>
+      </section>
 
-      <!-- 3. Sekme: Yeni Sipariş Kaydı -->
-      <div id="tab-new" class="tab-page">
-        <div class="section-header">
-          <span>Yeni Sipariş Oluştur</span>
+      <!-- 3. SEKME: TALEPLERİM -->
+      <section id="page-orders" class="page">
+        <h3 class="section-title">Oluşturulan Talepler</h3>
+        <div id="userOrdersList"></div>
+      </section>
+
+      <!-- 4. SEKME: KATALOG -->
+      <section id="page-catalog" class="page">
+        <h3 class="section-title">Tüm Hizmet ve Ürünler</h3>
+        <div id="fullCatalogList"></div>
+      </section>
+
+      <!-- 5. SEKME: PROFİL -->
+      <section id="page-profile" class="page">
+        <div class="profile-header">
+          <div class="profile-top">
+            <div>
+              <div style="font-weight:700;font-size:1.05rem;">Kullanıcı Hesabı</div>
+              <div style="font-size:0.8rem;opacity:0.85;">ID: #104920</div>
+            </div>
+            <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:12px;font-size:0.78rem;">Aktif Üye</span>
+          </div>
+          <div class="profile-stats">
+            <div>
+              <div class="p-stat-val" id="statCatalogCount">0</div>
+              <div class="p-stat-lbl">Katalog Öğesi</div>
+            </div>
+            <div>
+              <div class="p-stat-val" id="statOrderCount">0</div>
+              <div class="p-stat-lbl">Aktif Talep</div>
+            </div>
+          </div>
         </div>
-        <div class="form-card">
-          <form onsubmit="addOrder(event)">
+
+        <div class="list-menu">
+          <div class="list-row" onclick="openTab('orders')"><span>Talep Geçmişi</span><span>&rsaquo;</span></div>
+          <div class="list-row" onclick="openTab('info')"><span>Yardım Merkezi</span><span>&rsaquo;</span></div>
+          <div class="list-row" onclick="openTab('admin')"><span>Yönetim Panelini Aç</span><span>&rsaquo;</span></div>
+        </div>
+      </section>
+
+      <!-- YÖNETİM PANELİ (ADMIN) -->
+      <section id="page-admin" class="page">
+        <h3 class="section-title">Yönetim Paneli (İçerik & Katalog)</h3>
+
+        <!-- Duyuru Güncelleme -->
+        <div class="admin-card">
+          <h4 style="margin-bottom:10px;font-size:0.95rem;">Ana Sayfa Duyurusunu Düzenle</h4>
+          <div class="form-group">
+            <input type="text" id="adminNoticeInput" placeholder="Yeni duyuru metni yazın..." />
+          </div>
+          <button class="btn-full" onclick="updateNotice()">Duyuruyu Yayınla</button>
+        </div>
+
+        <!-- Yeni Katalog Öğesi Ekleme -->
+        <div class="admin-card">
+          <h4 style="margin-bottom:10px;font-size:0.95rem;">Yeni Hizmet / Ürün Ekle</h4>
+          <form onsubmit="addCatalogItem(event)">
             <div class="form-group">
-              <label>Ürün / Paket Adı</label>
-              <input type="text" id="productName" placeholder="Örn: Kablosuz Klavye Seti" required />
+              <label>Başlık</label>
+              <input type="text" id="itemTitle" placeholder="Örn: Kurumsal Web Tasarım" required />
             </div>
             <div class="form-group">
-              <label>Teslimat Şehri</label>
-              <input type="text" id="cityName" placeholder="Örn: İzmir / Balçova" required />
+              <label>Açıklama</label>
+              <input type="text" id="itemDesc" placeholder="Kısa hizmet açıklaması" required />
             </div>
             <div class="form-group">
-              <label>Kargo Durumu</label>
-              <select id="orderStatus">
-                <option value="shipping">Kargoda / Dağıtımda</option>
-                <option value="delivered">Teslim Edildi</option>
-              </select>
+              <label>Etiket / Kategori Bilgisi</label>
+              <input type="text" id="itemTag" placeholder="Örn: Standart Paket" required />
             </div>
-            <button type="submit" class="btn-primary">Siparişi Kaydet</button>
+            <button type="submit" class="btn-full">Kataloğa Ekle</button>
           </form>
         </div>
-      </div>
 
-      <!-- 4. Sekme: Profil -->
-      <div id="tab-profile" class="tab-page">
-        <div class="profile-stats">
-          <div class="stat-box">
-            <div class="num" id="totalCount">0</div>
-            <div class="lbl">Toplam Sipariş</div>
-          </div>
-          <div class="stat-box">
-            <div class="num" id="activeCount">0</div>
-            <div class="lbl">Yoldaki Kargo</div>
-          </div>
-        </div>
+        <h3 class="section-title">Mevcut Katalog Öğeleri</h3>
+        <div id="adminCatalogList"></div>
+      </section>
 
-        <div class="menu-list">
-          <div class="menu-item"><span>Kayıtlı Adreslerim</span><span>&rsaquo;</span></div>
-          <div class="menu-item"><span>Fatura Bilgileri</span><span>&rsaquo;</span></div>
-          <div class="menu-item"><span>Bildirim Ayarları</span><span>&rsaquo;</span></div>
-          <div class="menu-item"><span>Müşteri Hizmetleri</span><span>&rsaquo;</span></div>
-        </div>
-      </div>
-
-    </div>
+    </main>
 
     <!-- Alt Navigasyon -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <button class="nav-item active" data-page="home" onclick="openTab('home')">
         <span class="nav-icon">&#8962;</span>
         <span>Ana Sayfa</span>
       </button>
-      <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
-        <span class="nav-icon">&#128230;</span>
-        <span>Siparişler</span>
+      <button class="nav-item" data-page="info" onclick="openTab('info')">
+        <span class="nav-icon">&#128214;</span>
+        <span>Rehber</span>
       </button>
-      <button class="nav-btn" data-tab="new" onclick="switchTab('new')">
-        <span class="nav-icon">&#10133;</span>
-        <span>Yeni Kayıt</span>
+      <button class="nav-item" data-page="orders" onclick="openTab('orders')">
+        <span class="nav-icon">&#128203;</span>
+        <span>Talepler</span>
       </button>
-      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <button class="nav-item" data-page="catalog" onclick="openTab('catalog')">
+        <span class="nav-icon">&#128188;</span>
+        <span>Katalog</span>
+      </button>
+      <button class="nav-item" data-page="profile" onclick="openTab('profile')">
         <span class="nav-icon">&#128100;</span>
         <span>Hesabım</span>
       </button>
@@ -445,81 +558,121 @@
   </div>
 
   <script>
-    // Örnek Başlangıç Verileri
-    let orders = [
-      { id: "SP-1024", product: "Dizüstü Bilgisayar Standı", city: "İzmir", status: "shipping", date: "28.12.2026" },
-      { id: "SP-1023", product: "USB-C Çoklayıcı Adaptör", city: "İstanbul", status: "delivered", date: "25.12.2026" },
-      { id: "SP-1022", product: "Mekanik Oyuncu Klavyesi", city: "Ankara", status: "delivered", date: "20.12.2026" }
+    // Tarayıcı hafızasından (LocalStorage) veri yükleme
+    let catalog = JSON.parse(localStorage.getItem("app_catalog")) || [
+      { id: 1, title: "Web Arayüz Tasarımı", desc: "Mobil uyumlu modern sayfa kurulumu", tag: "Popüler" },
+      { id: 2, title: "Teknik Bakım Desteği", desc: "Aylık içerik ve hız optimizasyonu", tag: "Kurumsal" },
+      { id: 3, title: "SEO ve Alan Adı Ayarı", desc: "Arama motoru ve DNS yapılandırması", tag: "Hızlı Teslim" }
     ];
 
-    function renderOrders(list = orders) {
-      const homeEl = document.getElementById("homeOrderList");
-      const allEl = document.getElementById("allOrderList");
+    let orders = JSON.parse(localStorage.getItem("app_orders")) || [];
+    let noticeText = localStorage.getItem("app_notice") || "Yeni dönem hizmet kataloğu ve destek saatleri güncellendi.";
 
-      const createCard = (item) => `
-        <div class="order-card">
-          <div class="order-top">
-            <span class="order-id">${item.id} - ${item.product}</span>
-            <span class="status ${item.status}">
-              ${item.status === "shipping" ? "Kargoda" : "Teslim Edildi"}
-            </span>
+    function saveAll() {
+      localStorage.setItem("app_catalog", JSON.stringify(catalog));
+      localStorage.setItem("app_orders", JSON.stringify(orders));
+      localStorage.setItem("app_notice", noticeText);
+    }
+
+    function openTab(pageName) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+
+      document.getElementById("page-" + pageName).classList.add("active");
+      const navBtn = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+      if (navBtn) navBtn.classList.add("active");
+    }
+
+    function renderApp() {
+      document.getElementById("liveNoticeText").textContent = noticeText;
+      document.getElementById("adminNoticeInput").value = noticeText;
+
+      // Katalog kartları
+      const renderCard = (item) => `
+        <div class="item-card">
+          <div class="item-info">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+            <div class="item-meta">${item.tag}</div>
           </div>
-          <div class="order-info">
-            Teslimat Bölgesi: <strong>${item.city}</strong> &bull; Tarih: ${item.date}
-          </div>
+          <button class="btn-action" onclick="createOrder(${item.id})">Talep Et</button>
         </div>
       `;
 
-      homeEl.innerHTML = orders.slice(0, 2).map(createCard).join("");
-      allEl.innerHTML = list.length ? list.map(createCard).join("") : "<p style='color:#64748b;text-align:center;'>Eşleşen sipariş bulunamadı.</p>";
+      document.getElementById("homeCatalogPreview").innerHTML = catalog.slice(0, 2).map(renderCard).join("");
+      document.getElementById("fullCatalogList").innerHTML = catalog.map(renderCard).join("");
 
-      document.getElementById("totalCount").textContent = orders.length;
-      document.getElementById("activeCount").textContent = orders.filter(o => o.status === "shipping").length;
+      // Admin listesi
+      document.getElementById("adminCatalogList").innerHTML = catalog.map(item => `
+        <div class="item-card">
+          <div class="item-info">
+            <h4>${item.title}</h4>
+            <p>${item.desc} (${item.tag})</p>
+          </div>
+          <button class="btn-delete" onclick="deleteCatalogItem(${item.id})">Sil</button>
+        </div>
+      `).join("");
+
+      // Kullanıcı talepleri
+      const ordersEl = document.getElementById("userOrdersList");
+      ordersEl.innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="item-card">
+              <div class="item-info">
+                <h4>${o.title}</h4>
+                <p>Tarih: ${o.date}</p>
+                <div class="item-meta">Durum: ${o.status}</div>
+              </div>
+            </div>
+          `).join("")
+        : "<p style='text-align:center;color:#64748b;padding:24px 0;'>Henüz oluşturulmuş bir talebiniz yok.</p>";
+
+      // İstatistikler
+      document.getElementById("statCatalogCount").textContent = catalog.length;
+      document.getElementById("statOrderCount").textContent = orders.length;
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
-
-      document.getElementById("tab-" + tabName).classList.add("active");
-      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    function updateNotice() {
+      const val = document.getElementById("adminNoticeInput").value.trim();
+      if (!val) return;
+      noticeText = val;
+      saveAll();
+      renderApp();
+      alert("Duyuru güncellendi!");
     }
 
-    function addOrder(e) {
+    function addCatalogItem(e) {
       e.preventDefault();
-      const product = document.getElementById("productName").value.trim();
-      const city = document.getElementById("cityName").value.trim();
-      const status = document.getElementById("orderStatus").value;
-      const newId = "SP-" + (1025 + orders.length);
-      const today = new Date().toLocaleDateString("tr-TR");
+      const title = document.getElementById("itemTitle").value.trim();
+      const desc = document.getElementById("itemDesc").value.trim();
+      const tag = document.getElementById("itemTag").value.trim();
 
-      orders.unshift({ id: newId, product, city, status, date: today });
-      renderOrders();
+      catalog.unshift({ id: Date.now(), title, desc, tag });
+      saveAll();
+      renderApp();
       e.target.reset();
-      switchTab("orders");
     }
 
-    function filterOrders() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      switchTab("orders");
-      if (!query) {
-        renderOrders(orders);
-        return;
-      }
-      const filtered = orders.filter(o =>
-        o.id.toLowerCase().includes(query) ||
-        o.product.toLowerCase().includes(query) ||
-        o.city.toLowerCase().includes(query)
-      );
-      renderOrders(filtered);
+    function deleteCatalogItem(id) {
+      catalog = catalog.filter(item => item.id !== id);
+      saveAll();
+      renderApp();
     }
 
-    function resetFilter() {
-      document.getElementById("searchInput").value = "";
-      renderOrders(orders);
+    function createOrder(id) {
+      const item = catalog.find(c => c.id === id);
+      if (!item) return;
+      orders.unshift({
+        title: item.title,
+        date: new Date().toLocaleDateString("tr-TR"),
+        status: "Alındı / İnceleniyor"
+      });
+      saveAll();
+      renderApp();
+      openTab("orders");
     }
 
-    renderOrders();
+    renderApp();
   </script>
 
 </body>
