@@ -2,298 +2,829 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Testnet Sandbox Wallet & Faucet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Realm of Albion: Medieval England Tycoon</title>
+  <script src="https://telegram.org"></script>
   <style>
     :root {
-      --primary: #1a66ff;
-      --primary-grad: linear-gradient(135deg, #1a66ff 0%, #3b82f6 100%);
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
+      --bg-dark: #181a1b;
+      --wood-dark: #2c241d;
+      --wood-light: #4a3c31;
+      --gold: #f0c43c;
+      --gold-dark: #a67c1e;
+      --parchment: #efe5ce;
+      --parchment-dark: #d1c19f;
+      --text-dark: #241c14;
+      --green-btn: #2d6a3e;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #dbeafe;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg);
-      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: #fff;
+      height: 100vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
     }
 
-    /* Testnet Warning Banner */
-    .testnet-banner {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      padding: 10px 14px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: center;
-      border-bottom: 1px solid #fde68a;
+    /* Top HUD & Resource Bar */
+    .top-bar {
+      background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+      border-bottom: 3px solid var(--gold-dark);
+      padding: 8px 10px;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
 
-    .header {
-      background: var(--surface);
-      padding: 14px 18px;
+    .player-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--parchment);
     }
 
-    .header h1 {
-      font-size: 1.05rem;
-      color: var(--primary);
+    .player-badge {
+      background: rgba(0,0,0,0.45);
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dark);
+      font-weight: bold;
     }
 
-    .net-pill {
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .sync-status {
+      font-size: 11px;
+      color: #a5d6a7;
     }
 
-    .main {
-      flex: 1;
-      padding: 16px 16px 84px;
+    .resources {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
-    .page { display: none; }
-    .page.active { display: block; }
+    .res-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #6b5644;
+      border-radius: 8px;
+      padding: 5px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-    /* Balance Card */
-    .balance-card {
-      background: var(--primary-grad);
+    .res-val {
+      font-weight: 800;
+      font-size: 14px;
       color: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(26, 102, 255, 0.25);
     }
 
-    .balance-lbl { font-size: 0.82rem; opacity: 0.85; }
-    .balance-val { font-size: 1.8rem; font-weight: 700; margin: 6px 0 12px; }
+    .res-rate {
+      font-size: 10px;
+      color: #a5d6a7;
+    }
 
-    .btn-faucet {
-      background: #ffffff;
-      color: var(--primary);
-      border: none;
-      padding: 9px 16px;
+    /* Royal Advisor Banner */
+    .advisor-bar {
+      background: rgba(24, 26, 27, 0.94);
+      border-bottom: 2px solid var(--gold-dark);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--parchment);
+      z-index: 9;
+    }
+
+    .advisor-avatar {
+      background: var(--gold-dark);
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Main Village Map */
+    .map-container {
+      flex: 1;
+      position: relative;
+      background-color: #55823b;
+      background-image: url('PNG/Retina/Tile/medievalTile_57.png');
+      background-size: 64px 64px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .road-h {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 36px;
+      transform: translateY(-50%);
+      background-image: url('PNG/Retina/Tile/medievalTile_03.png');
+      background-size: 48px 36px;
+      background-color: #bfa172;
+      border-top: 2px solid #876c43;
+      border-bottom: 2px solid #876c43;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .road-v {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 36px;
+      transform: translateX(-50%);
+      background-image: url('PNG/Retina/Tile/medievalTile_04.png');
+      background-size: 36px 48px;
+      background-color: #bfa172;
+      border-left: 2px solid #876c43;
+      border-right: 2px solid #876c43;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Building Plots */
+    .plot {
+      position: relative;
+      z-index: 2;
+      background: rgba(30, 48, 20, 0.45);
+      border: 2px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .plot:active {
+      transform: scale(0.96);
+    }
+
+    .plot-farm {
+      background-image: url('PNG/Retina/Tile/medievalTile_43.png');
+      background-size: 64px 64px;
+    }
+
+    .building-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5));
+      margin-bottom: 4px;
+    }
+
+    .fallback-icon {
+      font-size: 44px;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
+    }
+
+    .plot-title {
+      background: rgba(24, 26, 27, 0.88);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 8px;
       border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      border: 1px solid var(--gold-dark);
+      text-align: center;
+    }
+
+    .plot-lv {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--wood-dark);
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+    }
+
+    .tap-hint {
+      font-size: 10px;
+      color: #fff;
+      background: rgba(0,0,0,0.5);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+
+    .float-text {
+      position: absolute;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      text-shadow: 1px 1px 2px #000;
+      pointer-events: none;
+      animation: floatUp 0.8s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-35px); }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: var(--wood-dark);
+      border-top: 3px solid var(--gold-dark);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px;
+      z-index: 10;
+    }
+
+    .nav-btn {
+      background: linear-gradient(180deg, #5c4b3c, #382d23);
+      border: 2px solid var(--gold-dark);
+      border-radius: 10px;
+      color: var(--parchment);
+      padding: 10px 4px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #b8860b, #7a5600);
+      color: #fff;
+      border-color: #fff;
+    }
+
+    /* Drawer Panel */
+    .drawer {
+      position: fixed;
+      bottom: 68px;
+      left: 0;
+      right: 0;
+      max-height: 56vh;
+      background: var(--parchment);
+      color: var(--text-dark);
+      border-top: 4px solid var(--wood-dark);
+      border-radius: 18px 18px 0 0;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 15;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.7);
+      display: none;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--parchment-dark);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--wood-dark);
+    }
+
+    .close-btn {
+      background: #9e2a2b;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: bold;
       cursor: pointer;
     }
 
     .card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .card h3 { font-size: 0.95rem; margin-bottom: 8px; }
-
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .form-group input {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 11px;
+      background: #faf5e8;
+      border: 2px solid var(--parchment-dark);
       border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tx-row {
+      padding: 10px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.84rem;
-    }
-    .tx-row:last-child { border-bottom: none; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 10px 0;
+      gap: 8px;
     }
 
-    .nav-btn {
-      background: none;
+    .card-info h4 {
+      font-size: 14px;
+      color: var(--wood-dark);
+      margin-bottom: 3px;
+    }
+
+    .card-info p {
+      font-size: 12px;
+      color: #544332;
+    }
+
+    .action-btn {
+      background: var(--green-btn);
+      color: #fff;
       border: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: bold;
+      font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .nav-btn.active { color: var(--primary); }
+    .action-btn:disabled {
+      background: #9e9e9e;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
 
-  <div class="app">
-    <div class="testnet-banner">
-      WARNING: TESTNET ENVIRONMENT ONLY. Tokens have zero real-world monetary value.
+  <!-- Top Resource Bar -->
+  <div class="top-bar">
+    <div class="player-header">
+      <span class="player-badge" id="playerName">👑 Lord Baron</span>
+      <span class="sync-status" id="syncStatus">⚡ Local Save Active</span>
+    </div>
+    <div class="resources">
+      <div class="res-box">
+        <span class="res-val">🪙 <span id="goldVal">50</span></span>
+        <span class="res-rate">Crown Gold</span>
+      </div>
+      <div class="res-box">
+        <span class="res-val">🌾 <span id="wheatVal">10</span></span>
+        <span class="res-rate" id="wheatRate">+1/s</span>
+      </div>
+      <div class="res-box">
+        <span class="res-val">🪵 <span id="woodVal">10</span></span>
+        <span class="res-rate" id="woodRate">+0.8/s</span>
+      </div>
+      <div class="res-box">
+        <span class="res-val">🪨 <span id="stoneVal">5</span></span>
+        <span class="res-rate" id="stoneRate">+0.5/s</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Royal Steward Banner -->
+  <div class="advisor-bar">
+    <div class="advisor-avatar">🛡️</div>
+    <div id="advisorQuote"><strong>Royal Steward:</strong> "Gather harvests and fulfill the Crown's orders to expand your shire!"</div>
+  </div>
+
+  <!-- Village Map -->
+  <div class="map-container">
+    <div class="road-h"></div>
+    <div class="road-v"></div>
+
+    <!-- 1. Manor Farm -->
+    <div class="plot plot-farm" onclick="manualHarvest('wheat', event)">
+      <span class="plot-lv" id="lvFarm">Lv. 1</span>
+      <img id="imgFarm" class="building-img" src="PNG/Retina/Structure/medievalStructure_04.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="fallback-icon" style="display:none;">🌾</div>
+      <div class="plot-title">Manor Farm</div>
+      <div class="tap-hint">Tap to harvest</div>
     </div>
 
-    <header class="header">
-      <h1>Testnet Sandbox</h1>
-      <span class="net-pill">Sepolia / Testnet</span>
-    </header>
+    <!-- 2. Sherwood Lumber Camp -->
+    <div class="plot" onclick="manualHarvest('wood', event)">
+      <span class="plot-lv" id="lvWood">Lv. 1</span>
+      <img id="imgWood" class="building-img" src="PNG/Retina/Structure/medievalStructure_06.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="fallback-icon" style="display:none;">🪓</div>
+      <div class="plot-title">Lumber Camp</div>
+      <div class="tap-hint">Tap to chop</div>
+    </div>
 
-    <main class="main">
-      <!-- Tab 1: Wallet & Faucet -->
-      <section id="tab-wallet" class="page active">
-        <div class="balance-card">
-          <div class="balance-lbl">Simulated Testnet Balance</div>
-          <div class="balance-val"><span id="balAmount">0.00</span> tTOKEN</div>
-          <button class="btn-faucet" onclick="claimFaucet()">Claim +10 tTOKEN (Faucet Bonus)</button>
-        </div>
+    <!-- 3. Yorkshire Stone Quarry -->
+    <div class="plot" onclick="manualHarvest('stone', event)">
+      <span class="plot-lv" id="lvStone">Lv. 1</span>
+      <img id="imgStone" class="building-img" src="PNG/Retina/Structure/medievalStructure_11.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="fallback-icon" style="display:none;">⛏️</div>
+      <div class="plot-title">Stone Quarry</div>
+      <div class="tap-hint">Tap to mine</div>
+    </div>
 
-        <div class="card">
-          <h3>Simulate Testnet Transfer</h3>
-          <form onsubmit="sendTestTx(event)">
-            <div class="form-group">
-              <label>Recipient Testnet Address</label>
-              <input type="text" id="toAddr" placeholder="0x0000...TestAddress" required />
-            </div>
-            <div class="form-group">
-              <label>Amount (tTOKEN)</label>
-              <input type="number" id="sendAmt" step="0.01" min="0.01" placeholder="1.00" required />
-            </div>
-            <button type="submit" class="btn-primary">Send Test Transaction</button>
-          </form>
-        </div>
-      </section>
+    <!-- 4. King's Keep -->
+    <div class="plot" onclick="openDrawer('orders')">
+      <span class="plot-lv" id="lvCastle">Lv. 1</span>
+      <img id="imgCastle" class="building-img" src="PNG/Retina/Structure/medievalStructure_13.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="fallback-icon" style="display:none;">🏰</div>
+      <div class="plot-title">King's Keep</div>
+      <div class="tap-hint">Royal Orders</div>
+    </div>
+  </div>
 
-      <!-- Tab 2: Activity Log -->
-      <section id="tab-history" class="page">
-        <div class="card">
-          <h3>Testnet Transaction Log</h3>
-          <div id="txList">
-            <p style="color:var(--muted);font-size:0.84rem;">No testnet transactions yet.</p>
-          </div>
-        </div>
-      </section>
+  <!-- Drawer Panel -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-title" id="drawerTitle">Royal Orders</span>
+      <button class="close-btn" onclick="closeDrawer()">Close ✕</button>
+    </div>
+    <div id="drawerContent"></div>
+  </div>
 
-      <!-- Tab 3: Info -->
-      <section id="tab-info" class="page">
-        <div class="card">
-          <h3>About This Sandbox</h3>
-          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
-            This interface simulates standard testnet faucet claims and peer-to-peer test transfers for UI development. No real deposits, yields, or financial transactions are supported.
-          </p>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="wallet" onclick="switchTab('wallet')">Wallet</button>
-      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">History</button>
-      <button class="nav-btn" data-tab="info" onclick="switchTab('info')">Disclaimer</button>
-    </nav>
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-btn" id="btnOrders" onclick="openDrawer('orders')">
+      <span>📜</span>
+      <span>Orders</span>
+    </button>
+    <button class="nav-btn" id="btnUpgrade" onclick="openDrawer('upgrade')">
+      <span>🔨</span>
+      <span>Upgrade</span>
+    </button>
+    <button class="nav-btn" id="btnRank" onclick="openDrawer('rank')">
+      <span>🏆</span>
+      <span>Lords</span>
+    </button>
   </div>
 
   <script>
-    let balance = 0;
-    let history = [];
+    // Ultra-lightweight Firebase Realtime Database REST Endpoint
+    const FIREBASE_DB_URL = "https://firebaseio.com";
 
-    function switchTab(name) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + name).classList.add("active");
-      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add("active");
+    // Telegram WebApp ID Login
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
+    let userId = "guest_" + (localStorage.getItem("albion_guest_id") || Math.floor(100000 + Math.random() * 900000));
+    localStorage.setItem("albion_guest_id", userId.replace("guest_", ""));
+    let userName = "Lord Baron";
+
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      userId = String(tg.initDataUnsafe.user.id);
+      userName = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || "Lord Baron";
+    }
+
+    document.getElementById("playerName").innerText = `👑 ${userName} (ID: ${userId})`;
+
+    // Game State
+    let state = {
+      gold: 50,
+      wheat: 10,
+      wood: 10,
+      stone: 5,
+      levels: {
+        farm: 1,
+        wood: 1,
+        stone: 1,
+        castle: 1
+      },
+      orders: [],
+      lastSync: 0
+    };
+
+    // Load Local Save
+    const saved = localStorage.getItem("albion_save_" + userId);
+    if (saved) {
+      try {
+        state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
+    }
+
+    // Kenney Structure Sprites by Level
+    const buildingSprites = {
+      farm: ["medievalStructure_04.png", "medievalStructure_05.png", "medievalStructure_16.png"],
+      wood: ["medievalStructure_06.png", "medievalStructure_07.png", "medievalStructure_17.png"],
+      stone: ["medievalStructure_11.png", "medievalStructure_12.png", "medievalStructure_20.png"],
+      castle: ["medievalStructure_13.png", "medievalStructure_14.png", "medievalStructure_15.png"]
+    };
+
+    function getSprite(type, level) {
+      const arr = buildingSprites[type];
+      const idx = Math.min(arr.length - 1, Math.floor((level - 1) / 2));
+      return "PNG/Retina/Structure/" + arr[idx];
+    }
+
+    // Royal Steward Quotes
+    const advisorQuotes = [
+      "A full granary and strong keep ensure peace across the shire.",
+      "Upgrade King's Keep to boost all resource yields by 25%.",
+      "Merchants from London await your timber and stone shipments.",
+      "Keep the mills turning and the quarries active, My Lord!"
+    ];
+
+    function updateAdvisorQuote(customText) {
+      const q = customText || advisorQuotes[Math.floor(Math.random() * advisorQuotes.length)];
+      document.getElementById("advisorQuote").innerHTML = `<strong>Royal Steward:</strong> "${q}"`;
+    }
+
+    // Order Generator
+    function generateOrders() {
+      const titles = [
+        "London Merchant Guild Charter",
+        "Royal Navy Timber Levy",
+        "Cathedral Masonry Supply",
+        "Winchester Garrison Rations",
+        "Thames Trade Caravan"
+      ];
+      while (state.orders.length < 3) {
+        const mult = state.levels.castle;
+        const reqWheat = Math.floor((8 + Math.random() * 12) * mult);
+        const reqWood = Math.floor((6 + Math.random() * 10) * mult);
+        const reqStone = Math.floor((3 + Math.random() * 6) * mult);
+        const rewardGold = Math.floor((reqWheat * 2 + reqWood * 2.5 + reqStone * 4));
+        state.orders.push({
+          id: Date.now() + Math.random(),
+          title: titles[Math.floor(Math.random() * titles.length)],
+          wheat: reqWheat,
+          wood: reqWood,
+          stone: reqStone,
+          gold: rewardGold
+        });
+      }
+    }
+
+    generateOrders();
+
+    // Production Rates
+    function getRates() {
+      const bonus = 1 + (state.levels.castle - 1) * 0.25;
+      return {
+        wheat: +(state.levels.farm * 1.0 * bonus).toFixed(1),
+        wood: +(state.levels.wood * 0.8 * bonus).toFixed(1),
+        stone: +(state.levels.stone * 0.5 * bonus).toFixed(1)
+      };
+    }
+
+    // Render HUD & Map
     function updateUI() {
-      document.getElementById("balAmount").textContent = balance.toFixed(2);
-      const listEl = document.getElementById("txList");
-      if (!history.length) return;
-      listEl.innerHTML = history.map(tx => `
-        <div class="tx-row">
-          <div>
-            <strong>${tx.type}</strong>
-            <div style="font-size:0.75rem;color:#64748b;">${tx.detail}</div>
-          </div>
-          <div style="font-weight:700;color:${tx.sign === '+' ? '#16a34a' : '#dc2626'};">
-            ${tx.sign}${tx.amount} tTOKEN
-          </div>
-        </div>
-      `).join("");
+      const rates = getRates();
+      document.getElementById("goldVal").innerText = Math.floor(state.gold);
+      document.getElementById("wheatVal").innerText = Math.floor(state.wheat);
+      document.getElementById("woodVal").innerText = Math.floor(state.wood);
+      document.getElementById("stoneVal").innerText = Math.floor(state.stone);
+
+      document.getElementById("wheatRate").innerText = `+${rates.wheat}/s`;
+      document.getElementById("woodRate").innerText = `+${rates.wood}/s`;
+      document.getElementById("stoneRate").innerText = `+${rates.stone}/s`;
+
+      document.getElementById("lvFarm").innerText = `Lv. ${state.levels.farm}`;
+      document.getElementById("lvWood").innerText = `Lv. ${state.levels.wood}`;
+      document.getElementById("lvStone").innerText = `Lv. ${state.levels.stone}`;
+      document.getElementById("lvCastle").innerText = `Lv. ${state.levels.castle}`;
+
+      document.getElementById("imgFarm").src = getSprite("farm", state.levels.farm);
+      document.getElementById("imgWood").src = getSprite("wood", state.levels.wood);
+      document.getElementById("imgStone").src = getSprite("stone", state.levels.stone);
+      document.getElementById("imgCastle").src = getSprite("castle", state.levels.castle);
     }
 
-    function claimFaucet() {
-      balance += 10;
-      history.unshift({
-        type: "Faucet Test Bonus",
-        detail: new Date().toLocaleTimeString(),
-        amount: "10.00",
-        sign: "+"
-      });
+    // Manual Tap Harvest
+    function manualHarvest(type, event) {
+      const amount = state.levels[type === 'wheat' ? 'farm' : type] * 2;
+      state[type] += amount;
+      const icons = { wheat: "🌾", wood: "🪵", stone: "🪨" };
+      showFloatingText(`+${amount} ${icons[type]}`, event.clientX, event.clientY);
       updateUI();
     }
 
-    function sendTestTx(e) {
-      e.preventDefault();
-      const addr = document.getElementById("toAddr").value.trim();
-      const amt = parseFloat(document.getElementById("sendAmt").value);
-      if (amt > balance) {
-        alert("Insufficient testnet balance. Claim from faucet first.");
+    function showFloatingText(text, x, y) {
+      const el = document.createElement("div");
+      el.className = "float-text";
+      el.innerText = text;
+      el.style.left = (x - 20) + "px";
+      el.style.top = (y - 20) + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    // Passive Production Loop (1s)
+    setInterval(() => {
+      const rates = getRates();
+      state.wheat += rates.wheat;
+      state.wood += rates.wood;
+      state.stone += rates.stone;
+      localStorage.setItem("albion_save_" + userId, JSON.stringify(state));
+      updateUI();
+      if (currentTab === "orders" || currentTab === "upgrade") {
+        renderDrawer();
+      }
+    }, 1000);
+
+    // ULTRA-LIGHT FIREBASE SYNC (Max 1 write per 30s)
+    function syncToFirebase(force = false) {
+      const now = Date.now();
+      if (!force && now - state.lastSync < 30000) return;
+      state.lastSync = now;
+
+      const payload = {
+        name: userName,
+        gold: Math.floor(state.gold),
+        castleLv: state.levels.castle,
+        updatedAt: now
+      };
+
+      document.getElementById("syncStatus").innerText = "⏳ Syncing...";
+      fetch(`${FIREBASE_DB_URL}/players/${userId}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        document.getElementById("syncStatus").innerText = "✅ Cloud Synced";
+      })
+      .catch(() => {
+        document.getElementById("syncStatus").innerText = "⚡ Local Save Active";
+      });
+    }
+
+    // Initial Single Cloud Check
+    fetch(`${FIREBASE_DB_URL}/players/${userId}.json`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.gold > state.gold) {
+          state.gold = data.gold;
+          if (data.castleLv) state.levels.castle = data.castleLv;
+          updateUI();
+        }
+      })
+      .catch(() => {});
+
+    // Drawer Panel Controls
+    let currentTab = null;
+
+    function openDrawer(tab) {
+      if (currentTab === tab) {
+        closeDrawer();
         return;
       }
-      balance -= amt;
-      history.unshift({
-        type: "Test Transfer",
-        detail: "To: " + addr.slice(0, 12) + "...",
-        amount: amt.toFixed(2),
-        sign: "-"
-      });
-      updateUI();
-      e.target.reset();
-      switchTab("history");
+      currentTab = tab;
+      document.getElementById("drawer").classList.add("open");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (tab === "orders") document.getElementById("btnOrders").classList.add("active");
+      if (tab === "upgrade") document.getElementById("btnUpgrade").classList.add("active");
+      if (tab === "rank") document.getElementById("btnRank").classList.add("active");
+      renderDrawer();
     }
-  </script>
 
+    function closeDrawer() {
+      currentTab = null;
+      document.getElementById("drawer").classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    }
+
+    function completeOrder(index) {
+      const ord = state.orders[index];
+      if (!ord) return;
+      if (state.wheat >= ord.wheat && state.wood >= ord.wood && state.stone >= ord.stone) {
+        state.wheat -= ord.wheat;
+        state.wood -= ord.wood;
+        state.stone -= ord.stone;
+        state.gold += ord.gold;
+        state.orders.splice(index, 1);
+        generateOrders();
+        updateUI();
+        renderDrawer();
+        updateAdvisorQuote(`Splendid work, ${userName}! +${ord.gold} Gold added to the Crown Treasury.`);
+        syncToFirebase(false);
+      }
+    }
+
+    function getUpgradeCost(type) {
+      const lv = state.levels[type];
+      return {
+        gold: Math.floor(40 * Math.pow(1.6, lv - 1)),
+        wood: Math.floor(15 * Math.pow(1.5, lv - 1)),
+        stone: Math.floor(10 * Math.pow(1.5, lv - 1))
+      };
+    }
+
+    function upgradeBuilding(type) {
+      const cost = getUpgradeCost(type);
+      if (state.gold >= cost.gold && state.wood >= cost.wood && state.stone >= cost.stone) {
+        state.gold -= cost.gold;
+        state.wood -= cost.wood;
+        state.stone -= cost.stone;
+        state.levels[type] += 1;
+        updateUI();
+        renderDrawer();
+        updateAdvisorQuote(`Well built, My Lord! The shire prospers under your rule.`);
+        syncToFirebase(true);
+      }
+    }
+
+    function renderDrawer() {
+      const titleEl = document.getElementById("drawerTitle");
+      const contentEl = document.getElementById("drawerContent");
+
+      if (currentTab === "orders") {
+        titleEl.innerText = "📜 Royal & Merchant Orders";
+        contentEl.innerHTML = state.orders.map((ord, i) => {
+          const canDeliver = state.wheat >= ord.wheat && state.wood >= ord.wood && state.stone >= ord.stone;
+          return `
+            <div class="card">
+              <div class="card-info">
+                <h4>${ord.title}</h4>
+                <p>Required: 🌾 ${ord.wheat} | 🪵 ${ord.wood} | 🪨 ${ord.stone}</p>
+                <p><strong>Reward: 🪙 +${ord.gold} Gold</strong></p>
+              </div>
+              <button class="action-btn" ${canDeliver ? "" : "disabled"} onclick="completeOrder(${i})">
+                Deliver
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      else if (currentTab === "upgrade") {
+        titleEl.innerText = "🔨 Upgrade Estate";
+        const buildings = [
+          { key: "farm", name: "🌾 Manor Farm", desc: "Increases Wheat yield per second" },
+          { key: "wood", name: "🪓 Lumber Camp", desc: "Increases Wood yield per second" },
+          { key: "stone", name: "⛏️ Stone Quarry", desc: "Increases Stone yield per second" },
+          { key: "castle", name: "🏰 King's Keep", desc: "+25% all production & higher order rewards" }
+        ];
+        contentEl.innerHTML = buildings.map(b => {
+          const cost = getUpgradeCost(b.key);
+          const canBuy = state.gold >= cost.gold && state.wood >= cost.wood && state.stone >= cost.stone;
+          return `
+            <div class="card">
+              <div class="card-info">
+                <h4>${b.name} (Lv. ${state.levels[b.key]})</h4>
+                <p>${b.desc}</p>
+                <p>Cost: 🪙 ${cost.gold} | 🪵 ${cost.wood} | 🪨 ${cost.stone}</p>
+              </div>
+              <button class="action-btn" ${canBuy ? "" : "disabled"} onclick="upgradeBuilding('${b.key}')">
+                Upgrade
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      else if (currentTab === "rank") {
+        titleEl.innerText = "🏆 Wealthiest Lords";
+        contentEl.innerHTML = `<p style="font-size:13px;">Loading leaderboard...</p>`;
+        fetch(`${FIREBASE_DB_URL}/players.json?orderBy="gold"&limitToLast=10`)
+          .then(res => res.json())
+          .then(data => {
+            if (!data) {
+              contentEl.innerHTML = `<p>No lords recorded yet.</p>`;
+              return;
+            }
+            const list = Object.entries(data)
+              .map(([id, val]) => ({ id, ...val }))
+              .sort((a, b) => (b.gold || 0) - (a.gold || 0));
+
+            contentEl.innerHTML = list.map((p, idx) => `
+              <div class="card">
+                <div class="card-info">
+                  <h4>#${idx + 1} ${p.name || "Lord Baron"}</h4>
+                  <p>Keep Level: Lv. ${p.castleLv || 1}</p>
+                </div>
+                <div style="font-weight:bold; color:#a67c1e;">🪙 ${p.gold || 0}</div>
+              </div>
+            `).join("");
+          })
+          .catch(() => {
+            contentEl.innerHTML = `<p>Could not load leaderboard.</p>`;
+          });
+      }
+    }
+
+    updateUI();
+  </script>
 </body>
 </html>
