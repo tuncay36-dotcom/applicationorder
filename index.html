@@ -36,7 +36,6 @@
       overflow: hidden;
     }
 
-    /* Top HUD & Resource Bar */
     .top-bar {
       background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
       border-bottom: 3px solid var(--gold-dark);
@@ -95,7 +94,6 @@
       color: #a5d6a7;
     }
 
-    /* Royal Steward Banner */
     .advisor-bar {
       background: rgba(24, 26, 27, 0.94);
       border-bottom: 2px solid var(--gold-dark);
@@ -121,7 +119,6 @@
       flex-shrink: 0;
     }
 
-    /* Main Village Map */
     .map-container {
       flex: 1;
       position: relative;
@@ -131,21 +128,21 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
       padding: 14px;
     }
 
+    /* Clean Dirt Roads */
     .road-h {
       position: absolute;
       top: 50%;
       left: 0;
       right: 0;
-      height: 40px;
+      height: 28px;
       transform: translateY(-50%);
-      background-color: #d2b48c;
-      background-size: 48px 40px;
-      border-top: 2px solid #8c704c;
-      border-bottom: 2px solid #8c704c;
+      background: linear-gradient(180deg, #b89867, #d6b887, #b89867);
+      border-top: 2px solid #7d623b;
+      border-bottom: 2px solid #7d623b;
       z-index: 1;
       pointer-events: none;
     }
@@ -155,22 +152,32 @@
       left: 50%;
       top: 0;
       bottom: 0;
-      width: 40px;
+      width: 28px;
       transform: translateX(-50%);
-      background-color: #d2b48c;
-      background-size: 40px 48px;
-      border-left: 2px solid #8c704c;
-      border-right: 2px solid #8c704c;
+      background: linear-gradient(90deg, #b89867, #d6b887, #b89867);
+      border-left: 2px solid #7d623b;
+      border-right: 2px solid #7d623b;
       z-index: 1;
       pointer-events: none;
     }
 
-    /* Building Plots */
+    .road-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      background: #d6b887;
+      z-index: 1;
+      pointer-events: none;
+    }
+
     .plot {
       position: relative;
       z-index: 2;
-      background: rgba(25, 45, 15, 0.28);
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(25, 45, 15, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 14px;
       display: flex;
       flex-direction: column;
@@ -179,7 +186,7 @@
       padding: 8px;
       cursor: pointer;
       transition: transform 0.1s;
-      box-shadow: inset 0 0 12px rgba(0,0,0,0.25);
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.25);
     }
 
     .plot:active {
@@ -187,13 +194,20 @@
     }
 
     .plot-farm {
-      background-size: 64px 64px;
+      background-color: rgba(139, 90, 43, 0.35);
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(101, 67, 33, 0.25),
+        rgba(101, 67, 33, 0.25) 6px,
+        transparent 6px,
+        transparent 14px
+      );
     }
 
     .sprite-box {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 105px;
+      height: 105px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -201,28 +215,28 @@
     }
 
     .building-canvas {
-      max-width: 92px;
-      max-height: 92px;
-      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.55));
+      max-width: 98px;
+      max-height: 98px;
+      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.6));
     }
 
     .deco-canvas {
       position: absolute;
-      width: 34px;
-      height: 34px;
-      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.45));
+      width: 36px;
+      height: 36px;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.5));
       pointer-events: none;
     }
 
-    .deco-tl { top: 4px; left: 4px; }
-    .deco-br { bottom: 4px; right: 4px; }
+    .deco-tl { top: 2px; left: 2px; }
+    .deco-br { bottom: 2px; right: 2px; }
 
     .plot-title {
-      background: rgba(24, 26, 27, 0.9);
+      background: rgba(24, 26, 27, 0.92);
       color: var(--gold);
       font-size: 12px;
       font-weight: bold;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 10px;
       border: 1px solid var(--gold-dark);
       text-align: center;
@@ -267,7 +281,6 @@
       100% { opacity: 0; transform: translateY(-35px); }
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       background: var(--wood-dark);
       border-top: 3px solid var(--gold-dark);
@@ -299,7 +312,6 @@
       border-color: #fff;
     }
 
-    /* Drawer Panel */
     .drawer {
       position: fixed;
       bottom: 68px;
@@ -423,11 +435,12 @@
 
   <!-- Village Map -->
   <div class="map-container" id="mapBg">
-    <div class="road-h" id="roadH"></div>
-    <div class="road-v" id="roadV"></div>
+    <div class="road-h"></div>
+    <div class="road-v"></div>
+    <div class="road-center"></div>
 
     <!-- 1. Manor Farm -->
-    <div class="plot plot-farm" id="farmPlot" onclick="manualHarvest('wheat', event)">
+    <div class="plot plot-farm" onclick="manualHarvest('wheat', event)">
       <span class="plot-lv" id="lvFarm">Lv. 1</span>
       <div class="sprite-box">
         <canvas id="decoFarm1" class="deco-canvas deco-tl"></canvas>
@@ -501,10 +514,8 @@
   </div>
 
   <script>
-    // Firebase Realtime Database REST Endpoint
     const FIREBASE_DB_URL = "https://firebaseio.com";
 
-    // Telegram WebApp ID Login
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -522,7 +533,7 @@
 
     document.getElementById("playerName").innerText = `👑 ${userName} (ID: ${userId})`;
 
-    // Spritesheet Loader (Parses medievalRTS_spritesheet@2.xml & crops from @2.png)
+    // Spritesheet Loader
     const spriteMap = {};
     let spriteSheetImg = new Image();
     let spritesLoaded = false;
@@ -548,13 +559,13 @@
 
         spriteSheetImg.onload = () => {
           spritesLoaded = true;
-          applyTileBackgrounds();
+          const grassUrl = getSpriteDataURL("medievalTile_57.png");
+          if (grassUrl) document.getElementById("mapBg").style.backgroundImage = `url('${grassUrl}')`;
           renderDecorations();
           updateUI();
         };
         spriteSheetImg.src = "medievalRTS_spritesheet@2.png";
       } catch (err) {
-        console.warn("Spritesheet not uploaded yet, using fallback icons.");
         drawFallbackEmojis();
       }
     }
@@ -592,27 +603,19 @@
       }
     }
 
-    function applyTileBackgrounds() {
-      const grassUrl = getSpriteDataURL("medievalTile_57.png");
-      const roadHUrl = getSpriteDataURL("medievalTile_03.png");
-      const roadVUrl = getSpriteDataURL("medievalTile_04.png");
-      const farmUrl = getSpriteDataURL("medievalTile_43.png");
-
-      if (grassUrl) document.getElementById("mapBg").style.backgroundImage = `url('${grassUrl}')`;
-      if (roadHUrl) document.getElementById("roadH").style.backgroundImage = `url('${roadHUrl}')`;
-      if (roadVUrl) document.getElementById("roadV").style.backgroundImage = `url('${roadVUrl}')`;
-      if (farmUrl) document.getElementById("farmPlot").style.backgroundImage = `url('${farmUrl}')`;
-    }
-
     function renderDecorations() {
+      // Farm wheat/hay bales
       drawSpriteToCanvas("decoFarm1", "medievalEnvironment_19.png");
       drawSpriteToCanvas("decoFarm2", "medievalEnvironment_20.png");
+      // Forest trees for Lumber Camp
       drawSpriteToCanvas("decoWood1", "medievalEnvironment_01.png");
-      drawSpriteToCanvas("decoWood2", "medievalEnvironment_03.png");
+      drawSpriteToCanvas("decoWood2", "medievalEnvironment_02.png");
+      // Rocks for Stone Quarry
       drawSpriteToCanvas("decoStone1", "medievalEnvironment_09.png");
-      drawSpriteToCanvas("decoStone2", "medievalEnvironment_11.png");
+      drawSpriteToCanvas("decoStone2", "medievalEnvironment_10.png");
+      // Royal banners/trees for King's Keep
       drawSpriteToCanvas("decoCastle1", "medievalEnvironment_05.png");
-      drawSpriteToCanvas("decoCastle2", "medievalEnvironment_07.png");
+      drawSpriteToCanvas("decoCastle2", "medievalEnvironment_06.png");
     }
 
     function drawFallbackEmojis() {
@@ -622,7 +625,6 @@
       drawSpriteToCanvas("canvasCastle", null, "🏰");
     }
 
-    // Game State
     let state = {
       gold: 50,
       wheat: 10,
@@ -645,11 +647,12 @@
       } catch (e) {}
     }
 
+    // FIXED KENNEY BUILDING SPRITES (Real Houses, Windmills, Towers & Castles)
     const buildingSprites = {
-      farm: ["medievalStructure_04.png", "medievalStructure_05.png", "medievalStructure_16.png"],
-      wood: ["medievalStructure_06.png", "medievalStructure_07.png", "medievalStructure_17.png"],
-      stone: ["medievalStructure_11.png", "medievalStructure_12.png", "medievalStructure_20.png"],
-      castle: ["medievalStructure_13.png", "medievalStructure_14.png", "medievalStructure_15.png"]
+      farm: ["medievalStructure_18.png", "medievalStructure_19.png", "medievalStructure_21.png"],
+      wood: ["medievalStructure_08.png", "medievalStructure_09.png", "medievalStructure_17.png"],
+      stone: ["medievalStructure_10.png", "medievalStructure_16.png", "medievalStructure_20.png"],
+      castle: ["medievalStructure_01.png", "medievalStructure_02.png", "medievalStructure_14.png"]
     };
 
     function getSpriteName(type, level) {
@@ -758,7 +761,6 @@
       }
     }, 1000);
 
-    // Ultra-light Firebase Sync
     function syncToFirebase(force = false) {
       const now = Date.now();
       if (!force && now - state.lastSync < 30000) return;
