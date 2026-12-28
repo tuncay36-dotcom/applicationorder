@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Realm of Albion: Medieval Farming & Village Tycoon</title>
+  <title>Spring Shire: 2.5D Isometric Farm Tycoon</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg-dark: #161819;
-      --wood-dark: #2c2118;
-      --wood-light: #4d3a2b;
-      --gold: #f5c842;
-      --gold-dark: #a87b19;
-      --parchment: #f2e8cf;
-      --parchment-dark: #d4c49e;
-      --text-dark: #241b12;
+      --wood-dark: #3b2313;
+      --wood-light: #633c20;
+      --gold: #ffd54f;
+      --gold-dark: #b28704;
+      --parchment: #fff8e7;
+      --parchment-dark: #e0cfa8;
+      --text-dark: #2c1a0e;
       --green-btn: #2e7d32;
     }
 
@@ -28,7 +27,7 @@
     }
 
     body {
-      background-color: var(--bg-dark);
+      background: #4ea832;
       color: #fff;
       height: 100vh;
       display: flex;
@@ -36,26 +35,26 @@
       overflow: hidden;
     }
 
-    /* Top Bar */
+    /* Top Resource HUD */
     .top-bar {
       background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
       border-bottom: 3px solid var(--gold-dark);
       padding: 6px 8px;
       z-index: 20;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
 
     .player-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-size: 11px;
       color: var(--parchment);
     }
 
     .player-badge {
-      background: rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.35);
       padding: 2px 8px;
       border-radius: 10px;
       border: 1px solid var(--gold-dark);
@@ -64,10 +63,9 @@
 
     .sync-status {
       font-size: 10px;
-      color: #a5d6a7;
+      color: #b9f6ca;
     }
 
-    /* Compact 8-Resource Inventory Grid */
     .inventory-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -75,10 +73,10 @@
     }
 
     .inv-item {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid #6b533b;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid #7d4e2d;
       border-radius: 6px;
-      padding: 3px 4px;
+      padding: 3px 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -86,207 +84,28 @@
       font-weight: bold;
     }
 
-    .inv-item span.val {
-      color: #fff;
-    }
-
-    /* Main Scrollable / Interactive Village World */
-    .world-area {
+    /* Interactive 2.5D Isometric Canvas World */
+    .canvas-wrap {
       flex: 1;
       position: relative;
-      background-color: #6ab04c;
-      background-size: 64px 64px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 10px 10px 80px 10px;
+      width: 100%;
+      overflow: hidden;
     }
 
-    /* Walking Villagers Layer */
-    .villager {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      pointer-events: none;
-      z-index: 8;
-      transition: left 0.1s linear, top 0.1s linear;
-      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.5));
+    canvas#farmCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
 
-    /* Random Bonus Chest */
-    .bonus-chest {
-      position: absolute;
-      z-index: 15;
-      background: radial-gradient(circle, #ffe066, #d48806);
-      border: 2px solid #fff;
-      border-radius: 50%;
-      width: 46px;
-      height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 0 15px #ffd700;
-      cursor: pointer;
-      animation: pulseChest 0.8s infinite alternate;
-    }
-
-    @keyframes pulseChest {
-      from { transform: scale(0.95); }
-      to { transform: scale(1.1); }
-    }
-
-    /* Section Headers on Map */
-    .zone-title {
-      background: rgba(28, 22, 16, 0.85);
-      color: var(--gold);
-      font-size: 11px;
-      font-weight: bold;
-      padding: 3px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--gold-dark);
-      display: inline-block;
-      margin-bottom: 6px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    }
-
-    /* 1. Arable Farm Plots Grid */
-    .farm-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .soil-plot {
-      aspect-ratio: 1 / 1;
-      background: #7c5230;
-      background-image: repeating-linear-gradient(
-        0deg,
-        #664022,
-        #664022 5px,
-        #855834 5px,
-        #855834 11px
-      );
-      border: 2px solid #4a2e16;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
-    }
-
-    .soil-plot.locked {
-      background: rgba(35, 55, 22, 0.55);
-      border: 2px dashed rgba(255,255,255,0.4);
-    }
-
-    .soil-plot.ready {
-      border-color: #ffd700;
-      box-shadow: 0 0 10px rgba(255, 215, 0, 0.75);
-      animation: readyBounce 0.7s infinite alternate;
-    }
-
-    @keyframes readyBounce {
-      from { transform: translateY(0); }
-      to { transform: translateY(-2px); }
-    }
-
-    .crop-icon {
-      font-size: 26px;
-      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
-    }
-
-    .crop-timer {
-      font-size: 9px;
-      background: rgba(0,0,0,0.7);
-      color: #fff;
-      padding: 1px 4px;
-      border-radius: 4px;
-      margin-top: 2px;
-    }
-
-    /* 2. Livestock & Processing Buildings Grid */
-    .buildings-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .b-card {
-      background: rgba(30, 48, 20, 0.45);
-      border: 2px solid rgba(255,255,255,0.25);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      cursor: pointer;
-      box-shadow: inset 0 0 10px rgba(0,0,0,0.25);
-    }
-
-    .b-card:active {
-      transform: scale(0.97);
-    }
-
-    .b-canvas {
-      width: 66px;
-      height: 66px;
-      object-fit: contain;
-      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.55));
-    }
-
-    .b-name {
-      font-size: 11px;
-      font-weight: bold;
-      color: var(--gold);
-      background: rgba(24, 26, 27, 0.9);
-      padding: 2px 8px;
-      border-radius: 8px;
-      margin-top: 2px;
-      text-align: center;
-    }
-
-    .b-sub {
-      font-size: 10px;
-      color: #fff;
-      background: rgba(0,0,0,0.55);
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-top: 3px;
-      text-align: center;
-    }
-
-    .collect-bubble {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: #ffd700;
-      color: #1c1610;
-      font-weight: 900;
-      font-size: 11px;
-      padding: 3px 7px;
-      border-radius: 12px;
-      border: 2px solid #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
-      animation: readyBounce 0.6s infinite alternate;
-      z-index: 7;
-    }
-
-    /* Seed Selector Toolbar (Floating above bottom nav) */
+    /* Seed Toolbar */
     .seed-bar {
       position: fixed;
-      bottom: 62px;
+      bottom: 60px;
       left: 8px;
       right: 8px;
-      background: rgba(44, 33, 24, 0.96);
+      background: rgba(59, 35, 19, 0.95);
       border: 2px solid var(--gold-dark);
       border-radius: 12px;
       padding: 5px;
@@ -294,12 +113,12 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
       z-index: 18;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.6);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
     .seed-btn {
-      background: rgba(0,0,0,0.4);
-      border: 1px solid #6b533b;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid #7d4e2d;
       border-radius: 8px;
       color: var(--parchment);
       padding: 4px 2px;
@@ -312,26 +131,9 @@
     }
 
     .seed-btn.selected {
-      background: linear-gradient(180deg, #b8860b, #7a5600);
+      background: linear-gradient(180deg, #fbc02d, #f57f17);
       border-color: #fff;
-      color: #fff;
-    }
-
-    /* Floating Feedback Text */
-    .float-text {
-      position: fixed;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      text-shadow: 1px 1px 3px #000;
-      pointer-events: none;
-      animation: floatUp 0.8s ease-out forwards;
-      z-index: 50;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-35px); }
+      color: #2c1a0e;
     }
 
     /* Bottom Navigation */
@@ -346,11 +148,11 @@
     }
 
     .nav-btn {
-      background: linear-gradient(180deg, #5c4b3c, #382d23);
+      background: linear-gradient(180deg, #6d4324, #452814);
       border: 2px solid var(--gold-dark);
       border-radius: 10px;
       color: var(--parchment);
-      padding: 7px 4px;
+      padding: 6px 4px;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
@@ -361,18 +163,18 @@
     }
 
     .nav-btn.active {
-      background: linear-gradient(180deg, #b8860b, #7a5600);
-      color: #fff;
+      background: linear-gradient(180deg, #fbc02d, #f57f17);
+      color: #2c1a0e;
       border-color: #fff;
     }
 
-    /* Drawer Panel */
+    /* Drawer Modal */
     .drawer {
       position: fixed;
-      bottom: 62px;
+      bottom: 60px;
       left: 0;
       right: 0;
-      max-height: 62vh;
+      max-height: 60vh;
       background: var(--parchment);
       color: var(--text-dark);
       border-top: 4px solid var(--wood-dark);
@@ -380,7 +182,7 @@
       padding: 14px;
       overflow-y: auto;
       z-index: 25;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.8);
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.7);
       display: none;
     }
 
@@ -404,7 +206,7 @@
     }
 
     .close-btn {
-      background: #9e2a2b;
+      background: #c62828;
       color: #fff;
       border: none;
       border-radius: 6px;
@@ -414,7 +216,7 @@
     }
 
     .card {
-      background: #faf5e8;
+      background: #fff;
       border: 2px solid var(--parchment-dark);
       border-radius: 10px;
       padding: 10px;
@@ -433,7 +235,7 @@
 
     .card-info p {
       font-size: 11px;
-      color: #544332;
+      color: #5d4037;
     }
 
     .action-btn {
@@ -449,100 +251,60 @@
     }
 
     .action-btn:disabled {
-      background: #9e9e9e;
+      background: #bdbdbd;
       cursor: not-allowed;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Inventory HUD -->
+  <!-- Top Inventory Bar -->
   <div class="top-bar">
     <div class="player-header">
-      <span class="player-badge" id="playerName">👑 Lord Baron</span>
+      <span class="player-badge" id="playerName">🌻 Farmer</span>
       <span class="sync-status" id="syncStatus">⚡ Local Save Active</span>
     </div>
     <div class="inventory-grid">
-      <div class="inv-item"><span>🪙 Gold</span><span class="val" id="resGold">60</span></div>
-      <div class="inv-item"><span>🌾 Wheat</span><span class="val" id="resWheat">4</span></div>
-      <div class="inv-item"><span>🌿 Barley</span><span class="val" id="resBarley">2</span></div>
-      <div class="inv-item"><span>🥔 Turnip</span><span class="val" id="resTurnip">0</span></div>
-      <div class="inv-item"><span>🍎 Apple</span><span class="val" id="resApple">0</span></div>
-      <div class="inv-item"><span>🥚 Egg</span><span class="val" id="resEgg">0</span></div>
-      <div class="inv-item"><span>🥛 Milk</span><span class="val" id="resMilk">0</span></div>
-      <div class="inv-item"><span>🍞 Bread</span><span class="val" id="resBread">0</span></div>
+      <div class="inv-item"><span>🪙 Gold</span><span id="resGold">60</span></div>
+      <div class="inv-item"><span>🌾 Wheat</span><span id="resWheat">4</span></div>
+      <div class="inv-item"><span>🌽 Corn</span><span id="resCorn">2</span></div>
+      <div class="inv-item"><span>🥕 Carrot</span><span id="resCarrot">0</span></div>
+      <div class="inv-item"><span>🍅 Tomato</span><span id="resTomato">0</span></div>
+      <div class="inv-item"><span>🥚 Egg</span><span id="resEgg">0</span></div>
+      <div class="inv-item"><span>🥛 Milk</span><span id="resMilk">0</span></div>
+      <div class="inv-item"><span>🥧 Pie</span><span id="resPie">0</span></div>
     </div>
   </div>
 
-  <!-- Interactive Village & Farm World -->
-  <div class="world-area" id="worldArea">
-    <!-- Walking Villagers -->
-    <canvas id="villager1" class="villager"></canvas>
-    <canvas id="villager2" class="villager"></canvas>
-
-    <!-- Section 1: Arable Fields -->
-    <div class="zone-title">🌱 Royal Fields (Tap or Swipe to Plant & Harvest)</div>
-    <div class="farm-grid" id="farmGrid"></div>
-
-    <!-- Section 2: Livestock & Artisans -->
-    <div class="zone-title">🏘️ Livestock & Village Artisans</div>
-    <div class="buildings-grid">
-      <!-- Chicken Coop -->
-      <div class="b-card" onclick="collectLivestock('coop', event)">
-        <div class="collect-bubble" id="bubbleCoop" style="display:none;">+🥚 Collect</div>
-        <canvas id="canvasCoop" class="b-canvas"></canvas>
-        <div class="b-name">🐔 Hen Coop (Lv.<span id="lvCoop">1</span>)</div>
-        <div class="b-sub" id="statusCoop">Laying Eggs...</div>
-      </div>
-
-      <!-- Dairy Barn -->
-      <div class="b-card" onclick="collectLivestock('barn', event)">
-        <div class="collect-bubble" id="bubbleBarn" style="display:none;">+🥛 Collect</div>
-        <canvas id="canvasBarn" class="b-canvas"></canvas>
-        <div class="b-name">🐄 Dairy Barn (Lv.<span id="lvBarn">1</span>)</div>
-        <div class="b-sub" id="statusBarn">Producing Milk...</div>
-      </div>
-
-      <!-- Windmill & Bakery -->
-      <div class="b-card" onclick="craftBread(event)">
-        <canvas id="canvasBakery" class="b-canvas"></canvas>
-        <div class="b-name">🍞 Royal Bakery</div>
-        <div class="b-sub">2🌾 + 1🥚 + 1🥛 → 1🍞</div>
-      </div>
-
-      <!-- King's Keep (Orders) -->
-      <div class="b-card" onclick="openDrawer('orders')">
-        <canvas id="canvasKeep" class="b-canvas"></canvas>
-        <div class="b-name">🏰 King's Keep</div>
-        <div class="b-sub">Merchant Caravans</div>
-      </div>
-    </div>
+  <!-- 2.5D Isometric Farm Canvas -->
+  <div class="canvas-wrap">
+    <canvas id="farmCanvas"></canvas>
   </div>
 
   <!-- Seed Selector Bar -->
-  <div class="seed-bar" id="seedBar">
+  <div class="seed-bar">
     <button class="seed-btn selected" id="seed_wheat" onclick="selectSeed('wheat')">
       <span>🌾 Wheat (5s)</span>
       <span>Cost: 1🪙</span>
     </button>
-    <button class="seed-btn" id="seed_barley" onclick="selectSeed('barley')">
-      <span>🌿 Barley (12s)</span>
+    <button class="seed-btn" id="seed_corn" onclick="selectSeed('corn')">
+      <span>🌽 Corn (10s)</span>
       <span>Cost: 3🪙</span>
     </button>
-    <button class="seed-btn" id="seed_turnip" onclick="selectSeed('turnip')">
-      <span>🥔 Turnip (25s)</span>
+    <button class="seed-btn" id="seed_carrot" onclick="selectSeed('carrot')">
+      <span>🥕 Carrot (20s)</span>
       <span>Cost: 6🪙</span>
     </button>
-    <button class="seed-btn" id="seed_apple" onclick="selectSeed('apple')">
-      <span>🍎 Apple (45s)</span>
-      <span>Cost: 12🪙</span>
+    <button class="seed-btn" id="seed_tomato" onclick="selectSeed('tomato')">
+      <span>🍅 Tomato (35s)</span>
+      <span>Cost: 10🪙</span>
     </button>
   </div>
 
-  <!-- Drawer Panel -->
+  <!-- Drawer Modal -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
-      <span class="drawer-title" id="drawerTitle">Merchant Orders</span>
+      <span class="drawer-title" id="drawerTitle">Village Orders</span>
       <button class="close-btn" onclick="closeDrawer()">Close ✕</button>
     </div>
     <div id="drawerContent"></div>
@@ -555,12 +317,12 @@
       <span>Orders</span>
     </button>
     <button class="nav-btn" id="btnUpgrade" onclick="openDrawer('upgrade')">
-      <span>🔨</span>
+      <span>🏡</span>
       <span>Expand</span>
     </button>
     <button class="nav-btn" id="btnRank" onclick="openDrawer('rank')">
       <span>🏆</span>
-      <span>Lords</span>
+      <span>Farmers</span>
     </button>
   </div>
 
@@ -574,173 +336,78 @@
       tg.expand();
     }
 
-    let userId = "guest_" + (localStorage.getItem("albion_guest_id") || Math.floor(100000 + Math.random() * 900000));
-    localStorage.setItem("albion_guest_id", userId.replace("guest_", ""));
-    let userName = "Lord Baron";
+    let userId = "guest_" + (localStorage.getItem("shire_guest_id") || Math.floor(100000 + Math.random() * 900000));
+    localStorage.setItem("shire_guest_id", userId.replace("guest_", ""));
+    let userName = "Farmer";
 
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       userId = String(tg.initDataUnsafe.user.id);
-      userName = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || "Lord Baron";
+      userName = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || "Farmer";
     }
 
-    document.getElementById("playerName").innerText = `👑 ${userName} (ID: ${userId})`;
+    document.getElementById("playerName").innerText = `🌻 ${userName} (ID: ${userId})`;
 
-    // Spritesheet Loader
-    const spriteMap = {};
-    let spriteSheetImg = new Image();
-    let spritesLoaded = false;
-
-    async function initSpritesheet() {
-      try {
-        const xmlRes = await fetch("medievalRTS_spritesheet@2.xml");
-        if (!xmlRes.ok) throw new Error("XML missing");
-        const xmlText = await xmlRes.text();
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-        const subTextures = xmlDoc.getElementsByTagName("SubTexture");
-
-        for (let i = 0; i < subTextures.length; i++) {
-          const st = subTextures[i];
-          spriteMap[st.getAttribute("name")] = {
-            x: parseInt(st.getAttribute("x"), 10),
-            y: parseInt(st.getAttribute("y"), 10),
-            w: parseInt(st.getAttribute("width"), 10),
-            h: parseInt(st.getAttribute("height"), 10)
-          };
-        }
-
-        spriteSheetImg.onload = () => {
-          spritesLoaded = true;
-          const grassUrl = getSpriteDataURL("medievalTile_57.png");
-          if (grassUrl) document.getElementById("worldArea").style.backgroundImage = `url('${grassUrl}')`;
-          renderAllSprites();
-        };
-        spriteSheetImg.src = "medievalRTS_spritesheet@2.png";
-      } catch (e) {
-        renderAllSprites();
-      }
-    }
-
-    function getSpriteDataURL(name) {
-      const rect = spriteMap[name];
-      if (!rect || !spritesLoaded) return null;
-      const c = document.createElement("canvas");
-      c.width = rect.w;
-      c.height = rect.h;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(spriteSheetImg, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
-      return c.toDataURL();
-    }
-
-    function drawSprite(canvasId, spriteName, fallbackEmoji) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const rect = spriteMap[spriteName];
-
-      if (spritesLoaded && rect) {
-        canvas.width = rect.w;
-        canvas.height = rect.h;
-        ctx.clearRect(0, 0, rect.w, rect.h);
-        ctx.drawImage(spriteSheetImg, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
-      } else {
-        canvas.width = 64;
-        canvas.height = 64;
-        ctx.clearRect(0, 0, 64, 64);
-        ctx.font = "38px serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(fallbackEmoji, 32, 34);
-      }
-    }
-
-    function renderAllSprites() {
-      drawSprite("canvasCoop", "medievalStructure_08.png", "🐔");
-      drawSprite("canvasBarn", "medievalStructure_18.png", "🐄");
-      drawSprite("canvasBakery", "medievalStructure_19.png", "🍞");
-      drawSprite("canvasKeep", "medievalStructure_01.png", "🏰");
-      drawSprite("villager1", "medievalUnit_01.png", "🚶");
-      drawSprite("villager2", "medievalUnit_07.png", "💂");
-    }
-
-    // Crop Definitions
+    // Crops Configuration
     const CROPS = {
-      wheat:  { name: "Wheat",  icon: "🌾", seedIcon: "🌱", time: 5,  cost: 1,  yield: 2 },
-      barley: { name: "Barley", icon: "🌿", seedIcon: "🌱", time: 12, cost: 3,  yield: 2 },
-      turnip: { name: "Turnip", icon: "🥔", seedIcon: "🌿", time: 25, cost: 6,  yield: 2 },
-      apple:  { name: "Apple",  icon: "🍎", seedIcon: "🌳", time: 45, cost: 12, yield: 3 }
+      wheat:  { name: "Wheat",  time: 5,  cost: 1,  yield: 2, color: "#ffd54f", stalk: "#f9a825" },
+      corn:   { name: "Corn",   time: 10, cost: 3,  yield: 2, color: "#ffee58", stalk: "#558b2f" },
+      carrot: { name: "Carrot", time: 20, cost: 6,  yield: 2, color: "#ff7043", stalk: "#2e7d32" },
+      tomato: { name: "Tomato", time: 35, cost: 10, yield: 3, color: "#e53935", stalk: "#2e7d32" }
     };
 
     let selectedSeed = "wheat";
 
-    function selectSeed(cropKey) {
-      selectedSeed = cropKey;
+    function selectSeed(key) {
+      selectedSeed = key;
       document.querySelectorAll(".seed-btn").forEach(b => b.classList.remove("selected"));
-      document.getElementById("seed_" + cropKey).classList.add("selected");
+      document.getElementById("seed_" + key).classList.add("selected");
     }
 
-    // Initial Game State
+    // Game State
     let state = {
       gold: 60,
-      inv: {
-        wheat: 4,
-        barley: 2,
-        turnip: 0,
-        apple: 0,
-        egg: 0,
-        milk: 0,
-        bread: 0
-      },
-      unlockedPlots: 4, // Up to 8 plots
-      plots: Array.from({ length: 8 }, () => ({ crop: null, plantedAt: 0 })),
-      livestock: {
-        coopLv: 1,
-        coopReady: 0,
-        coopTimer: 0,
-        barnLv: 1,
-        barnReady: 0,
-        barnTimer: 0
-      },
+      inv: { wheat: 4, corn: 2, carrot: 0, tomato: 0, egg: 0, milk: 0, pie: 0 },
+      unlockedPlots: 6, // 9 total isometric diamond plots
+      plots: Array.from({ length: 9 }, () => ({ crop: null, plantedAt: 0 })),
+      coopLv: 1,
+      coopReady: 1,
+      coopTimer: 0,
+      barnLv: 1,
+      barnReady: 1,
+      barnTimer: 0,
       orders: [],
       lastSync: 0
     };
 
-    const saved = localStorage.getItem("albion_farm_v2_" + userId);
+    const saved = localStorage.getItem("shire_iso_v1_" + userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        state = {
-          ...state,
-          ...parsed,
-          inv: { ...state.inv, ...(parsed.inv || {}) },
-          livestock: { ...state.livestock, ...(parsed.livestock || {}) }
-        };
+        state = { ...state, ...parsed, inv: { ...state.inv, ...(parsed.inv || {}) } };
       } catch (e) {}
     }
 
-    // Generate Merchant Orders
     function generateOrders() {
       const titles = [
-        "London Tavern Supply",
-        "Royal Abbey Feast",
-        "King's Guard Provisions",
-        "Canterbury Market Guild",
-        "Thames Merchant Ship"
+        "Valley Harvest Festival",
+        "Town Bakery Delivery",
+        "Country Inn Breakfast",
+        "Spring Market Caravan",
+        "Mayor's Pantry Order"
       ];
       while (state.orders.length < 3) {
         const reqs = {};
-        const pool = ["wheat", "barley", "turnip", "apple", "egg", "milk", "bread"];
+        const pool = ["wheat", "corn", "carrot", "tomato", "egg", "milk", "pie"];
         const count = 2 + Math.floor(Math.random() * 2);
         let goldVal = 15;
 
         for (let i = 0; i < count; i++) {
           const item = pool[Math.floor(Math.random() * pool.length)];
-          const qty = item === "bread" ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 4);
+          const qty = item === "pie" ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 4);
           reqs[item] = (reqs[item] || 0) + qty;
-          const unitPrice = { wheat: 4, barley: 7, turnip: 12, apple: 18, egg: 10, milk: 15, bread: 45 }[item];
+          const unitPrice = { wheat: 4, corn: 7, carrot: 12, tomato: 18, egg: 10, milk: 14, pie: 48 }[item];
           goldVal += qty * unitPrice;
         }
-
         state.orders.push({
           id: Date.now() + Math.random(),
           title: titles[Math.floor(Math.random() * titles.length)],
@@ -752,254 +419,640 @@
 
     generateOrders();
 
-    // Render Farm Grid
-    function renderFarmGrid() {
-      const grid = document.getElementById("farmGrid");
-      const now = Date.now();
-      let html = "";
+    // ==========================================
+    // 2.5D ISOMETRIC CANVAS RENDERER & ENGINE
+    // ==========================================
+    const canvas = document.getElementById("farmCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0;
 
-      for (let i = 0; i < 8; i++) {
-        if (i >= state.unlockedPlots) {
-          const unlockCost = (i - 3) * 75;
-          html += `
-            <div class="soil-plot locked" onclick="unlockPlot(${i}, ${unlockCost}, event)">
-              <span class="crop-icon">🔒</span>
-              <span class="crop-timer">🪙 ${unlockCost}</span>
-            </div>
-          `;
-        } else {
-          const p = state.plots[i];
-          if (!p.crop) {
-            html += `
-              <div class="soil-plot" data-plot="${i}" onclick="interactPlot(${i}, event)">
-                <span class="crop-icon" style="opacity:0.35;">➕</span>
-                <span class="crop-timer">Plant</span>
-              </div>
-            `;
-          } else {
-            const cInfo = CROPS[p.crop];
-            const elapsed = (now - p.plantedAt) / 1000;
-            const remaining = Math.max(0, Math.ceil(cInfo.time - elapsed));
-            const isReady = remaining === 0;
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      W = rect.width;
+      H = rect.height;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 
-            html += `
-              <div class="soil-plot ${isReady ? 'ready' : ''}" data-plot="${i}" onclick="interactPlot(${i}, event)">
-                <span class="crop-icon">${isReady ? cInfo.icon : cInfo.seedIcon}</span>
-                <span class="crop-timer">${isReady ? 'HARVEST!' : remaining + 's'}</span>
-              </div>
-            `;
-          }
-        }
-      }
-      grid.innerHTML = html;
+    // Floating Texts & Particles
+    const floaters = [];
+    function spawnFloater(text, x, y, color = "#fff") {
+      floaters.push({ text, x, y, color, alpha: 1, vy: -1.2 });
     }
 
-    // Touch Swipe Support for Planting & Harvesting
-    const farmGridEl = document.getElementById("farmGrid");
-    farmGridEl.addEventListener("touchmove", (e) => {
-      const touch = e.touches[0];
-      const target = document.elementFromPoint(touch.clientX, touch.clientY);
-      const plotEl = target ? target.closest(".soil-plot") : null;
-      if (plotEl && plotEl.dataset.plot !== undefined) {
-        const idx = parseInt(plotEl.dataset.plot, 10);
-        interactPlot(idx, { clientX: touch.clientX, clientY: touch.clientY }, true);
+    // Farmer Character Walking on Stone Path
+    const farmer = { t: 0.2, dir: 1 };
+    let windmillAngle = 0;
+
+    // Interactive Hitboxes updated every frame
+    let hitBoxes = [];
+
+    function drawIsoDiamond(cx, cy, rx, ry, fill, stroke, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx - rx, cy);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
       }
-    }, { passive: true });
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
 
-    function interactPlot(index, event, isSwipe = false) {
-      if (index >= state.unlockedPlots) return;
+    // Draw Red Barn (Isometric 2.5D)
+    function drawRedBarn(cx, cy, readyCount) {
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 26, 48, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left Wall (Red Wood)
+      ctx.fillStyle = "#c62828";
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, cy - 12);
+      ctx.lineTo(cx, cy + 8);
+      ctx.lineTo(cx, cy + 36);
+      ctx.lineTo(cx - 40, cy + 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#7f0000";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Right Wall (Darker Red)
+      ctx.fillStyle = "#9e1c1c";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 8);
+      ctx.lineTo(cx + 38, cy - 10);
+      ctx.lineTo(cx + 38, cy + 18);
+      ctx.lineTo(cx, cy + 36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Barn Door (White X frame)
+      ctx.fillStyle = "#4e342e";
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy + 4);
+      ctx.lineTo(cx - 10, cy + 12);
+      ctx.lineTo(cx - 10, cy + 31);
+      ctx.lineTo(cx - 26, cy + 23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Blue Gambrel Roof (Like Spring Valley screenshot)
+      ctx.fillStyle = "#1976d2";
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, cy - 10);
+      ctx.lineTo(cx - 22, cy - 38);
+      ctx.lineTo(cx + 20, cy - 52);
+      ctx.lineTo(cx + 42, cy - 26);
+      ctx.lineTo(cx, cy + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#0d47a1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Roof Highlight Slope
+      ctx.fillStyle = "#2196f3";
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, cy - 10);
+      ctx.lineTo(cx - 22, cy - 38);
+      ctx.lineTo(cx, cy + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hay Bales beside Barn
+      ctx.fillStyle = "#fbc02d";
+      ctx.beginPath();
+      ctx.ellipse(cx + 46, cy + 14, 12, 9, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#f57f17";
+      ctx.stroke();
+
+      // Label
+      drawBadge(cx, cy + 44, `🐄 Dairy Barn (Lv.${state.barnLv})`);
+
+      // Ready Milk Bubble
+      if (readyCount > 0) {
+        drawBubble(cx, cy - 55, `+${readyCount} 🥛`);
+      }
+
+      hitBoxes.push({ type: "barn", x: cx - 45, y: cy - 50, w: 90, h: 95 });
+    }
+
+    // Draw Animated Windmill (Top Right)
+    function drawWindmill(cx, cy) {
+      // Base Tower
+      ctx.fillStyle = "#8d6e63";
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy + 20);
+      ctx.lineTo(cx - 10, cy - 24);
+      ctx.lineTo(cx + 10, cy - 24);
+      ctx.lineTo(cx + 16, cy + 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#4e342e";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Roof Cap
+      ctx.fillStyle = "#d84315";
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, cy - 24);
+      ctx.lineTo(cx, cy - 38);
+      ctx.lineTo(cx + 13, cy - 24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rotating Blades
+      ctx.save();
+      ctx.translate(cx, cy - 20);
+      ctx.rotate(windmillAngle);
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = "#fff8e1";
+        ctx.strokeStyle = "#6d4c41";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-3, 0, 6, 30);
+        ctx.strokeRect(-3, 0, 6, 30);
+      }
+      ctx.restore();
+
+      // Hub
+      ctx.fillStyle = "#3e2723";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 20, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawBadge(cx, cy + 30, "🥧 Bakery Mill");
+      hitBoxes.push({ type: "bakery", x: cx - 32, y: cy - 42, w: 64, h: 75 });
+    }
+
+    // Draw Hen Coop (Middle Right)
+    function drawHenCoop(cx, cy, readyCount) {
+      // Little Wooden Coop
+      ctx.fillStyle = "#ffb300";
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, cy);
+      ctx.lineTo(cx, cy + 12);
+      ctx.lineTo(cx + 24, cy);
+      ctx.lineTo(cx + 24, cy + 18);
+      ctx.lineTo(cx, cy + 30);
+      ctx.lineTo(cx - 24, cy + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#e65100";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Roof
+      ctx.fillStyle = "#6d4c41";
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, cy + 2);
+      ctx.lineTo(cx, cy - 18);
+      ctx.lineTo(cx + 28, cy + 2);
+      ctx.lineTo(cx, cy + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cute Chickens outside
+      ctx.font = "16px serif";
+      ctx.fillText("🐔", cx - 28, cy + 28);
+      ctx.fillText("🐥", cx + 14, cy + 28);
+
+      drawBadge(cx, cy + 38, `🐔 Coop (Lv.${state.coopLv})`);
+
+      if (readyCount > 0) {
+        drawBubble(cx, cy - 24, `+${readyCount} 🥚`);
+      }
+
+      hitBoxes.push({ type: "coop", x: cx - 32, y: cy - 24, w: 64, h: 65 });
+    }
+
+    // Draw Wooden Fence Segment
+    function drawFence(x1, y1, x2, y2) {
+      ctx.strokeStyle = "#8d5524";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 - 6);
+      ctx.lineTo(x2, y2 - 6);
+      ctx.moveTo(x1, y1 - 12);
+      ctx.lineTo(x2, y2 - 12);
+      ctx.stroke();
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const px = x1 + (x2 - x1) * (i / steps);
+        const py = y1 + (y2 - y1) * (i / steps);
+        ctx.fillStyle = "#5c3310";
+        ctx.fillRect(px - 2, py - 16, 4, 16);
+      }
+    }
+
+    // Draw Isometric Crop Field Plot
+    function drawIsoPlot(index, cx, cy, now) {
+      const rx = 38;
+      const ry = 20;
+
+      if (index >= state.unlockedPlots) {
+        const cost = (index - 5) * 80;
+        drawIsoDiamond(cx, cy, rx, ry, "rgba(46, 125, 50, 0.45)", "rgba(255,255,255,0.6)", 1.5);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`🔒 ${cost}🪙`, cx, cy + 4);
+        hitBoxes.push({ type: "unlock", index, cost, x: cx - rx, y: cy - ry, w: rx * 2, h: ry * 2 });
+        return;
+      }
+
       const p = state.plots[index];
-      const now = Date.now();
+      // Rich Tilled Soil Diamond
+      drawIsoDiamond(cx, cy, rx, ry, "#794c24", "#4e2e12", 2);
 
-      // Harvest if ready
+      // Soil Furrows
+      ctx.strokeStyle = "#5c3616";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, cy - 6);
+      ctx.lineTo(cx + 12, cy + 10);
+      ctx.moveTo(cx - 12, cy - 10);
+      ctx.lineTo(cx + 20, cy + 6);
+      ctx.stroke();
+
       if (p.crop) {
         const cInfo = CROPS[p.crop];
         const elapsed = (now - p.plantedAt) / 1000;
-        if (elapsed >= cInfo.time) {
+        const progress = Math.min(1, elapsed / cInfo.time);
+        const isReady = progress >= 1;
+
+        // Draw Lush 3D Crops Growing in Rows on the Diamond
+        const offsets = [
+          [-12, -2], [0, -8], [12, -2],
+          [-6, 4], [6, 4], [0, 10]
+        ];
+
+        offsets.forEach(([ox, oy]) => {
+          const px = cx + ox;
+          const py = cy + oy;
+          const h = 6 + progress * 14;
+
+          // Green Stem / Bush
+          ctx.fillStyle = cInfo.stalk;
+          ctx.beginPath();
+          ctx.ellipse(px, py - h / 2, 4 + progress * 3, h / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ripe Fruit / Grain Head when > 60% grown
+          if (progress > 0.6) {
+            ctx.fillStyle = cInfo.color;
+            ctx.beginPath();
+            ctx.arc(px, py - h + 2, isReady ? 4.5 : 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        if (isReady) {
+          // Golden Glow Ring
+          drawIsoDiamond(cx, cy, rx + 2, ry + 2, null, "#ffd700", 2.5);
+          drawBubble(cx, cy - 24, "✨ Harvest");
+        } else {
+          const rem = Math.ceil(cInfo.time - elapsed);
+          ctx.fillStyle = "rgba(0,0,0,0.65)";
+          ctx.fillRect(cx - 14, cy - 22, 28, 13);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 9px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${rem}s`, cx, cy - 12);
+        }
+      }
+
+      hitBoxes.push({ type: "plot", index, x: cx - rx, y: cy - ry, w: rx * 2, h: ry * 2 });
+    }
+
+    // Draw Farmer Girl/Boy Walking on Path (Like Spring Valley character)
+    function drawFarmerCharacter(x, y) {
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 14, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Boots & Jeans
+      ctx.fillStyle = "#1565c0";
+      ctx.fillRect(x - 4, y + 2, 3, 11);
+      ctx.fillRect(x + 1, y + 2, 3, 11);
+
+      // Shirt & Vest
+      ctx.fillStyle = "#ff7043";
+      ctx.fillRect(x - 5, y - 9, 10, 11);
+
+      // Head
+      ctx.fillStyle = "#ffccbc";
+      ctx.beginPath();
+      ctx.arc(x, y - 15, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Straw Hat & Hair
+      ctx.fillStyle = "#8d6e63";
+      ctx.beginPath();
+      ctx.arc(x - 3, y - 15, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fdd835";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 19, 10, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBadge(x, y, text) {
+      ctx.font = "bold 10px sans-serif";
+      const w = ctx.measureText(text).width + 12;
+      ctx.fillStyle = "rgba(38, 22, 12, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 9, w, 17, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#b28704";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#ffd54f";
+      ctx.textAlign = "center";
+      ctx.fillText(text, x, y + 3);
+    }
+
+    function drawBubble(x, y, text) {
+      const bounce = Math.sin(Date.now() / 220) * 3;
+      ctx.font = "bold 11px sans-serif";
+      const w = ctx.measureText(text).width + 14;
+      ctx.fillStyle = "#ffd54f";
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 10 + bounce, w, 20, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#2c1a0e";
+      ctx.textAlign = "center";
+      ctx.fillText(text, x, y + 4 + bounce);
+    }
+
+    // Main Render Loop
+    function renderLoop() {
+      const now = Date.now();
+      hitBoxes = [];
+
+      // Lush Green Meadow Gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#76c442");
+      grad.addColorStop(1, "#559e2a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Grass Tufts
+      ctx.fillStyle = "#4c8f24";
+      for (let gx = 20; gx < W; gx += 55) {
+        for (let gy = 30; gy < H - 80; gy += 65) {
+          ctx.fillRect(gx, gy, 4, 3);
+          ctx.fillRect(gx + 5, gy - 2, 3, 4);
+        }
+      }
+
+      // Cobblestone Winding Path across the Valley
+      ctx.strokeStyle = "#d7ccc8";
+      ctx.lineWidth = 34;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.12, H * 0.34);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.25, W * 0.88, H * 0.38);
+      ctx.stroke();
+
+      // Cobblestone Texture Dots
+      ctx.fillStyle = "#a1887f";
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const px = (1 - t) * (1 - t) * (W * 0.12) + 2 * (1 - t) * t * (W * 0.5) + t * t * (W * 0.88);
+        const py = (1 - t) * (1 - t) * (H * 0.34) + 2 * (1 - t) * t * (H * 0.25) + t * t * (H * 0.38);
+        ctx.beginPath();
+        ctx.ellipse(px, py, 9, 5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wooden Fences Framing the Valley
+      drawFence(W * 0.42, H * 0.14, W * 0.72, H * 0.22);
+      drawFence(W * 0.08, H * 0.44, W * 0.38, H * 0.41);
+
+      // Buildings Placement
+      drawRedBarn(W * 0.24, H * 0.20, state.barnReady);
+      drawWindmill(W * 0.80, H * 0.19);
+      drawHenCoop(W * 0.78, H * 0.41, state.coopReady);
+
+      // Animated Farmer Walking on Cobblestone Path
+      farmer.t += farmer.dir * 0.0025;
+      if (farmer.t > 0.85 || farmer.t < 0.15) farmer.dir *= -1;
+      const ft = farmer.t;
+      const fx = (1 - ft) * (1 - ft) * (W * 0.12) + 2 * (1 - ft) * ft * (W * 0.5) + ft * ft * (W * 0.88);
+      const fy = (1 - ft) * (1 - ft) * (H * 0.34) + 2 * (1 - ft) * ft * (H * 0.25) + ft * ft * (H * 0.38) - 6;
+      drawFarmerCharacter(fx, fy);
+
+      // 3x3 Isometric Diamond Farm Grid (Lower Half of Valley)
+      const startX = W * 0.50;
+      const startY = H * 0.51;
+      const stepX = 42;
+      const stepY = 22;
+
+      let idx = 0;
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          const isoX = startX + (col - row) * stepX;
+          const isoY = startY + (col + row) * stepY;
+          drawIsoPlot(idx, isoX, isoY, now);
+          idx++;
+        }
+      }
+
+      // Windmill Rotation
+      windmillAngle += 0.025;
+
+      // Floating Feedback Texts
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i];
+        f.y += f.vy;
+        f.alpha -= 0.02;
+        if (f.alpha <= 0) {
+          floaters.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = f.alpha;
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 3;
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Touch / Click Interaction on Canvas (Supports Tap & Swipe Harvesting)
+    function handleCanvasPointer(clientX, clientY, isSwipe = false) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      for (let i = hitBoxes.length - 1; i >= 0; i--) {
+        const hb = hitBoxes[i];
+        if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+          if (hb.type === "plot") {
+            interactPlot(hb.index, x, y, isSwipe);
+          } else if (!isSwipe) {
+            if (hb.type === "unlock") unlockPlot(hb.index, hb.cost, x, y);
+            if (hb.type === "barn") collectBarn(x, y);
+            if (hb.type === "coop") collectCoop(x, y);
+            if (hb.type === "bakery") bakePie(x, y);
+          }
+          break;
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      handleCanvasPointer(e.clientX, e.clientY, false);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.buttons > 0 || e.pressure > 0) {
+        handleCanvasPointer(e.clientX, e.clientY, true);
+      }
+    });
+
+    // Gameplay Actions
+    function interactPlot(index, x, y, isSwipe) {
+      const p = state.plots[index];
+      const now = Date.now();
+
+      if (p.crop) {
+        const cInfo = CROPS[p.crop];
+        if ((now - p.plantedAt) / 1000 >= cInfo.time) {
           state.inv[p.crop] += cInfo.yield;
-          showFloatingText(`+${cInfo.yield} ${cInfo.icon}`, event.clientX, event.clientY);
+          spawnFloater(`+${cInfo.yield} ${cInfo.name}`, x, y, "#ffd54f");
           p.crop = null;
           p.plantedAt = 0;
-          updateUI();
+          updateHUD();
         }
         return;
       }
 
-      // Plant if empty
-      const seedInfo = CROPS[selectedSeed];
-      if (state.gold >= seedInfo.cost) {
-        state.gold -= seedInfo.cost;
+      const seed = CROPS[selectedSeed];
+      if (state.gold >= seed.cost) {
+        state.gold -= seed.cost;
         p.crop = selectedSeed;
         p.plantedAt = now;
-        if (!isSwipe) {
-          showFloatingText(`-${seedInfo.cost}🪙`, event.clientX, event.clientY);
-        }
-        updateUI();
+        if (!isSwipe) spawnFloater(`-${seed.cost}🪙`, x, y, "#fff");
+        updateHUD();
       } else if (!isSwipe) {
-        showFloatingText("Not enough Gold!", event.clientX, event.clientY);
+        spawnFloater("Need more Gold!", x, y, "#ff8a80");
       }
     }
 
-    function unlockPlot(index, cost, event) {
+    function unlockPlot(index, cost, x, y) {
       if (index !== state.unlockedPlots) {
-        showFloatingText("Unlock previous plot first!", event.clientX, event.clientY);
+        spawnFloater("Unlock previous field first!", x, y, "#ff8a80");
         return;
       }
       if (state.gold >= cost) {
         state.gold -= cost;
         state.unlockedPlots += 1;
-        showFloatingText("New Field Unlocked!", event.clientX, event.clientY);
-        updateUI();
+        spawnFloater("Field Unlocked!", x, y, "#b9f6ca");
+        updateHUD();
         syncToFirebase(true);
       } else {
-        showFloatingText(`Need ${cost}🪙`, event.clientX, event.clientY);
+        spawnFloater(`Need ${cost}🪙`, x, y, "#ff8a80");
       }
     }
 
-    // Livestock Collection
-    function collectLivestock(type, event) {
-      if (type === "coop" && state.livestock.coopReady > 0) {
-        const amt = state.livestock.coopReady;
-        state.inv.egg += amt;
-        state.livestock.coopReady = 0;
-        showFloatingText(`+${amt} 🥚`, event.clientX, event.clientY);
-        updateUI();
-      } else if (type === "barn" && state.livestock.barnReady > 0) {
-        const amt = state.livestock.barnReady;
-        state.inv.milk += amt;
-        state.livestock.barnReady = 0;
-        showFloatingText(`+${amt} 🥛`, event.clientX, event.clientY);
-        updateUI();
+    function collectCoop(x, y) {
+      if (state.coopReady > 0) {
+        state.inv.egg += state.coopReady;
+        spawnFloater(`+${state.coopReady} 🥚 Egg`, x, y, "#ffd54f");
+        state.coopReady = 0;
+        updateHUD();
       }
     }
 
-    // Craft Royal Bread
-    function craftBread(event) {
+    function collectBarn(x, y) {
+      if (state.barnReady > 0) {
+        state.inv.milk += state.barnReady;
+        spawnFloater(`+${state.barnReady} 🥛 Milk`, x, y, "#ffd54f");
+        state.barnReady = 0;
+        updateHUD();
+      }
+    }
+
+    function bakePie(x, y) {
       if (state.inv.wheat >= 2 && state.inv.egg >= 1 && state.inv.milk >= 1) {
         state.inv.wheat -= 2;
         state.inv.egg -= 1;
         state.inv.milk -= 1;
-        state.inv.bread += 1;
-        showFloatingText("+1 🍞 Royal Bread!", event.clientX, event.clientY);
-        updateUI();
+        state.inv.pie += 1;
+        spawnFloater("+1 🥧 Country Pie!", x, y, "#ffd54f");
+        updateHUD();
       } else {
-        showFloatingText("Need 2🌾 + 1🥚 + 1🥛", event.clientX, event.clientY);
+        spawnFloater("Need 2🌾 + 1🥚 + 1🥛", x, y, "#ff8a80");
       }
     }
 
-    function showFloatingText(text, x, y) {
-      const el = document.createElement("div");
-      el.className = "float-text";
-      el.innerText = text;
-      el.style.left = Math.max(10, Math.min(window.innerWidth - 110, x - 30)) + "px";
-      el.style.top = Math.max(20, y - 20) + "px";
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 800);
-    }
-
-    // Main 1-Second Game Loop
-    setInterval(() => {
-      // Coop production (every 10s, max capacity = coopLv * 3)
-      const maxCoop = state.livestock.coopLv * 3;
-      if (state.livestock.coopReady < maxCoop) {
-        state.livestock.coopTimer += 1;
-        if (state.livestock.coopTimer >= 10) {
-          state.livestock.coopTimer = 0;
-          state.livestock.coopReady += state.livestock.coopLv;
-          if (state.livestock.coopReady > maxCoop) state.livestock.coopReady = maxCoop;
-        }
-      }
-
-      // Barn production (every 15s, max capacity = barnLv * 3)
-      const maxBarn = state.livestock.barnLv * 3;
-      if (state.livestock.barnReady < maxBarn) {
-        state.livestock.barnTimer += 1;
-        if (state.livestock.barnTimer >= 15) {
-          state.livestock.barnTimer = 0;
-          state.livestock.barnReady += state.livestock.barnLv;
-          if (state.livestock.barnReady > maxBarn) state.livestock.barnReady = maxBarn;
-        }
-      }
-
-      localStorage.setItem("albion_farm_v2_" + userId, JSON.stringify(state));
-      updateUI();
-      if (currentTab === "orders" || currentTab === "upgrade") {
-        renderDrawer();
-      }
-    }, 1000);
-
-    // Random Traveling Merchant Chest Spawner (Every 25s)
-    setInterval(() => {
-      if (document.querySelector(".bonus-chest")) return;
-      const world = document.getElementById("worldArea");
-      const chest = document.createElement("div");
-      chest.className = "bonus-chest";
-      chest.innerText = "💰";
-      chest.style.left = (20 + Math.random() * 65) + "%";
-      chest.style.top = (25 + Math.random() * 45) + "%";
-      chest.onclick = (e) => {
-        e.stopPropagation();
-        const bonus = 15 + Math.floor(Math.random() * 25);
-        state.gold += bonus;
-        showFloatingText(`+${bonus} 🪙 Treasure!`, e.clientX, e.clientY);
-        chest.remove();
-        updateUI();
-      };
-      world.appendChild(chest);
-      setTimeout(() => { if (chest.parentNode) chest.remove(); }, 8000);
-    }, 25000);
-
-    // Animated Walking Villagers
-    let v1X = 10, v1Dir = 1, v2X = 75, v2Dir = -1;
-    setInterval(() => {
-      const v1 = document.getElementById("villager1");
-      const v2 = document.getElementById("villager2");
-      v1X += v1Dir * 1.2;
-      if (v1X > 82 || v1X < 5) v1Dir *= -1;
-      v1.style.left = v1X + "%";
-      v1.style.top = "44%";
-
-      v2X += v2Dir * 0.9;
-      if (v2X > 85 || v2X < 8) v2Dir *= -1;
-      v2.style.left = v2X + "%";
-      v2.style.top = "82%";
-    }, 100);
-
-    function updateUI() {
+    function updateHUD() {
       document.getElementById("resGold").innerText = Math.floor(state.gold);
       document.getElementById("resWheat").innerText = state.inv.wheat;
-      document.getElementById("resBarley").innerText = state.inv.barley;
-      document.getElementById("resTurnip").innerText = state.inv.turnip;
-      document.getElementById("resApple").innerText = state.inv.apple;
+      document.getElementById("resCorn").innerText = state.inv.corn;
+      document.getElementById("resCarrot").innerText = state.inv.carrot;
+      document.getElementById("resTomato").innerText = state.inv.tomato;
       document.getElementById("resEgg").innerText = state.inv.egg;
       document.getElementById("resMilk").innerText = state.inv.milk;
-      document.getElementById("resBread").innerText = state.inv.bread;
-
-      document.getElementById("lvCoop").innerText = state.livestock.coopLv;
-      document.getElementById("lvBarn").innerText = state.livestock.barnLv;
-
-      const bubbleCoop = document.getElementById("bubbleCoop");
-      if (state.livestock.coopReady > 0) {
-        bubbleCoop.style.display = "block";
-        bubbleCoop.innerText = `+${state.livestock.coopReady} 🥚`;
-        document.getElementById("statusCoop").innerText = "Eggs Ready!";
-      } else {
-        bubbleCoop.style.display = "none";
-        document.getElementById("statusCoop").innerText = `Next Egg: ${10 - state.livestock.coopTimer}s`;
-      }
-
-      const bubbleBarn = document.getElementById("bubbleBarn");
-      if (state.livestock.barnReady > 0) {
-        bubbleBarn.style.display = "block";
-        bubbleBarn.innerText = `+${state.livestock.barnReady} 🥛`;
-        document.getElementById("statusBarn").innerText = "Milk Ready!";
-      } else {
-        bubbleBarn.style.display = "none";
-        document.getElementById("statusBarn").innerText = `Next Milk: ${15 - state.livestock.barnTimer}s`;
-      }
-
-      renderFarmGrid();
+      document.getElementById("resPie").innerText = state.inv.pie;
     }
+
+    // 1-Second Production Tick
+    setInterval(() => {
+      const maxCoop = state.coopLv * 3;
+      if (state.coopReady < maxCoop) {
+        state.coopTimer++;
+        if (state.coopTimer >= 10) {
+          state.coopTimer = 0;
+          state.coopReady = Math.min(maxCoop, state.coopReady + state.coopLv);
+        }
+      }
+
+      const maxBarn = state.barnLv * 3;
+      if (state.barnReady < maxBarn) {
+        state.barnTimer++;
+        if (state.barnTimer >= 15) {
+          state.barnTimer = 0;
+          state.barnReady = Math.min(maxBarn, state.barnReady + state.barnLv);
+        }
+      }
+
+      localStorage.setItem("shire_iso_v1_" + userId, JSON.stringify(state));
+      if (currentTab === "orders" || currentTab === "upgrade") renderDrawer();
+    }, 1000);
 
     // Ultra-light Firebase Sync
     function syncToFirebase(force = false) {
@@ -1007,45 +1060,35 @@
       if (!force && now - state.lastSync < 30000) return;
       state.lastSync = now;
 
-      const payload = {
-        name: userName,
-        gold: Math.floor(state.gold),
-        plots: state.unlockedPlots,
-        updatedAt: now
-      };
-
       document.getElementById("syncStatus").innerText = "⏳ Syncing...";
       fetch(`${FIREBASE_DB_URL}/players/${userId}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          name: userName,
+          gold: Math.floor(state.gold),
+          plots: state.unlockedPlots,
+          updatedAt: now
+        })
       })
-      .then(() => {
-        document.getElementById("syncStatus").innerText = "✅ Cloud Synced";
-      })
-      .catch(() => {
-        document.getElementById("syncStatus").innerText = "⚡ Local Save Active";
-      });
+      .then(() => { document.getElementById("syncStatus").innerText = "✅ Cloud Synced"; })
+      .catch(() => { document.getElementById("syncStatus").innerText = "⚡ Local Save Active"; });
     }
 
     fetch(`${FIREBASE_DB_URL}/players/${userId}.json`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.gold > state.gold) {
-          state.gold = data.gold;
-          updateUI();
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.gold > state.gold) {
+          state.gold = d.gold;
+          updateHUD();
         }
-      })
-      .catch(() => {});
+      }).catch(() => {});
 
-    // Drawer Panel
+    // Drawer Controls
     let currentTab = null;
 
     function openDrawer(tab) {
-      if (currentTab === tab) {
-        closeDrawer();
-        return;
-      }
+      if (currentTab === tab) { closeDrawer(); return; }
       currentTab = tab;
       document.getElementById("drawer").classList.add("open");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1073,57 +1116,54 @@
       state.gold += ord.gold;
       state.orders.splice(index, 1);
       generateOrders();
-      updateUI();
+      updateHUD();
       renderDrawer();
       syncToFirebase(false);
     }
 
-    function upgradeLivestock(type) {
+    function upgradeBuilding(type) {
       if (type === "coop") {
-        const cost = state.livestock.coopLv * 80;
+        const cost = state.coopLv * 80;
         if (state.gold >= cost) {
           state.gold -= cost;
-          state.livestock.coopLv += 1;
-          updateUI();
+          state.coopLv++;
+          updateHUD();
           renderDrawer();
           syncToFirebase(true);
         }
       } else if (type === "barn") {
-        const cost = state.livestock.barnLv * 110;
+        const cost = state.barnLv * 110;
         if (state.gold >= cost) {
           state.gold -= cost;
-          state.livestock.barnLv += 1;
-          updateUI();
+          state.barnLv++;
+          updateHUD();
           renderDrawer();
           syncToFirebase(true);
         }
       }
     }
 
-    const ITEM_ICONS = {
-      wheat: "🌾", barley: "🌿", turnip: "🥔", apple: "🍎",
-      egg: "🥚", milk: "🥛", bread: "🍞"
-    };
+    const ICONS = { wheat: "🌾", corn: "🌽", carrot: "🥕", tomato: "🍅", egg: "🥚", milk: "🥛", pie: "🥧" };
 
     function renderDrawer() {
       const titleEl = document.getElementById("drawerTitle");
       const contentEl = document.getElementById("drawerContent");
 
       if (currentTab === "orders") {
-        titleEl.innerText = "📜 Merchant Caravan Orders";
+        titleEl.innerText = "📜 Valley Market Orders";
         contentEl.innerHTML = state.orders.map((ord, i) => {
           let canDeliver = true;
-          const reqBadges = Object.entries(ord.reqs).map(([item, qty]) => {
+          const reqStr = Object.entries(ord.reqs).map(([item, qty]) => {
             const have = state.inv[item] || 0;
             if (have < qty) canDeliver = false;
-            return `${ITEM_ICONS[item]} ${have}/${qty}`;
+            return `${ICONS[item]} ${have}/${qty}`;
           }).join(" | ");
 
           return `
             <div class="card">
               <div class="card-info">
                 <h4>${ord.title}</h4>
-                <p>${reqBadges}</p>
+                <p>${reqStr}</p>
                 <p><strong>Reward: 🪙 +${ord.gold} Gold</strong></p>
               </div>
               <button class="action-btn" ${canDeliver ? "" : "disabled"} onclick="completeOrder(${i})">
@@ -1132,69 +1172,53 @@
             </div>
           `;
         }).join("");
-      }
-
-      else if (currentTab === "upgrade") {
-        titleEl.innerText = "🔨 Expand Village & Livestock";
-        const coopCost = state.livestock.coopLv * 80;
-        const barnCost = state.livestock.barnLv * 110;
-
+      } else if (currentTab === "upgrade") {
+        titleEl.innerText = "🏡 Expand Farm & Livestock";
+        const coopCost = state.coopLv * 80;
+        const barnCost = state.barnLv * 110;
         contentEl.innerHTML = `
           <div class="card">
             <div class="card-info">
-              <h4>🐔 Upgrade Hen Coop (Lv. ${state.livestock.coopLv})</h4>
-              <p>Produces +1 more Egg every 10s & increases storage</p>
+              <h4>🐔 Upgrade Hen Coop (Lv. ${state.coopLv})</h4>
+              <p>+1 Egg every 10s & larger basket capacity</p>
               <p>Cost: 🪙 ${coopCost} Gold</p>
             </div>
-            <button class="action-btn" ${state.gold >= coopCost ? "" : "disabled"} onclick="upgradeLivestock('coop')">
-              Upgrade
-            </button>
+            <button class="action-btn" ${state.gold >= coopCost ? "" : "disabled"} onclick="upgradeBuilding('coop')">Upgrade</button>
           </div>
           <div class="card">
             <div class="card-info">
-              <h4>🐄 Upgrade Dairy Barn (Lv. ${state.livestock.barnLv})</h4>
-              <p>Produces +1 more Milk every 15s & increases storage</p>
+              <h4>🐄 Upgrade Dairy Barn (Lv. ${state.barnLv})</h4>
+              <p>+1 Milk every 15s & larger storage</p>
               <p>Cost: 🪙 ${barnCost} Gold</p>
             </div>
-            <button class="action-btn" ${state.gold >= barnCost ? "" : "disabled"} onclick="upgradeLivestock('barn')">
-              Upgrade
-            </button>
+            <button class="action-btn" ${state.gold >= barnCost ? "" : "disabled"} onclick="upgradeBuilding('barn')">Upgrade</button>
           </div>
         `;
-      }
-
-      else if (currentTab === "rank") {
-        titleEl.innerText = "🏆 Wealthiest Lords of Albion";
+      } else if (currentTab === "rank") {
+        titleEl.innerText = "🏆 Top Valley Farmers";
         contentEl.innerHTML = `<p style="font-size:13px;">Loading leaderboard...</p>`;
         fetch(`${FIREBASE_DB_URL}/players.json?orderBy="gold"&limitToLast=10`)
-          .then(res => res.json())
+          .then(r => r.json())
           .then(data => {
-            if (!data) {
-              contentEl.innerHTML = `<p>No lords recorded yet.</p>`;
-              return;
-            }
+            if (!data) { contentEl.innerHTML = `<p>No farmers yet.</p>`; return; }
             const list = Object.entries(data)
-              .map(([id, val]) => ({ id, ...val }))
+              .map(([id, v]) => ({ id, ...v }))
               .sort((a, b) => (b.gold || 0) - (a.gold || 0));
-
             contentEl.innerHTML = list.map((p, idx) => `
               <div class="card">
                 <div class="card-info">
-                  <h4>#${idx + 1} ${p.name || "Lord Baron"}</h4>
-                  <p>Unlocked Fields: ${p.plots || 4}/8</p>
+                  <h4>#${idx + 1} ${p.name || "Farmer"}</h4>
+                  <p>Fields Unlocked: ${p.plots || 6}/9</p>
                 </div>
-                <div style="font-weight:bold; color:#a67c1e;">🪙 ${p.gold || 0}</div>
+                <div style="font-weight:bold; color:#b28704;">🪙 ${p.gold || 0}</div>
               </div>
             `).join("");
-          })
-          .catch(() => {
-            contentEl.innerHTML = `<p>Could not load leaderboard.</p>`;
-          });
+          }).catch(() => { contentEl.innerHTML = `<p>Could not load leaderboard.</p>`; });
       }
     }
 
-    initSpritesheet();
-    updateUI();
+    updateHUD();
+    renderLoop();
   </script>
 </body>
 </html>
