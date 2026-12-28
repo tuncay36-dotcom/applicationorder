@@ -1,49 +1,54 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modern Mobil Web Uygulaması</title>
+  <title>Testnet Sandbox Wallet & Faucet</title>
   <style>
     :root {
       --primary: #1a66ff;
-      --primary-light: #e8f0fe;
       --primary-grad: linear-gradient(135deg, #1a66ff 0%, #3b82f6 100%);
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #dbeafe;
+      background: #dbeafe;
       color: var(--text);
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
 
-    .app-container {
+    .app {
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       background: var(--bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      position: relative;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
     }
 
-    /* Üst Bar */
+    /* Testnet Warning Banner */
+    .testnet-banner {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      border-bottom: 1px solid #fde68a;
+    }
+
     .header {
       background: var(--surface);
       padding: 14px 18px;
@@ -51,280 +56,75 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
+    .header h1 {
       font-size: 1.05rem;
       color: var(--primary);
     }
 
-    .brand-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--primary-grad);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.9rem;
-    }
-
-    .admin-toggle {
-      background: var(--primary-light);
-      color: var(--primary);
-      border: none;
-      padding: 6px 12px;
+    .net-pill {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
-    /* Sayfa İçeriği */
     .main {
       flex: 1;
-      padding: 16px 16px 88px;
+      padding: 16px 16px 84px;
     }
 
-    .page {
-      display: none;
-    }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .page.active {
-      display: block;
-    }
-
-    /* Üst Banner */
-    .hero-banner {
+    /* Balance Card */
+    .balance-card {
       background: var(--primary-grad);
+      color: #fff;
       border-radius: 16px;
       padding: 20px;
-      color: #fff;
       margin-bottom: 16px;
       box-shadow: 0 8px 20px rgba(26, 102, 255, 0.25);
     }
 
-    .hero-banner h2 {
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
+    .balance-lbl { font-size: 0.82rem; opacity: 0.85; }
+    .balance-val { font-size: 1.8rem; font-weight: 700; margin: 6px 0 12px; }
 
-    .hero-banner p {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      line-height: 1.4;
-    }
-
-    /* 4'lü Özellik Kartları */
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .f-card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      transition: transform 0.15s;
-    }
-
-    .f-card:active {
-      transform: scale(0.98);
-    }
-
-    .f-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-    }
-
-    .f-card h3 {
-      font-size: 0.9rem;
-      margin-bottom: 3px;
-    }
-
-    .f-card p {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    /* Duyuru Şeridi */
-    .notice-box {
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-      font-size: 0.84rem;
-    }
-
-    .notice-tag {
-      background: var(--primary-light);
+    .btn-faucet {
+      background: #ffffff;
       color: var(--primary);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      white-space: nowrap;
-    }
-
-    /* Katalog / Hizmet Kartları */
-    .section-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .item-card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .item-info h4 {
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-    }
-
-    .item-info p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .item-meta {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .btn-action {
-      background: var(--primary);
-      color: #fff;
       border: none;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Profil Ekranı */
-    .profile-header {
-      background: var(--primary-grad);
-      border-radius: 16px;
-      padding: 18px;
-      color: #fff;
-      margin-bottom: 14px;
-    }
-
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .profile-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 12px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .p-stat-val {
-      font-size: 1.2rem;
+      padding: 9px 16px;
+      border-radius: 10px;
       font-weight: 700;
-    }
-
-    .p-stat-lbl {
-      font-size: 0.75rem;
-      opacity: 0.85;
-    }
-
-    .list-menu {
-      background: var(--surface);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .list-row {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
-    .list-row:last-child {
-      border-bottom: none;
-    }
-
-    /* Admin Paneli Formları */
-    .admin-card {
+    .card {
       background: var(--surface);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .form-group {
       margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--muted);
-    }
-
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
     }
 
-    .btn-full {
+    .card h3 { font-size: 0.95rem; margin-bottom: 8px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
       width: 100%;
       background: var(--primary);
       color: #fff;
@@ -335,344 +135,164 @@
       cursor: pointer;
     }
 
-    .btn-delete {
-      background: #fee2e2;
-      color: #dc2626;
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .tx-row:last-child { border-bottom: none; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 10px 0;
+    }
+
+    .nav-btn {
+      background: none;
       border: none;
-      padding: 6px 10px;
-      border-radius: 8px;
+      color: var(--muted);
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Alt Navigasyon (5 Sekme) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 450px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 0 10px;
-      z-index: 30;
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--muted);
-      font-size: 0.7rem;
-      cursor: pointer;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .nav-icon {
-      font-size: 1.15rem;
-    }
+    .nav-btn.active { color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <div class="app-container">
-    <!-- Üst Başlık -->
+  <div class="app">
+    <div class="testnet-banner">
+      WARNING: TESTNET ENVIRONMENT ONLY. Tokens have zero real-world monetary value.
+    </div>
+
     <header class="header">
-      <div class="brand">
-        <div class="brand-dot">N</div>
-        <span>Portal Uygulaması</span>
-      </div>
-      <button class="admin-toggle" onclick="openTab('admin')">Yönetim Paneli</button>
+      <h1>Testnet Sandbox</h1>
+      <span class="net-pill">Sepolia / Testnet</span>
     </header>
 
     <main class="main">
-
-      <!-- 1. SEKME: ANA SAYFA -->
-      <section id="page-home" class="page active">
-        <div class="hero-banner">
-          <h2>Kurumsal Hizmet ve Katalog</h2>
-          <p>Hizmet paketlerini inceleyin, taleplerinizi kolayca oluşturun ve süreçlerinizi tek ekrandan yönetin.</p>
+      <!-- Tab 1: Wallet & Faucet -->
+      <section id="tab-wallet" class="page active">
+        <div class="balance-card">
+          <div class="balance-lbl">Simulated Testnet Balance</div>
+          <div class="balance-val"><span id="balAmount">0.00</span> tTOKEN</div>
+          <button class="btn-faucet" onclick="claimFaucet()">Claim +10 tTOKEN (Faucet Bonus)</button>
         </div>
 
-        <div class="notice-box">
-          <span class="notice-tag">DUYURU</span>
-          <span id="liveNoticeText">Yeni dönem hizmet kataloğu ve destek saatleri güncellendi.</span>
-        </div>
-
-        <div class="feature-grid">
-          <div class="f-card" onclick="openTab('catalog')">
-            <div class="f-icon" style="background:#fef3c7;color:#d97706;">&#128188;</div>
-            <h3>Hizmetlerimiz</h3>
-            <p>Aktif paket ve çözümler</p>
-          </div>
-          <div class="f-card" onclick="openTab('orders')">
-            <div class="f-icon" style="background:#e0e7ff;color:#4f46e5;">&#128203;</div>
-            <h3>Taleplerim</h3>
-            <p>Oluşturulan kayıtları gör</p>
-          </div>
-          <div class="f-card" onclick="openTab('info')">
-            <div class="f-icon" style="background:#dcfce7;color:#16a34a;">&#128214;</div>
-            <h3>Bilgi Merkezi</h3>
-            <p>Sıkça sorulan sorular</p>
-          </div>
-          <div class="f-card" onclick="openTab('profile')">
-            <div class="f-icon" style="background:#fce7f3;color:#db2777;">&#128100;</div>
-            <h3>Hesabım</h3>
-            <p>Profil ve ayarlar</p>
-          </div>
-        </div>
-
-        <h3 class="section-title">Öne Çıkan Hizmetler</h3>
-        <div id="homeCatalogPreview"></div>
-      </section>
-
-      <!-- 2. SEKME: BİLGİ MERKEZİ -->
-      <section id="page-info" class="page">
-        <h3 class="section-title">Kurumsal Bilgi ve Rehber</h3>
-        <div class="admin-card">
-          <h4 style="margin-bottom:6px;">Nasıl Çalışır?</h4>
-          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
-            Katalog bölümünden ihtiyacınıza uygun hizmeti seçerek talep oluşturabilirsiniz. Oluşturduğunuz tüm kayıtlar Taleplerim sekmesinde listelenir.
-          </p>
-        </div>
-        <div class="admin-card">
-          <h4 style="margin-bottom:6px;">Müşteri Desteği</h4>
-          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
-            Hafta içi 09:00 - 18:00 saatleri arasında destek ekibimiz üzerinden bilgi alabilirsiniz.
-          </p>
-        </div>
-      </section>
-
-      <!-- 3. SEKME: TALEPLERİM -->
-      <section id="page-orders" class="page">
-        <h3 class="section-title">Oluşturulan Talepler</h3>
-        <div id="userOrdersList"></div>
-      </section>
-
-      <!-- 4. SEKME: KATALOG -->
-      <section id="page-catalog" class="page">
-        <h3 class="section-title">Tüm Hizmet ve Ürünler</h3>
-        <div id="fullCatalogList"></div>
-      </section>
-
-      <!-- 5. SEKME: PROFİL -->
-      <section id="page-profile" class="page">
-        <div class="profile-header">
-          <div class="profile-top">
-            <div>
-              <div style="font-weight:700;font-size:1.05rem;">Kullanıcı Hesabı</div>
-              <div style="font-size:0.8rem;opacity:0.85;">ID: #104920</div>
-            </div>
-            <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:12px;font-size:0.78rem;">Aktif Üye</span>
-          </div>
-          <div class="profile-stats">
-            <div>
-              <div class="p-stat-val" id="statCatalogCount">0</div>
-              <div class="p-stat-lbl">Katalog Öğesi</div>
-            </div>
-            <div>
-              <div class="p-stat-val" id="statOrderCount">0</div>
-              <div class="p-stat-lbl">Aktif Talep</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="list-menu">
-          <div class="list-row" onclick="openTab('orders')"><span>Talep Geçmişi</span><span>&rsaquo;</span></div>
-          <div class="list-row" onclick="openTab('info')"><span>Yardım Merkezi</span><span>&rsaquo;</span></div>
-          <div class="list-row" onclick="openTab('admin')"><span>Yönetim Panelini Aç</span><span>&rsaquo;</span></div>
-        </div>
-      </section>
-
-      <!-- YÖNETİM PANELİ (ADMIN) -->
-      <section id="page-admin" class="page">
-        <h3 class="section-title">Yönetim Paneli (İçerik & Katalog)</h3>
-
-        <!-- Duyuru Güncelleme -->
-        <div class="admin-card">
-          <h4 style="margin-bottom:10px;font-size:0.95rem;">Ana Sayfa Duyurusunu Düzenle</h4>
-          <div class="form-group">
-            <input type="text" id="adminNoticeInput" placeholder="Yeni duyuru metni yazın..." />
-          </div>
-          <button class="btn-full" onclick="updateNotice()">Duyuruyu Yayınla</button>
-        </div>
-
-        <!-- Yeni Katalog Öğesi Ekleme -->
-        <div class="admin-card">
-          <h4 style="margin-bottom:10px;font-size:0.95rem;">Yeni Hizmet / Ürün Ekle</h4>
-          <form onsubmit="addCatalogItem(event)">
+        <div class="card">
+          <h3>Simulate Testnet Transfer</h3>
+          <form onsubmit="sendTestTx(event)">
             <div class="form-group">
-              <label>Başlık</label>
-              <input type="text" id="itemTitle" placeholder="Örn: Kurumsal Web Tasarım" required />
+              <label>Recipient Testnet Address</label>
+              <input type="text" id="toAddr" placeholder="0x0000...TestAddress" required />
             </div>
             <div class="form-group">
-              <label>Açıklama</label>
-              <input type="text" id="itemDesc" placeholder="Kısa hizmet açıklaması" required />
+              <label>Amount (tTOKEN)</label>
+              <input type="number" id="sendAmt" step="0.01" min="0.01" placeholder="1.00" required />
             </div>
-            <div class="form-group">
-              <label>Etiket / Kategori Bilgisi</label>
-              <input type="text" id="itemTag" placeholder="Örn: Standart Paket" required />
-            </div>
-            <button type="submit" class="btn-full">Kataloğa Ekle</button>
+            <button type="submit" class="btn-primary">Send Test Transaction</button>
           </form>
         </div>
-
-        <h3 class="section-title">Mevcut Katalog Öğeleri</h3>
-        <div id="adminCatalogList"></div>
       </section>
 
+      <!-- Tab 2: Activity Log -->
+      <section id="tab-history" class="page">
+        <div class="card">
+          <h3>Testnet Transaction Log</h3>
+          <div id="txList">
+            <p style="color:var(--muted);font-size:0.84rem;">No testnet transactions yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Info -->
+      <section id="tab-info" class="page">
+        <div class="card">
+          <h3>About This Sandbox</h3>
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">
+            This interface simulates standard testnet faucet claims and peer-to-peer test transfers for UI development. No real deposits, yields, or financial transactions are supported.
+          </p>
+        </div>
+      </section>
     </main>
 
-    <!-- Alt Navigasyon -->
     <nav class="bottom-nav">
-      <button class="nav-item active" data-page="home" onclick="openTab('home')">
-        <span class="nav-icon">&#8962;</span>
-        <span>Ana Sayfa</span>
-      </button>
-      <button class="nav-item" data-page="info" onclick="openTab('info')">
-        <span class="nav-icon">&#128214;</span>
-        <span>Rehber</span>
-      </button>
-      <button class="nav-item" data-page="orders" onclick="openTab('orders')">
-        <span class="nav-icon">&#128203;</span>
-        <span>Talepler</span>
-      </button>
-      <button class="nav-item" data-page="catalog" onclick="openTab('catalog')">
-        <span class="nav-icon">&#128188;</span>
-        <span>Katalog</span>
-      </button>
-      <button class="nav-item" data-page="profile" onclick="openTab('profile')">
-        <span class="nav-icon">&#128100;</span>
-        <span>Hesabım</span>
-      </button>
+      <button class="nav-btn active" data-tab="wallet" onclick="switchTab('wallet')">Wallet</button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">History</button>
+      <button class="nav-btn" data-tab="info" onclick="switchTab('info')">Disclaimer</button>
     </nav>
   </div>
 
   <script>
-    // Tarayıcı hafızasından (LocalStorage) veri yükleme
-    let catalog = JSON.parse(localStorage.getItem("app_catalog")) || [
-      { id: 1, title: "Web Arayüz Tasarımı", desc: "Mobil uyumlu modern sayfa kurulumu", tag: "Popüler" },
-      { id: 2, title: "Teknik Bakım Desteği", desc: "Aylık içerik ve hız optimizasyonu", tag: "Kurumsal" },
-      { id: 3, title: "SEO ve Alan Adı Ayarı", desc: "Arama motoru ve DNS yapılandırması", tag: "Hızlı Teslim" }
-    ];
+    let balance = 0;
+    let history = [];
 
-    let orders = JSON.parse(localStorage.getItem("app_orders")) || [];
-    let noticeText = localStorage.getItem("app_notice") || "Yeni dönem hizmet kataloğu ve destek saatleri güncellendi.";
-
-    function saveAll() {
-      localStorage.setItem("app_catalog", JSON.stringify(catalog));
-      localStorage.setItem("app_orders", JSON.stringify(orders));
-      localStorage.setItem("app_notice", noticeText);
-    }
-
-    function openTab(pageName) {
+    function switchTab(name) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-
-      document.getElementById("page-" + pageName).classList.add("active");
-      const navBtn = document.querySelector(`.nav-item[data-page="${pageName}"]`);
-      if (navBtn) navBtn.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add("active");
     }
 
-    function renderApp() {
-      document.getElementById("liveNoticeText").textContent = noticeText;
-      document.getElementById("adminNoticeInput").value = noticeText;
-
-      // Katalog kartları
-      const renderCard = (item) => `
-        <div class="item-card">
-          <div class="item-info">
-            <h4>${item.title}</h4>
-            <p>${item.desc}</p>
-            <div class="item-meta">${item.tag}</div>
+    function updateUI() {
+      document.getElementById("balAmount").textContent = balance.toFixed(2);
+      const listEl = document.getElementById("txList");
+      if (!history.length) return;
+      listEl.innerHTML = history.map(tx => `
+        <div class="tx-row">
+          <div>
+            <strong>${tx.type}</strong>
+            <div style="font-size:0.75rem;color:#64748b;">${tx.detail}</div>
           </div>
-          <button class="btn-action" onclick="createOrder(${item.id})">Talep Et</button>
-        </div>
-      `;
-
-      document.getElementById("homeCatalogPreview").innerHTML = catalog.slice(0, 2).map(renderCard).join("");
-      document.getElementById("fullCatalogList").innerHTML = catalog.map(renderCard).join("");
-
-      // Admin listesi
-      document.getElementById("adminCatalogList").innerHTML = catalog.map(item => `
-        <div class="item-card">
-          <div class="item-info">
-            <h4>${item.title}</h4>
-            <p>${item.desc} (${item.tag})</p>
+          <div style="font-weight:700;color:${tx.sign === '+' ? '#16a34a' : '#dc2626'};">
+            ${tx.sign}${tx.amount} tTOKEN
           </div>
-          <button class="btn-delete" onclick="deleteCatalogItem(${item.id})">Sil</button>
         </div>
       `).join("");
-
-      // Kullanıcı talepleri
-      const ordersEl = document.getElementById("userOrdersList");
-      ordersEl.innerHTML = orders.length
-        ? orders.map(o => `
-            <div class="item-card">
-              <div class="item-info">
-                <h4>${o.title}</h4>
-                <p>Tarih: ${o.date}</p>
-                <div class="item-meta">Durum: ${o.status}</div>
-              </div>
-            </div>
-          `).join("")
-        : "<p style='text-align:center;color:#64748b;padding:24px 0;'>Henüz oluşturulmuş bir talebiniz yok.</p>";
-
-      // İstatistikler
-      document.getElementById("statCatalogCount").textContent = catalog.length;
-      document.getElementById("statOrderCount").textContent = orders.length;
     }
 
-    function updateNotice() {
-      const val = document.getElementById("adminNoticeInput").value.trim();
-      if (!val) return;
-      noticeText = val;
-      saveAll();
-      renderApp();
-      alert("Duyuru güncellendi!");
-    }
-
-    function addCatalogItem(e) {
-      e.preventDefault();
-      const title = document.getElementById("itemTitle").value.trim();
-      const desc = document.getElementById("itemDesc").value.trim();
-      const tag = document.getElementById("itemTag").value.trim();
-
-      catalog.unshift({ id: Date.now(), title, desc, tag });
-      saveAll();
-      renderApp();
-      e.target.reset();
-    }
-
-    function deleteCatalogItem(id) {
-      catalog = catalog.filter(item => item.id !== id);
-      saveAll();
-      renderApp();
-    }
-
-    function createOrder(id) {
-      const item = catalog.find(c => c.id === id);
-      if (!item) return;
-      orders.unshift({
-        title: item.title,
-        date: new Date().toLocaleDateString("tr-TR"),
-        status: "Alındı / İnceleniyor"
+    function claimFaucet() {
+      balance += 10;
+      history.unshift({
+        type: "Faucet Test Bonus",
+        detail: new Date().toLocaleTimeString(),
+        amount: "10.00",
+        sign: "+"
       });
-      saveAll();
-      renderApp();
-      openTab("orders");
+      updateUI();
     }
 
-    renderApp();
+    function sendTestTx(e) {
+      e.preventDefault();
+      const addr = document.getElementById("toAddr").value.trim();
+      const amt = parseFloat(document.getElementById("sendAmt").value);
+      if (amt > balance) {
+        alert("Insufficient testnet balance. Claim from faucet first.");
+        return;
+      }
+      balance -= amt;
+      history.unshift({
+        type: "Test Transfer",
+        detail: "To: " + addr.slice(0, 12) + "...",
+        amount: amt.toFixed(2),
+        sign: "-"
+      });
+      updateUI();
+      e.target.reset();
+      switchTab("history");
+    }
   </script>
 
 </body>
