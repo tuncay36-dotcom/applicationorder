@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sunfall Mill: 3D Village & Farm Tycoon</title>
+  <title>Sunfall Empire: Vast 3D Farm & Village</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
@@ -27,7 +27,7 @@
     }
 
     body {
-      background: #468522;
+      background: #3d751d;
       color: #fff;
       height: 100vh;
       display: flex;
@@ -61,9 +61,15 @@
       font-weight: bold;
     }
 
-    .sync-status {
+    .center-btn {
+      background: #fbc02d;
+      color: #2c1a0e;
+      border: 1px solid #fff;
+      border-radius: 8px;
+      padding: 2px 7px;
       font-size: 10px;
-      color: #b9f6ca;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .inventory-grid {
@@ -84,210 +90,274 @@
       font-weight: bold;
     }
 
-    /* Rich 3D Stylized Village Map */
-    .village-world {
+    /* Draggable Pan Viewport */
+    .viewport {
       flex: 1;
       position: relative;
-      background: radial-gradient(circle at 50% 35%, #9be364 0%, #68b538 55%, #498a22 100%);
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-bottom: 130px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
     }
 
-    /* River & Stone Pathways */
-    .river-stream {
+    .viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Giant 1300x1300 Isometric World Map */
+    .big-map {
       position: absolute;
-      top: 105px;
-      left: -10%;
-      width: 120%;
-      height: 44px;
+      width: 1300px;
+      height: 1300px;
+      background: radial-gradient(circle at 50% 45%, #9be364 0%, #68b538 55%, #488721 100%);
+      transform-origin: 0 0;
+    }
+
+    /* Subtle Grass Pattern Texture */
+    .big-map::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(45, 95, 18, 0.25) 2px, transparent 2px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* Winding River Across Upper Map */
+    .river-band {
+      position: absolute;
+      top: 230px;
+      left: -50px;
+      width: 1400px;
+      height: 75px;
       background: linear-gradient(180deg, #4fc3f7 0%, #0288d1 60%, #01579b 100%);
-      border-top: 3px solid #b3e5fc;
-      border-bottom: 4px solid #5d4037;
-      transform: rotate(-7deg);
-      z-index: 1;
-      box-shadow: inset 0 2px 8px rgba(255,255,255,0.4);
+      border-top: 4px solid #b3e5fc;
+      border-bottom: 5px solid #5d4037;
+      transform: rotate(-10deg);
+      z-index: 2;
+      box-shadow: inset 0 4px 12px rgba(255,255,255,0.45);
     }
 
-    .cobble-plaza {
+    /* Cobblestone Village Roads */
+    .road-main {
       position: absolute;
-      top: 185px;
-      left: 5%;
-      width: 90%;
-      height: 115px;
-      background: radial-gradient(ellipse at center, #d7ccc8 0%, #bcaaa4 70%, transparent 100%);
-      border-radius: 50%;
-      z-index: 1;
-      opacity: 0.75;
+      top: 470px;
+      left: 120px;
+      width: 1060px;
+      height: 56px;
+      background: repeating-linear-gradient(90deg, #d7ccc8 0px, #d7ccc8 24px, #a1887f 24px, #a1887f 28px);
+      border-top: 3px solid #795548;
+      border-bottom: 3px solid #795548;
+      border-radius: 30px;
+      transform: rotate(6deg);
+      z-index: 2;
     }
 
-    /* 3D Environment Props */
+    .road-cross {
+      position: absolute;
+      top: 280px;
+      left: 590px;
+      width: 52px;
+      height: 460px;
+      background: repeating-linear-gradient(0deg, #d7ccc8 0px, #d7ccc8 24px, #a1887f 24px, #a1887f 28px);
+      border-left: 3px solid #795548;
+      border-right: 3px solid #795548;
+      z-index: 2;
+    }
+
+    /* Animated Props */
     .prop {
       position: absolute;
       pointer-events: none;
-      filter: drop-shadow(0 5px 4px rgba(0,0,0,0.42));
+      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.42));
     }
 
-    /* Interactive 3D Buildings Scene */
-    .buildings-zone {
-      position: relative;
-      z-index: 10;
-      height: 300px;
-      width: 100%;
+    .sway {
+      animation: treeSway 3.5s ease-in-out infinite alternate;
+      transform-origin: bottom center;
     }
 
-    .building-spot {
+    @keyframes treeSway {
+      from { transform: rotate(-2deg); }
+      to { transform: rotate(2deg); }
+    }
+
+    .boat-float {
+      animation: boatMove 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes boatMove {
+      from { transform: translateX(0px) translateY(0px) rotate(-10deg); }
+      to { transform: translateX(140px) translateY(-25px) rotate(-8deg); }
+    }
+
+    /* Butterflies */
+    .butterfly {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 30;
+      animation: flyButterfly 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes flyButterfly {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(80px, -40px); }
+      100% { transform: translate(-40px, -80px); }
+    }
+
+    /* Large Interactive Buildings */
+    .b-spot {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
+      z-index: 12;
       transition: transform 0.12s;
     }
 
-    .building-spot:active {
-      transform: scale(0.94);
+    .b-spot:active {
+      transform: scale(0.95);
     }
 
-    .building-spot img {
-      width: 118px;
-      height: 118px;
+    .b-spot img {
+      width: 175px;
+      height: 175px;
       object-fit: contain;
-      filter: drop-shadow(0 8px 6px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 12px 8px rgba(0,0,0,0.5));
     }
 
-    .b-label {
-      background: rgba(44, 26, 14, 0.92);
+    .b-tag {
+      background: rgba(44, 26, 14, 0.94);
       color: var(--gold);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: bold;
-      padding: 2px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--gold-dark);
-      margin-top: -12px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold-dark);
+      margin-top: -16px;
       white-space: nowrap;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.5);
     }
 
-    .ready-pill {
+    .ready-badge {
       position: absolute;
-      top: -4px;
+      top: -6px;
       background: #ffd54f;
       color: #2c1a0e;
       font-weight: 900;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 12px;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 14px;
       border: 2px solid #fff;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.5);
-      animation: bouncePill 0.65s infinite alternate;
-      z-index: 15;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+      animation: bouncePill 0.6s infinite alternate;
+      z-index: 20;
     }
 
     @keyframes bouncePill {
       from { transform: translateY(0); }
-      to { transform: translateY(-4px); }
+      to { transform: translateY(-5px); }
     }
 
-    /* Bonus Treasure Barrel/Crate Spawner */
-    .bonus-crate {
+    /* Isometric Diamond Farm Fields on the Big Map */
+    .iso-field-container {
       position: absolute;
-      z-index: 25;
-      width: 52px;
-      height: 52px;
+      top: 660px;
+      left: 330px;
+      width: 640px;
+      height: 480px;
+      z-index: 10;
+    }
+
+    .iso-plot {
+      position: absolute;
+      width: 118px;
+      height: 68px;
+      transform: translate(-50%, -50%);
       cursor: pointer;
-      animation: bouncePill 0.5s infinite alternate;
-      filter: drop-shadow(0 0 10px #ffd54f);
-    }
-
-    /* 3D Farm Fields Section */
-    .farm-section {
-      position: relative;
-      z-index: 12;
-      padding: 4px 12px;
-    }
-
-    .section-banner {
-      background: rgba(59, 35, 19, 0.9);
-      color: var(--gold);
-      font-size: 11px;
-      font-weight: bold;
-      padding: 3px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--gold-dark);
-      display: inline-block;
-      margin-bottom: 8px;
-    }
-
-    .farm-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .farm-plot {
-      aspect-ratio: 1.15 / 1;
-      background: radial-gradient(circle, #8d582c 0%, #5c3616 100%);
-      border: 2px solid #42240c;
-      border-radius: 12px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
-      cursor: pointer;
-      box-shadow: inset 0 3px 8px rgba(0,0,0,0.55), 0 4px 6px rgba(0,0,0,0.35);
     }
 
-    .farm-plot.locked {
-      background: rgba(34, 68, 20, 0.55);
-      border: 2px dashed rgba(255,255,255,0.6);
-    }
-
-    .farm-plot.ready {
-      border-color: #ffd54f;
-      box-shadow: 0 0 14px rgba(255, 213, 79, 0.9);
-    }
-
-    .farm-plot img.crop-3d {
+    .iso-soil {
+      position: absolute;
       width: 82px;
       height: 82px;
+      background: radial-gradient(circle, #8d582c 0%, #5c3616 100%);
+      border: 3px solid #3e2009;
+      border-radius: 10px;
+      transform: rotateX(55deg) rotateZ(45deg);
+      box-shadow: 0 6px 8px rgba(0,0,0,0.45), inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .iso-plot.locked .iso-soil {
+      background: rgba(34, 68, 20, 0.55);
+      border: 2px dashed rgba(255,255,255,0.65);
+    }
+
+    .iso-plot.ready .iso-soil {
+      border-color: #ffd54f;
+      box-shadow: 0 0 18px #ffd54f;
+    }
+
+    .iso-crop-img {
+      position: relative;
+      z-index: 5;
+      width: 86px;
+      height: 86px;
       object-fit: contain;
-      filter: drop-shadow(0 5px 4px rgba(0,0,0,0.5));
+      margin-top: -22px;
+      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5));
+      pointer-events: none;
       transition: transform 0.3s;
     }
 
-    .plot-badge {
+    .iso-timer {
       position: absolute;
-      bottom: 4px;
-      background: rgba(0,0,0,0.75);
+      bottom: -4px;
+      z-index: 6;
+      background: rgba(0,0,0,0.78);
       color: #fff;
       font-size: 10px;
       font-weight: bold;
       padding: 1px 6px;
       border-radius: 6px;
+      pointer-events: none;
     }
 
-    .farm-plot.ready .plot-badge {
+    .iso-plot.ready .iso-timer {
       background: #ffd54f;
       color: #2c1a0e;
     }
 
-    /* Floating Text */
+    /* Bonus Crate */
+    .bonus-crate {
+      position: absolute;
+      z-index: 25;
+      width: 64px;
+      height: 64px;
+      cursor: pointer;
+      animation: bouncePill 0.5s infinite alternate;
+      filter: drop-shadow(0 0 12px #ffd54f);
+    }
+
+    /* Floating Feedback */
     .floater {
       position: fixed;
       color: #fff;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 15px;
       text-shadow: 1px 1px 3px #000;
       pointer-events: none;
-      animation: floatUp 0.85s ease-out forwards;
-      z-index: 60;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 80;
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-38px); }
+      100% { opacity: 0; transform: translateY(-42px); }
     }
 
     /* Seed Toolbar */
@@ -303,8 +373,8 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      z-index: 30;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      z-index: 35;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
 
     .seed-btn {
@@ -379,7 +449,7 @@
       border-radius: 18px 18px 0 0;
       padding: 14px;
       overflow-y: auto;
-      z-index: 45;
+      z-index: 50;
       box-shadow: 0 -6px 20px rgba(0,0,0,0.75);
       display: none;
     }
@@ -460,10 +530,11 @@
   <div class="top-bar">
     <div class="player-header">
       <span class="player-badge" id="playerName">🌻 Lord Farmer</span>
-      <span class="sync-status" id="syncStatus">⚡ Local Save Active</span>
+      <button class="center-btn" onclick="centerMap()">🎯 Center Map</button>
+      <span id="syncStatus" style="font-size:10px; color:#b9f6ca;">⚡ Saved</span>
     </div>
     <div class="inventory-grid">
-      <div class="inv-item"><span>🪙 Gold</span><span id="resGold">80</span></div>
+      <div class="inv-item"><span>🪙 Gold</span><span id="resGold">100</span></div>
       <div class="inv-item"><span>🌾 Wheat</span><span id="resWheat">4</span></div>
       <div class="inv-item"><span>🎃 Pumpkin</span><span id="resPumpkin">2</span></div>
       <div class="inv-item"><span>🍇 Grape</span><span id="resGrape">0</span></div>
@@ -474,75 +545,85 @@
     </div>
   </div>
 
-  <!-- 3D Stylized Village World -->
-  <div class="village-world" id="villageWorld">
-    <div class="river-stream"></div>
-    <div class="cobble-plaza"></div>
+  <!-- Draggable Open-World Viewport -->
+  <div class="viewport" id="viewport">
+    <div class="big-map" id="bigMap">
+      <!-- River & Roads -->
+      <div class="river-band"></div>
+      <div class="road-main"></div>
+      <div class="road-cross"></div>
 
-    <!-- River & Bridge Props -->
-    <img src="bridge-railings-0.png" class="prop" style="top: 86px; left: 42%; width: 64px; z-index: 3;" />
-    <img src="rowboat-0.png" class="prop" style="top: 108px; right: 14%; width: 52px; z-index: 2;" />
-    <img src="water-lilies-0.png" class="prop" style="top: 118px; left: 22%; width: 38px; z-index: 2;" />
-    <img src="mooring-post-0.png" class="prop" style="top: 96px; right: 27%; width: 24px; z-index: 3;" />
+      <!-- Butterflies -->
+      <div class="butterfly" style="top: 420px; left: 480px;">🦋</div>
+      <div class="butterfly" style="top: 680px; left: 620px; animation-delay: 2s;">🦋</div>
 
-    <!-- Forest & Rocks -->
-    <img src="pine-tree-0.png" class="prop" style="top: 4px; left: 2%; width: 56px; z-index: 2;" />
-    <img src="pine-tree-1.png" class="prop" style="top: 12px; left: 45%; width: 50px; z-index: 2;" />
-    <img src="broadleaf-tree-0.png" class="prop" style="top: 2px; right: 2%; width: 62px; z-index: 2;" />
-    <img src="broadleaf-tree-1.png" class="prop" style="top: 140px; left: 1%; width: 52px; z-index: 3;" />
-    <img src="mossy-boulder-0.png" class="prop" style="top: 68px; left: 3%; width: 42px; z-index: 2;" />
-    <img src="tree-stump-0.png" class="prop" style="top: 72px; right: 4%; width: 34px; z-index: 2;" />
-    <img src="wild-grasses-0.png" class="prop" style="top: 55px; left: 42%; width: 34px; z-index: 2;" />
+      <!-- River & Forest 3D Props -->
+      <img src="bridge-railings-0.png" class="prop" style="top: 195px; left: 575px; width: 95px; z-index: 5;" />
+      <img src="rowboat-0.png" class="prop boat-float" style="top: 235px; left: 260px; width: 78px; z-index: 4;" />
+      <img src="water-lilies-0.png" class="prop" style="top: 215px; left: 780px; width: 52px; z-index: 4;" />
+      <img src="mooring-post-0.png" class="prop" style="top: 210px; left: 245px; width: 34px; z-index: 5;" />
 
-    <!-- Village Square Props -->
-    <img src="village-well-0.png" class="prop" style="top: 170px; left: 43%; width: 54px; z-index: 6;" />
-    <img src="signpost-0.png" class="prop" style="top: 155px; left: 36%; width: 32px; z-index: 6;" />
-    <img src="lantern-post-0.png" class="prop" style="top: 145px; right: 38%; width: 28px; z-index: 6;" />
-    <img src="long-stone-steps-0.png" class="prop" style="top: 125px; left: 18%; width: 46px; z-index: 4;" />
-    <img src="short-stone-steps-0.png" class="prop" style="top: 265px; left: 46%; width: 44px; z-index: 6;" />
-    <img src="hay-cart-0.png" class="prop" style="top: 225px; left: 3%; width: 60px; z-index: 8;" />
-    <img src="hay-bale-0.png" class="prop" style="top: 105px; right: 4%; width: 38px; z-index: 6;" />
-    <img src="grain-sack-0.png" class="prop" style="top: 112px; left: 32%; width: 34px; z-index: 6;" />
-    <img src="oak-barrel-0.png" class="prop" style="top: 235px; left: 35%; width: 30px; z-index: 8;" />
-    <img src="pumpkin-crate-0.png" class="prop" style="top: 240px; right: 35%; width: 34px; z-index: 8;" />
-    <img src="rose-bush-0.png" class="prop" style="top: 255px; right: 4%; width: 40px; z-index: 8;" />
-    <img src="flower-box-0.png" class="prop" style="top: 215px; right: 2%; width: 40px; z-index: 8;" />
-    <img src="fence-0.png" class="prop" style="top: 278px; left: 6%; width: 42px; z-index: 8;" />
-    <img src="fence-1.png" class="prop" style="top: 278px; right: 6%; width: 42px; z-index: 8;" />
+      <!-- Lush Forest Borders -->
+      <img src="pine-tree-0.png" class="prop sway" style="top: 40px; left: 80px; width: 95px; z-index: 3;" />
+      <img src="pine-tree-1.png" class="prop sway" style="top: 60px; left: 210px; width: 85px; z-index: 3;" />
+      <img src="broadleaf-tree-0.png" class="prop sway" style="top: 30px; left: 520px; width: 105px; z-index: 3;" />
+      <img src="broadleaf-tree-1.png" class="prop sway" style="top: 50px; left: 880px; width: 100px; z-index: 3;" />
+      <img src="pine-tree-0.png" class="prop sway" style="top: 90px; left: 1040px; width: 95px; z-index: 3;" />
+      <img src="broadleaf-tree-0.png" class="prop sway" style="top: 360px; left: 90px; width: 90px; z-index: 6;" />
+      <img src="pine-tree-1.png" class="prop sway" style="top: 580px; left: 1050px; width: 95px; z-index: 6;" />
+      <img src="broadleaf-tree-1.png" class="prop sway" style="top: 860px; left: 120px; width: 100px; z-index: 6;" />
+      <img src="mossy-boulder-0.png" class="prop" style="top: 150px; left: 130px; width: 65px; z-index: 4;" />
+      <img src="mossy-boulder-1.png" class="prop" style="top: 340px; left: 1020px; width: 65px; z-index: 4;" />
+      <img src="tree-stump-0.png" class="prop" style="top: 390px; left: 200px; width: 48px; z-index: 6;" />
+      <img src="wild-grasses-0.png" class="prop" style="top: 320px; left: 480px; width: 48px; z-index: 6;" />
 
-    <!-- Interactive 3D Buildings -->
-    <div class="buildings-zone">
-      <!-- 1. Sunfall Watermill -->
-      <div class="building-spot" style="top: 14px; left: 10%;" onclick="grindFlour(event)">
-        <img src="watermill-0.png" alt="Watermill" />
-        <div class="b-label">⚙️ Watermill (2🌾 → Flour)</div>
+      <!-- Village Square Details -->
+      <img src="village-well-0.png" class="prop" style="top: 430px; left: 575px; width: 82px; z-index: 10;" />
+      <img src="signpost-0.png" class="prop" style="top: 420px; left: 495px; width: 46px; z-index: 10;" />
+      <img src="lantern-post-0.png" class="prop" style="top: 410px; left: 710px; width: 42px; z-index: 10;" />
+      <img src="long-stone-steps-0.png" class="prop" style="top: 295px; left: 360px; width: 68px; z-index: 6;" />
+      <img src="short-stone-steps-0.png" class="prop" style="top: 560px; left: 590px; width: 64px; z-index: 10;" />
+      <img src="hay-cart-0.png" class="prop" style="top: 510px; left: 180px; width: 88px; z-index: 11;" />
+      <img src="hay-bale-0.png" class="prop" style="top: 250px; left: 950px; width: 55px; z-index: 10;" />
+      <img src="grain-sack-0.png" class="prop" style="top: 260px; left: 455px; width: 48px; z-index: 10;" />
+      <img src="oak-barrel-0.png" class="prop" style="top: 525px; left: 450px; width: 44px; z-index: 11;" />
+      <img src="pumpkin-crate-0.png" class="prop" style="top: 530px; left: 760px; width: 48px; z-index: 11;" />
+      <img src="rose-bush-0.png" class="prop" style="top: 545px; left: 990px; width: 58px; z-index: 11;" />
+      <img src="flower-box-0.png" class="prop" style="top: 485px; left: 1030px; width: 56px; z-index: 11;" />
+      <img src="fence-0.png" class="prop" style="top: 610px; left: 260px; width: 64px; z-index: 9;" />
+      <img src="fence-1.png" class="prop" style="top: 610px; left: 320px; width: 64px; z-index: 9;" />
+      <img src="fence-0.png" class="prop" style="top: 610px; left: 920px; width: 64px; z-index: 9;" />
+      <img src="fence-1.png" class="prop" style="top: 610px; left: 980px; width: 64px; z-index: 9;" />
+
+      <!-- 4 Main Interactive 3D Buildings -->
+      <!-- 1. Watermill -->
+      <div class="b-spot" style="top: 90px; left: 290px;" onclick="grindFlour(event)">
+        <img id="imgMill" src="watermill-0.png" />
+        <div class="b-tag">⚙️ Sunfall Watermill (2🌾 → Flour)</div>
       </div>
 
       <!-- 2. Amber Farmhouse -->
-      <div class="building-spot" style="top: 14px; right: 9%;" onclick="collectMilk(event)">
-        <div class="ready-pill" id="milkBubble" style="display:none;">+🥛 Milk</div>
-        <img src="amber-cottage-0.png" alt="Farmhouse" />
-        <div class="b-label">🐄 Farmhouse (Lv.<span id="lvHouse">1</span>)</div>
+      <div class="b-spot" style="top: 90px; left: 770px;" onclick="collectMilk(event)">
+        <div class="ready-badge" id="milkBubble" style="display:none;">+🥛 Milk</div>
+        <img id="imgHouse" src="amber-cottage-0.png" />
+        <div class="b-tag">🐄 Dairy Farmhouse (Lv.<span id="lvHouse">1</span>)</div>
       </div>
 
       <!-- 3. Teal Kitchen & Winery -->
-      <div class="building-spot" style="top: 158px; left: 10%;" onclick="craftArtisan(event)">
-        <img src="teal-cottage-0.png" alt="Kitchen" />
-        <div class="b-label">🥧 Kitchen (Pie / Wine)</div>
+      <div class="b-spot" style="top: 375px; left: 260px;" onclick="craftArtisan(event)">
+        <img id="imgKitchen" src="teal-cottage-0.png" />
+        <div class="b-tag">🥧 Royal Kitchen (Pie / Wine)</div>
       </div>
 
       <!-- 4. Village Market Stall -->
-      <div class="building-spot" style="top: 158px; right: 9%;" onclick="openDrawer('orders')">
-        <div class="ready-pill" style="background:#81c784;">📜 Orders</div>
-        <img src="market-stall-0.png" alt="Market Stall" />
-        <div class="b-label">🏪 Market Stall</div>
+      <div class="b-spot" style="top: 375px; left: 810px;" onclick="openDrawer('orders')">
+        <div class="ready-badge" style="background:#81c784;">📜 Orders</div>
+        <img id="imgMarket" src="market-stall-0.png" />
+        <div class="b-tag">🏪 Market Caravan</div>
       </div>
-    </div>
 
-    <!-- 3D Arable Farm Fields -->
-    <div class="farm-section">
-      <div class="section-banner">🌱 Royal Fields (Tap or Swipe to Plant & Harvest)</div>
-      <div class="farm-grid" id="farmGrid"></div>
+      <!-- 16-Plot Isometric Diamond Farm Grid -->
+      <div class="iso-field-container" id="isoField"></div>
     </div>
   </div>
 
@@ -608,7 +689,62 @@
 
     document.getElementById("playerName").innerText = `🌻 ${userName} (ID: ${userId})`;
 
-    // 3D Crop Configurations
+    // ==========================================
+    // DRAGGABLE PAN & TOUCH MAP CONTROLS
+    // ==========================================
+    const viewport = document.getElementById("viewport");
+    const bigMap = document.getElementById("bigMap");
+    let mapX = -430;
+    let mapY = -260;
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let movedDist = 0;
+
+    function clampMapPos() {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const minX = Math.min(0, vw - 1300);
+      const minY = Math.min(0, vh - 1300);
+      mapX = Math.max(minX, Math.min(0, mapX));
+      mapY = Math.max(minY, Math.min(0, mapY));
+      bigMap.style.transform = `translate(${mapX}px, ${mapY}px)`;
+    }
+
+    function centerMap() {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      mapX = (vw - 1300) / 2;
+      mapY = (vh - 1200) / 2;
+      clampMapPos();
+    }
+
+    window.addEventListener("resize", clampMapPos);
+    setTimeout(centerMap, 50);
+
+    viewport.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      movedDist = 0;
+      startX = e.clientX - mapX;
+      startY = e.clientY - mapY;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const newX = e.clientX - startX;
+      const newY = e.clientY - startY;
+      movedDist += Math.hypot(newX - mapX, newY - mapY);
+      mapX = newX;
+      mapY = newY;
+      clampMapPos();
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+    });
+
+    // ==========================================
+    // GAME LOGIC & 16 ISOMETRIC PLOTS
+    // ==========================================
     const CROPS = {
       wheat:   { name: "Wheat",   img: "wheat-patch-0.png",   time: 5,  cost: 2,  yield: 2 },
       pumpkin: { name: "Pumpkin", img: "pumpkin-patch-0.png", time: 12, cost: 5,  yield: 2 },
@@ -623,12 +759,11 @@
       document.getElementById("seed_" + key).classList.add("selected");
     }
 
-    // Game State
     let state = {
-      gold: 80,
+      gold: 100,
       inv: { wheat: 4, pumpkin: 2, grape: 0, flour: 0, milk: 1, wine: 0, pie: 0 },
-      unlockedPlots: 6,
-      plots: Array.from({ length: 9 }, () => ({ crop: null, plantedAt: 0 })),
+      unlockedPlots: 8, // 16 total isometric plots
+      plots: Array.from({ length: 16 }, () => ({ crop: null, plantedAt: 0 })),
       houseLv: 1,
       milkReady: 1,
       milkTimer: 0,
@@ -636,7 +771,7 @@
       lastSync: 0
     };
 
-    const saved = localStorage.getItem("sunfall_3d_v2_" + userId);
+    const saved = localStorage.getItem("sunfall_bigmap_v1_" + userId);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -676,64 +811,85 @@
 
     generateOrders();
 
-    // Render 3D Farm Plots
-    function renderFarmGrid() {
-      const grid = document.getElementById("farmGrid");
+    // Render 4x4 Isometric Diamond Plots
+    function renderIsoField() {
+      const container = document.getElementById("isoField");
       const now = Date.now();
       let html = "";
 
-      for (let i = 0; i < 9; i++) {
-        if (i >= state.unlockedPlots) {
-          const cost = (i - 5) * 90;
-          html += `
-            <div class="farm-plot locked" onclick="unlockPlot(${i}, ${cost}, event)">
-              <span style="font-size:24px;">🔒</span>
-              <div class="plot-badge">🪙 ${cost}</div>
-            </div>
-          `;
-        } else {
-          const p = state.plots[i];
-          if (!p.crop) {
+      const originX = 320;
+      const originY = 50;
+      const stepX = 64;
+      const stepY = 36;
+
+      let idx = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const px = originX + (c - r) * stepX;
+          const py = originY + (c + r) * stepY;
+
+          if (idx >= state.unlockedPlots) {
+            const cost = (idx - 7) * 85;
             html += `
-              <div class="farm-plot" data-plot="${i}" onclick="interactPlot(${i}, event)">
-                <span style="font-size:22px; opacity:0.4;">➕</span>
-                <div class="plot-badge">Plant</div>
+              <div class="iso-plot locked" style="left:${px}px; top:${py}px;" onclick="handlePlotClick(${idx}, true, ${cost}, event)">
+                <div class="iso-soil"></div>
+                <span style="position:relative; z-index:5; font-size:20px;">🔒</span>
+                <div class="iso-timer">🪙 ${cost}</div>
               </div>
             `;
           } else {
-            const cInfo = CROPS[p.crop];
-            const elapsed = (now - p.plantedAt) / 1000;
-            const progress = Math.min(1, elapsed / cInfo.time);
-            const remaining = Math.max(0, Math.ceil(cInfo.time - elapsed));
-            const isReady = remaining === 0;
-            const scale = 0.5 + progress * 0.5;
+            const p = state.plots[idx];
+            if (!p.crop) {
+              html += `
+                <div class="iso-plot" style="left:${px}px; top:${py}px;" onclick="handlePlotClick(${idx}, false, 0, event)">
+                  <div class="iso-soil"></div>
+                  <span style="position:relative; z-index:5; font-size:18px; opacity:0.5;">➕</span>
+                </div>
+              `;
+            } else {
+              const cInfo = CROPS[p.crop];
+              const elapsed = (now - p.plantedAt) / 1000;
+              const progress = Math.min(1, elapsed / cInfo.time);
+              const remaining = Math.max(0, Math.ceil(cInfo.time - elapsed));
+              const isReady = remaining === 0;
+              const scale = 0.45 + progress * 0.55;
 
-            html += `
-              <div class="farm-plot ${isReady ? 'ready' : ''}" data-plot="${i}" onclick="interactPlot(${i}, event)">
-                <img src="${cInfo.img}" class="crop-3d" style="transform: scale(${scale});" />
-                <div class="plot-badge">${isReady ? '✨ HARVEST' : remaining + 's'}</div>
-              </div>
-            `;
+              html += `
+                <div class="iso-plot ${isReady ? 'ready' : ''}" style="left:${px}px; top:${py}px;" onclick="handlePlotClick(${idx}, false, 0, event)">
+                  <div class="iso-soil"></div>
+                  <img src="${cInfo.img}" class="iso-crop-img" style="transform: scale(${scale});" />
+                  <div class="iso-timer">${isReady ? '✨ HARVEST' : remaining + 's'}</div>
+                </div>
+              `;
+            }
           }
+          idx++;
         }
       }
-      grid.innerHTML = html;
+      container.innerHTML = html;
     }
 
-    // Touch Swipe Harvesting & Planting
-    const farmGridEl = document.getElementById("farmGrid");
-    farmGridEl.addEventListener("touchmove", (e) => {
-      const touch = e.touches[0];
-      const target = document.elementFromPoint(touch.clientX, touch.clientY);
-      const plotEl = target ? target.closest(".farm-plot") : null;
-      if (plotEl && plotEl.dataset.plot !== undefined) {
-        const idx = parseInt(plotEl.dataset.plot, 10);
-        interactPlot(idx, { clientX: touch.clientX, clientY: touch.clientY }, true);
-      }
-    }, { passive: true });
+    function handlePlotClick(index, isLocked, cost, event) {
+      if (movedDist > 12) return; // Prevent accidental tap while dragging map
+      event.stopPropagation();
 
-    function interactPlot(index, event, isSwipe = false) {
-      if (index >= state.unlockedPlots) return;
+      if (isLocked) {
+        if (index !== state.unlockedPlots) {
+          showFloater("Unlock previous field first!", event.clientX, event.clientY, "#ff8a80");
+          return;
+        }
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.unlockedPlots += 1;
+          showFloater("New Field Unlocked!", event.clientX, event.clientY, "#b9f6ca");
+          updateUI();
+          syncToFirebase(true);
+        } else {
+          showFloater(`Need ${cost}🪙`, event.clientX, event.clientY, "#ff8a80");
+        }
+        return;
+      }
+
       const p = state.plots[index];
       const now = Date.now();
 
@@ -754,31 +910,15 @@
         state.gold -= seed.cost;
         p.crop = selectedSeed;
         p.plantedAt = now;
-        if (!isSwipe) showFloater(`-${seed.cost}🪙`, event.clientX, event.clientY, "#fff");
+        showFloater(`-${seed.cost}🪙`, event.clientX, event.clientY, "#fff");
         updateUI();
-      } else if (!isSwipe) {
+      } else {
         showFloater("Not enough Gold!", event.clientX, event.clientY, "#ff8a80");
       }
     }
 
-    function unlockPlot(index, cost, event) {
-      if (index !== state.unlockedPlots) {
-        showFloater("Unlock previous plot first!", event.clientX, event.clientY, "#ff8a80");
-        return;
-      }
-      if (state.gold >= cost) {
-        state.gold -= cost;
-        state.unlockedPlots += 1;
-        showFloater("New Field Unlocked!", event.clientX, event.clientY, "#b9f6ca");
-        updateUI();
-        syncToFirebase(true);
-      } else {
-        showFloater(`Need ${cost}🪙`, event.clientX, event.clientY, "#ff8a80");
-      }
-    }
-
-    // Building Actions
     function grindFlour(event) {
+      if (movedDist > 12) return;
       if (state.inv.wheat >= 2) {
         state.inv.wheat -= 2;
         state.inv.flour += 1;
@@ -790,6 +930,7 @@
     }
 
     function collectMilk(event) {
+      if (movedDist > 12) return;
       if (state.milkReady > 0) {
         state.inv.milk += state.milkReady;
         showFloater(`+${state.milkReady} 🥛 Milk`, event.clientX, event.clientY, "#ffd54f");
@@ -801,6 +942,7 @@
     }
 
     function craftArtisan(event) {
+      if (movedDist > 12) return;
       if (state.inv.flour >= 1 && state.inv.pumpkin >= 1 && state.inv.milk >= 1) {
         state.inv.flour -= 1;
         state.inv.pumpkin -= 1;
@@ -818,26 +960,25 @@
       }
     }
 
-    // Random Bonus Shipping Crate Spawner (Every 22s)
+    // Random Treasure Crate on the Big Map
     setInterval(() => {
       if (document.querySelector(".bonus-crate")) return;
-      const world = document.getElementById("villageWorld");
       const crate = document.createElement("img");
       crate.src = "shipping-crate-0.png";
       crate.className = "bonus-crate";
-      crate.style.left = (25 + Math.random() * 50) + "%";
-      crate.style.top = (175 + Math.random() * 75) + "px";
+      crate.style.left = (350 + Math.random() * 550) + "px";
+      crate.style.top = (360 + Math.random() * 450) + "px";
       crate.onclick = (e) => {
         e.stopPropagation();
-        const bonus = 15 + Math.floor(Math.random() * 25);
+        const bonus = 20 + Math.floor(Math.random() * 30);
         state.gold += bonus;
-        showFloater(`+${bonus} 🪙 Treasure Crate!`, e.clientX, e.clientY, "#ffd54f");
+        showFloater(`+${bonus} 🪙 Treasure!`, e.clientX, e.clientY, "#ffd54f");
         crate.remove();
         updateUI();
       };
-      world.appendChild(crate);
-      setTimeout(() => { if (crate.parentNode) crate.remove(); }, 8000);
-    }, 22000);
+      bigMap.appendChild(crate);
+      setTimeout(() => { if (crate.parentNode) crate.remove(); }, 10000);
+    }, 20000);
 
     function showFloater(text, x, y, color = "#fff") {
       const el = document.createElement("div");
@@ -847,10 +988,9 @@
       el.style.left = Math.max(10, Math.min(window.innerWidth - 130, x - 40)) + "px";
       el.style.top = Math.max(20, y - 20) + "px";
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 850);
+      setTimeout(() => el.remove(), 900);
     }
 
-    // 1-Second Game Loop
     setInterval(() => {
       const maxMilk = state.houseLv * 3;
       if (state.milkReady < maxMilk) {
@@ -861,7 +1001,7 @@
         }
       }
 
-      localStorage.setItem("sunfall_3d_v2_" + userId, JSON.stringify(state));
+      localStorage.setItem("sunfall_bigmap_v1_" + userId, JSON.stringify(state));
       updateUI();
       if (currentTab === "orders" || currentTab === "upgrade") renderDrawer();
     }, 1000);
@@ -877,6 +1017,12 @@
       document.getElementById("resPie").innerText = state.inv.pie;
       document.getElementById("lvHouse").innerText = state.houseLv;
 
+      // Upgrade building visual to -1.png when upgraded!
+      if (state.houseLv >= 2) {
+        document.getElementById("imgHouse").src = "amber-cottage-1.png";
+        document.getElementById("imgMill").src = "watermill-1.png";
+      }
+
       const milkBubble = document.getElementById("milkBubble");
       if (state.milkReady > 0) {
         milkBubble.style.display = "block";
@@ -885,7 +1031,7 @@
         milkBubble.style.display = "none";
       }
 
-      renderFarmGrid();
+      renderIsoField();
     }
 
     // Ultra-light Firebase Sync
@@ -905,8 +1051,8 @@
           updatedAt: now
         })
       })
-      .then(() => { document.getElementById("syncStatus").innerText = "✅ Cloud Synced"; })
-      .catch(() => { document.getElementById("syncStatus").innerText = "⚡ Local Save Active"; });
+      .then(() => { document.getElementById("syncStatus").innerText = "✅ Cloud"; })
+      .catch(() => { document.getElementById("syncStatus").innerText = "⚡ Saved"; });
     }
 
     fetch(`${FIREBASE_DB_URL}/players/${userId}.json`)
@@ -922,6 +1068,7 @@
     let currentTab = null;
 
     function openDrawer(tab) {
+      if (movedDist > 12) return;
       if (currentTab === tab) { closeDrawer(); return; }
       currentTab = tab;
       document.getElementById("drawer").classList.add("open");
@@ -1004,8 +1151,8 @@
         contentEl.innerHTML = `
           <div class="card">
             <div class="card-info">
-              <h4>🐄 Upgrade Amber Farmhouse (Lv. ${state.houseLv})</h4>
-              <p>+1 more Milk every 12s & increases storage capacity</p>
+              <h4>🐄 Upgrade Dairy Farmhouse (Lv. ${state.houseLv})</h4>
+              <p>+1 more Milk every 12s & upgrades village architecture</p>
               <p>Cost: 🪙 ${cost} Gold</p>
             </div>
             <button class="action-btn" ${state.gold >= cost ? "" : "disabled"} onclick="upgradeHouse()">Upgrade</button>
@@ -1025,7 +1172,7 @@
               <div class="card">
                 <div class="card-info">
                   <h4>#${idx + 1} ${p.name || "Villager"}</h4>
-                  <p>Fields Unlocked: ${p.plots || 6}/9</p>
+                  <p>Fields Unlocked: ${p.plots || 8}/16</p>
                 </div>
                 <div style="font-weight:bold; color:#b28704;">🪙 ${p.gold || 0}</div>
               </div>
