@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sipariş Takip Paneli</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #cbd5e1;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobil Uygulama Çerçevesi */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Üst Başlık */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 20px 24px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .topbar h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge-user {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    /* Arama Kutusu */
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box button {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* İçerik Alanı */
+    .content {
+      flex: 1;
+      padding: 18px 16px 84px;
+      overflow-y: auto;
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    /* 4'lü Hızlı Kategori Kutuları */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quick-card {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .quick-card:active {
+      transform: scale(0.98);
+    }
+
+    .quick-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .quick-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Kartlar ve Sipariş Listesi */
+    .section-header {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .order-id {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status.shipping {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+
+    .status.delivered {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .order-info {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Yeni Sipariş Formu */
+    .form-card {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Profil Özeti */
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box .num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .menu-list {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Alt Navigasyon Menüsü */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Üst Alan -->
+    <div class="topbar">
+      <div class="topbar-row">
+        <h1>Sipariş Takip</h1>
+        <span class="badge-user">Müşteri Paneli</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Sipariş no ara (Örn: SP-1024)..." />
+        <button onclick="filterOrders()">Ara</button>
+      </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div class="content">
+
+      <!-- 1. Sekme: Ana Sayfa -->
+      <div id="tab-home" class="tab-page active">
+        <div class="quick-grid">
+          <div class="quick-card" onclick="switchTab('orders')">
+            <h3>Aktif Kargolar</h3>
+            <p>Yoldaki gönderileri izle</p>
+          </div>
+          <div class="quick-card" onclick="switchTab('new')">
+            <h3>Yeni Sipariş</h3>
+            <p>Hızlı gönderi kaydı aç</p>
+          </div>
+          <div class="quick-card" onclick="switchTab('orders')">
+            <h3>Teslim Edilenler</h3>
+            <p>Geçmiş teslimat arşivi</p>
+          </div>
+          <div class="quick-card" onclick="switchTab('profile')">
+            <h3>Adres & Destek</h3>
+            <p>Hesap ve iletişim bilgileri</p>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <span>Son Sipariş Hareketleri</span>
+        </div>
+        <div id="homeOrderList"></div>
+      </div>
+
+      <!-- 2. Sekme: Tüm Siparişler -->
+      <div id="tab-orders" class="tab-page">
+        <div class="section-header">
+          <span>Tüm Siparişlerim</span>
+          <button onclick="resetFilter()" style="background:none;border:none;color:var(--primary);cursor:pointer;font-size:0.85rem;">Tümünü Göster</button>
+        </div>
+        <div id="allOrderList"></div>
+      </div>
+
+      <!-- 3. Sekme: Yeni Sipariş Kaydı -->
+      <div id="tab-new" class="tab-page">
+        <div class="section-header">
+          <span>Yeni Sipariş Oluştur</span>
+        </div>
+        <div class="form-card">
+          <form onsubmit="addOrder(event)">
+            <div class="form-group">
+              <label>Ürün / Paket Adı</label>
+              <input type="text" id="productName" placeholder="Örn: Kablosuz Klavye Seti" required />
+            </div>
+            <div class="form-group">
+              <label>Teslimat Şehri</label>
+              <input type="text" id="cityName" placeholder="Örn: İzmir / Balçova" required />
+            </div>
+            <div class="form-group">
+              <label>Kargo Durumu</label>
+              <select id="orderStatus">
+                <option value="shipping">Kargoda / Dağıtımda</option>
+                <option value="delivered">Teslim Edildi</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Siparişi Kaydet</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4. Sekme: Profil -->
+      <div id="tab-profile" class="tab-page">
+        <div class="profile-stats">
+          <div class="stat-box">
+            <div class="num" id="totalCount">0</div>
+            <div class="lbl">Toplam Sipariş</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="activeCount">0</div>
+            <div class="lbl">Yoldaki Kargo</div>
+          </div>
+        </div>
+
+        <div class="menu-list">
+          <div class="menu-item"><span>Kayıtlı Adreslerim</span><span>&rsaquo;</span></div>
+          <div class="menu-item"><span>Fatura Bilgileri</span><span>&rsaquo;</span></div>
+          <div class="menu-item"><span>Bildirim Ayarları</span><span>&rsaquo;</span></div>
+          <div class="menu-item"><span>Müşteri Hizmetleri</span><span>&rsaquo;</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Alt Navigasyon -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <span class="nav-icon">&#8962;</span>
+        <span>Ana Sayfa</span>
+      </button>
+      <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
+        <span class="nav-icon">&#128230;</span>
+        <span>Siparişler</span>
+      </button>
+      <button class="nav-btn" data-tab="new" onclick="switchTab('new')">
+        <span class="nav-icon">&#10133;</span>
+        <span>Yeni Kayıt</span>
+      </button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <span class="nav-icon">&#128100;</span>
+        <span>Hesabım</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // Örnek Başlangıç Verileri
+    let orders = [
+      { id: "SP-1024", product: "Dizüstü Bilgisayar Standı", city: "İzmir", status: "shipping", date: "28.12.2026" },
+      { id: "SP-1023", product: "USB-C Çoklayıcı Adaptör", city: "İstanbul", status: "delivered", date: "25.12.2026" },
+      { id: "SP-1022", product: "Mekanik Oyuncu Klavyesi", city: "Ankara", status: "delivered", date: "20.12.2026" }
+    ];
+
+    function renderOrders(list = orders) {
+      const homeEl = document.getElementById("homeOrderList");
+      const allEl = document.getElementById("allOrderList");
+
+      const createCard = (item) => `
+        <div class="order-card">
+          <div class="order-top">
+            <span class="order-id">${item.id} - ${item.product}</span>
+            <span class="status ${item.status}">
+              ${item.status === "shipping" ? "Kargoda" : "Teslim Edildi"}
+            </span>
+          </div>
+          <div class="order-info">
+            Teslimat Bölgesi: <strong>${item.city}</strong> &bull; Tarih: ${item.date}
+          </div>
+        </div>
+      `;
+
+      homeEl.innerHTML = orders.slice(0, 2).map(createCard).join("");
+      allEl.innerHTML = list.length ? list.map(createCard).join("") : "<p style='color:#64748b;text-align:center;'>Eşleşen sipariş bulunamadı.</p>";
+
+      document.getElementById("totalCount").textContent = orders.length;
+      document.getElementById("activeCount").textContent = orders.filter(o => o.status === "shipping").length;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    }
+
+    function addOrder(e) {
+      e.preventDefault();
+      const product = document.getElementById("productName").value.trim();
+      const city = document.getElementById("cityName").value.trim();
+      const status = document.getElementById("orderStatus").value;
+      const newId = "SP-" + (1025 + orders.length);
+      const today = new Date().toLocaleDateString("tr-TR");
+
+      orders.unshift({ id: newId, product, city, status, date: today });
+      renderOrders();
+      e.target.reset();
+      switchTab("orders");
+    }
+
+    function filterOrders() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      switchTab("orders");
+      if (!query) {
+        renderOrders(orders);
+        return;
+      }
+      const filtered = orders.filter(o =>
+        o.id.toLowerCase().includes(query) ||
+        o.product.toLowerCase().includes(query) ||
+        o.city.toLowerCase().includes(query)
+      );
+      renderOrders(filtered);
+    }
+
+    function resetFilter() {
+      document.getElementById("searchInput").value = "";
+      renderOrders(orders);
+    }
+
+    renderOrders();
+  </script>
+
+</body>
+</html>
