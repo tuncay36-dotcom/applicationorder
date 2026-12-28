@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Realm of Albion: Medieval England Tycoon</title>
+  <title>Realm of Albion: Medieval Farming & Village Tycoon</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg-dark: #181a1b;
-      --wood-dark: #2c241d;
-      --wood-light: #4a3c31;
-      --gold: #f0c43c;
-      --gold-dark: #a67c1e;
-      --parchment: #efe5ce;
-      --parchment-dark: #d1c19f;
-      --text-dark: #241c14;
-      --green-btn: #2d6a3e;
+      --bg-dark: #161819;
+      --wood-dark: #2c2118;
+      --wood-light: #4d3a2b;
+      --gold: #f5c842;
+      --gold-dark: #a87b19;
+      --parchment: #f2e8cf;
+      --parchment-dark: #d4c49e;
+      --text-dark: #241b12;
+      --green-btn: #2e7d32;
     }
 
     * {
@@ -36,11 +36,12 @@
       overflow: hidden;
     }
 
+    /* Top Bar */
     .top-bar {
       background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
       border-bottom: 3px solid var(--gold-dark);
-      padding: 8px 10px;
-      z-index: 10;
+      padding: 6px 8px;
+      z-index: 20;
       box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
 
@@ -48,232 +49,284 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 12px;
+      margin-bottom: 5px;
+      font-size: 11px;
       color: var(--parchment);
     }
 
     .player-badge {
       background: rgba(0,0,0,0.45);
-      padding: 3px 8px;
-      border-radius: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
       border: 1px solid var(--gold-dark);
       font-weight: bold;
     }
 
     .sync-status {
-      font-size: 11px;
-      color: #a5d6a7;
-    }
-
-    .resources {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .res-box {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid #6b5644;
-      border-radius: 8px;
-      padding: 5px 4px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .res-val {
-      font-weight: 800;
-      font-size: 14px;
-      color: #fff;
-    }
-
-    .res-rate {
       font-size: 10px;
       color: #a5d6a7;
     }
 
-    .advisor-bar {
-      background: rgba(24, 26, 27, 0.94);
-      border-bottom: 2px solid var(--gold-dark);
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--parchment);
-      z-index: 9;
+    /* Compact 8-Resource Inventory Grid */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
 
-    .advisor-avatar {
-      background: var(--gold-dark);
-      border: 1px solid var(--gold);
-      border-radius: 50%;
-      width: 28px;
-      height: 28px;
+    .inv-item {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #6b533b;
+      border-radius: 6px;
+      padding: 3px 4px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: bold;
     }
 
-    .map-container {
+    .inv-item span.val {
+      color: #fff;
+    }
+
+    /* Main Scrollable / Interactive Village World */
+    .world-area {
       flex: 1;
       position: relative;
       background-color: #6ab04c;
       background-size: 64px 64px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 14px;
-      padding: 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 10px 80px 10px;
     }
 
-    /* Clean Dirt Roads */
-    .road-h {
+    /* Walking Villagers Layer */
+    .villager {
       position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      height: 28px;
-      transform: translateY(-50%);
-      background: linear-gradient(180deg, #b89867, #d6b887, #b89867);
-      border-top: 2px solid #7d623b;
-      border-bottom: 2px solid #7d623b;
-      z-index: 1;
+      width: 34px;
+      height: 34px;
       pointer-events: none;
-    }
-
-    .road-v {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 28px;
-      transform: translateX(-50%);
-      background: linear-gradient(90deg, #b89867, #d6b887, #b89867);
-      border-left: 2px solid #7d623b;
-      border-right: 2px solid #7d623b;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .road-center {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 28px;
-      height: 28px;
-      transform: translate(-50%, -50%);
-      background: #d6b887;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .plot {
-      position: relative;
-      z-index: 2;
-      background: rgba(25, 45, 15, 0.25);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      cursor: pointer;
-      transition: transform 0.1s;
-      box-shadow: inset 0 0 14px rgba(0,0,0,0.25);
-    }
-
-    .plot:active {
-      transform: scale(0.96);
-    }
-
-    .plot-farm {
-      background-color: rgba(139, 90, 43, 0.35);
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(101, 67, 33, 0.25),
-        rgba(101, 67, 33, 0.25) 6px,
-        transparent 6px,
-        transparent 14px
-      );
-    }
-
-    .sprite-box {
-      position: relative;
-      width: 105px;
-      height: 105px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 4px;
-    }
-
-    .building-canvas {
-      max-width: 98px;
-      max-height: 98px;
-      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.6));
-    }
-
-    .deco-canvas {
-      position: absolute;
-      width: 36px;
-      height: 36px;
+      z-index: 8;
+      transition: left 0.1s linear, top 0.1s linear;
       filter: drop-shadow(0 3px 2px rgba(0,0,0,0.5));
-      pointer-events: none;
     }
 
-    .deco-tl { top: 2px; left: 2px; }
-    .deco-br { bottom: 2px; right: 2px; }
+    /* Random Bonus Chest */
+    .bonus-chest {
+      position: absolute;
+      z-index: 15;
+      background: radial-gradient(circle, #ffe066, #d48806);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 15px #ffd700;
+      cursor: pointer;
+      animation: pulseChest 0.8s infinite alternate;
+    }
 
-    .plot-title {
-      background: rgba(24, 26, 27, 0.92);
+    @keyframes pulseChest {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.1); }
+    }
+
+    /* Section Headers on Map */
+    .zone-title {
+      background: rgba(28, 22, 16, 0.85);
       color: var(--gold);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
       padding: 3px 10px;
       border-radius: 10px;
       border: 1px solid var(--gold-dark);
+      display: inline-block;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    /* 1. Arable Farm Plots Grid */
+    .farm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .soil-plot {
+      aspect-ratio: 1 / 1;
+      background: #7c5230;
+      background-image: repeating-linear-gradient(
+        0deg,
+        #664022,
+        #664022 5px,
+        #855834 5px,
+        #855834 11px
+      );
+      border: 2px solid #4a2e16;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .soil-plot.locked {
+      background: rgba(35, 55, 22, 0.55);
+      border: 2px dashed rgba(255,255,255,0.4);
+    }
+
+    .soil-plot.ready {
+      border-color: #ffd700;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.75);
+      animation: readyBounce 0.7s infinite alternate;
+    }
+
+    @keyframes readyBounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-2px); }
+    }
+
+    .crop-icon {
+      font-size: 26px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+    }
+
+    .crop-timer {
+      font-size: 9px;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    /* 2. Livestock & Processing Buildings Grid */
+    .buildings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .b-card {
+      background: rgba(30, 48, 20, 0.45);
+      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.25);
+    }
+
+    .b-card:active {
+      transform: scale(0.97);
+    }
+
+    .b-canvas {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.55));
+    }
+
+    .b-name {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--gold);
+      background: rgba(24, 26, 27, 0.9);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-top: 2px;
       text-align: center;
     }
 
-    .plot-lv {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      background: var(--wood-dark);
-      color: #fff;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--gold);
-      z-index: 4;
-    }
-
-    .tap-hint {
+    .b-sub {
       font-size: 10px;
       color: #fff;
       background: rgba(0,0,0,0.55);
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 6px;
       margin-top: 3px;
+      text-align: center;
     }
 
-    .float-text {
+    .collect-bubble {
       position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #ffd700;
+      color: #1c1610;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 12px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      animation: readyBounce 0.6s infinite alternate;
+      z-index: 7;
+    }
+
+    /* Seed Selector Toolbar (Floating above bottom nav) */
+    .seed-bar {
+      position: fixed;
+      bottom: 62px;
+      left: 8px;
+      right: 8px;
+      background: rgba(44, 33, 24, 0.96);
+      border: 2px solid var(--gold-dark);
+      border-radius: 12px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      z-index: 18;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.6);
+    }
+
+    .seed-btn {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #6b533b;
+      border-radius: 8px;
+      color: var(--parchment);
+      padding: 4px 2px;
+      font-size: 10px;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .seed-btn.selected {
+      background: linear-gradient(180deg, #b8860b, #7a5600);
+      border-color: #fff;
+      color: #fff;
+    }
+
+    /* Floating Feedback Text */
+    .float-text {
+      position: fixed;
       color: #fff;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 14px;
       text-shadow: 1px 1px 3px #000;
       pointer-events: none;
       animation: floatUp 0.8s ease-out forwards;
-      z-index: 20;
+      z-index: 50;
     }
 
     @keyframes floatUp {
@@ -281,14 +334,15 @@
       100% { opacity: 0; transform: translateY(-35px); }
     }
 
+    /* Bottom Navigation */
     .bottom-nav {
       background: var(--wood-dark);
       border-top: 3px solid var(--gold-dark);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 10px;
-      z-index: 10;
+      padding: 8px 10px;
+      z-index: 20;
     }
 
     .nav-btn {
@@ -296,14 +350,14 @@
       border: 2px solid var(--gold-dark);
       border-radius: 10px;
       color: var(--parchment);
-      padding: 10px 4px;
+      padding: 7px 4px;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
     }
 
     .nav-btn.active {
@@ -312,20 +366,21 @@
       border-color: #fff;
     }
 
+    /* Drawer Panel */
     .drawer {
       position: fixed;
-      bottom: 68px;
+      bottom: 62px;
       left: 0;
       right: 0;
-      max-height: 56vh;
+      max-height: 62vh;
       background: var(--parchment);
       color: var(--text-dark);
       border-top: 4px solid var(--wood-dark);
       border-radius: 18px 18px 0 0;
       padding: 14px;
       overflow-y: auto;
-      z-index: 15;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.7);
+      z-index: 25;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.8);
       display: none;
     }
 
@@ -371,13 +426,13 @@
     }
 
     .card-info h4 {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--wood-dark);
       margin-bottom: 3px;
     }
 
     .card-info p {
-      font-size: 12px;
+      font-size: 11px;
       color: #544332;
     }
 
@@ -401,97 +456,93 @@
 </head>
 <body>
 
-  <!-- Top Resource Bar -->
+  <!-- Top Inventory HUD -->
   <div class="top-bar">
     <div class="player-header">
       <span class="player-badge" id="playerName">👑 Lord Baron</span>
       <span class="sync-status" id="syncStatus">⚡ Local Save Active</span>
     </div>
-    <div class="resources">
-      <div class="res-box">
-        <span class="res-val">🪙 <span id="goldVal">50</span></span>
-        <span class="res-rate">Crown Gold</span>
+    <div class="inventory-grid">
+      <div class="inv-item"><span>🪙 Gold</span><span class="val" id="resGold">60</span></div>
+      <div class="inv-item"><span>🌾 Wheat</span><span class="val" id="resWheat">4</span></div>
+      <div class="inv-item"><span>🌿 Barley</span><span class="val" id="resBarley">2</span></div>
+      <div class="inv-item"><span>🥔 Turnip</span><span class="val" id="resTurnip">0</span></div>
+      <div class="inv-item"><span>🍎 Apple</span><span class="val" id="resApple">0</span></div>
+      <div class="inv-item"><span>🥚 Egg</span><span class="val" id="resEgg">0</span></div>
+      <div class="inv-item"><span>🥛 Milk</span><span class="val" id="resMilk">0</span></div>
+      <div class="inv-item"><span>🍞 Bread</span><span class="val" id="resBread">0</span></div>
+    </div>
+  </div>
+
+  <!-- Interactive Village & Farm World -->
+  <div class="world-area" id="worldArea">
+    <!-- Walking Villagers -->
+    <canvas id="villager1" class="villager"></canvas>
+    <canvas id="villager2" class="villager"></canvas>
+
+    <!-- Section 1: Arable Fields -->
+    <div class="zone-title">🌱 Royal Fields (Tap or Swipe to Plant & Harvest)</div>
+    <div class="farm-grid" id="farmGrid"></div>
+
+    <!-- Section 2: Livestock & Artisans -->
+    <div class="zone-title">🏘️ Livestock & Village Artisans</div>
+    <div class="buildings-grid">
+      <!-- Chicken Coop -->
+      <div class="b-card" onclick="collectLivestock('coop', event)">
+        <div class="collect-bubble" id="bubbleCoop" style="display:none;">+🥚 Collect</div>
+        <canvas id="canvasCoop" class="b-canvas"></canvas>
+        <div class="b-name">🐔 Hen Coop (Lv.<span id="lvCoop">1</span>)</div>
+        <div class="b-sub" id="statusCoop">Laying Eggs...</div>
       </div>
-      <div class="res-box">
-        <span class="res-val">🌾 <span id="wheatVal">10</span></span>
-        <span class="res-rate" id="wheatRate">+1/s</span>
+
+      <!-- Dairy Barn -->
+      <div class="b-card" onclick="collectLivestock('barn', event)">
+        <div class="collect-bubble" id="bubbleBarn" style="display:none;">+🥛 Collect</div>
+        <canvas id="canvasBarn" class="b-canvas"></canvas>
+        <div class="b-name">🐄 Dairy Barn (Lv.<span id="lvBarn">1</span>)</div>
+        <div class="b-sub" id="statusBarn">Producing Milk...</div>
       </div>
-      <div class="res-box">
-        <span class="res-val">🪵 <span id="woodVal">10</span></span>
-        <span class="res-rate" id="woodRate">+0.8/s</span>
+
+      <!-- Windmill & Bakery -->
+      <div class="b-card" onclick="craftBread(event)">
+        <canvas id="canvasBakery" class="b-canvas"></canvas>
+        <div class="b-name">🍞 Royal Bakery</div>
+        <div class="b-sub">2🌾 + 1🥚 + 1🥛 → 1🍞</div>
       </div>
-      <div class="res-box">
-        <span class="res-val">🪨 <span id="stoneVal">5</span></span>
-        <span class="res-rate" id="stoneRate">+0.5/s</span>
+
+      <!-- King's Keep (Orders) -->
+      <div class="b-card" onclick="openDrawer('orders')">
+        <canvas id="canvasKeep" class="b-canvas"></canvas>
+        <div class="b-name">🏰 King's Keep</div>
+        <div class="b-sub">Merchant Caravans</div>
       </div>
     </div>
   </div>
 
-  <!-- Royal Steward Banner -->
-  <div class="advisor-bar">
-    <div class="advisor-avatar">🛡️</div>
-    <div id="advisorQuote"><strong>Royal Steward:</strong> "Gather harvests and fulfill the Crown's orders to expand your shire!"</div>
-  </div>
-
-  <!-- Village Map -->
-  <div class="map-container" id="mapBg">
-    <div class="road-h"></div>
-    <div class="road-v"></div>
-    <div class="road-center"></div>
-
-    <!-- 1. Manor Farm -->
-    <div class="plot plot-farm" onclick="manualHarvest('wheat', event)">
-      <span class="plot-lv" id="lvFarm">Lv. 1</span>
-      <div class="sprite-box">
-        <canvas id="decoFarm1" class="deco-canvas deco-tl"></canvas>
-        <canvas id="canvasFarm" class="building-canvas"></canvas>
-        <canvas id="decoFarm2" class="deco-canvas deco-br"></canvas>
-      </div>
-      <div class="plot-title">Manor Farm</div>
-      <div class="tap-hint">Tap to harvest</div>
-    </div>
-
-    <!-- 2. Lumber Camp -->
-    <div class="plot" onclick="manualHarvest('wood', event)">
-      <span class="plot-lv" id="lvWood">Lv. 1</span>
-      <div class="sprite-box">
-        <canvas id="decoWood1" class="deco-canvas deco-tl"></canvas>
-        <canvas id="canvasWood" class="building-canvas"></canvas>
-        <canvas id="decoWood2" class="deco-canvas deco-br"></canvas>
-      </div>
-      <div class="plot-title">Lumber Camp</div>
-      <div class="tap-hint">Tap to chop</div>
-    </div>
-
-    <!-- 3. Stone Quarry -->
-    <div class="plot" onclick="manualHarvest('stone', event)">
-      <span class="plot-lv" id="lvStone">Lv. 1</span>
-      <div class="sprite-box">
-        <canvas id="decoStone1" class="deco-canvas deco-tl"></canvas>
-        <canvas id="canvasStone" class="building-canvas"></canvas>
-        <canvas id="decoStone2" class="deco-canvas deco-br"></canvas>
-      </div>
-      <div class="plot-title">Stone Quarry</div>
-      <div class="tap-hint">Tap to mine</div>
-    </div>
-
-    <!-- 4. King's Keep -->
-    <div class="plot" onclick="openDrawer('orders')">
-      <span class="plot-lv" id="lvCastle">Lv. 1</span>
-      <div class="sprite-box">
-        <canvas id="decoCastle1" class="deco-canvas deco-tl"></canvas>
-        <canvas id="canvasCastle" class="building-canvas"></canvas>
-        <canvas id="decoCastle2" class="deco-canvas deco-br"></canvas>
-      </div>
-      <div class="plot-title">King's Keep</div>
-      <div class="tap-hint">Royal Orders</div>
-    </div>
+  <!-- Seed Selector Bar -->
+  <div class="seed-bar" id="seedBar">
+    <button class="seed-btn selected" id="seed_wheat" onclick="selectSeed('wheat')">
+      <span>🌾 Wheat (5s)</span>
+      <span>Cost: 1🪙</span>
+    </button>
+    <button class="seed-btn" id="seed_barley" onclick="selectSeed('barley')">
+      <span>🌿 Barley (12s)</span>
+      <span>Cost: 3🪙</span>
+    </button>
+    <button class="seed-btn" id="seed_turnip" onclick="selectSeed('turnip')">
+      <span>🥔 Turnip (25s)</span>
+      <span>Cost: 6🪙</span>
+    </button>
+    <button class="seed-btn" id="seed_apple" onclick="selectSeed('apple')">
+      <span>🍎 Apple (45s)</span>
+      <span>Cost: 12🪙</span>
+    </button>
   </div>
 
   <!-- Drawer Panel -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
-      <span class="drawer-title" id="drawerTitle">Royal Orders</span>
+      <span class="drawer-title" id="drawerTitle">Merchant Orders</span>
       <button class="close-btn" onclick="closeDrawer()">Close ✕</button>
     </div>
     <div id="drawerContent"></div>
@@ -505,7 +556,7 @@
     </button>
     <button class="nav-btn" id="btnUpgrade" onclick="openDrawer('upgrade')">
       <span>🔨</span>
-      <span>Upgrade</span>
+      <span>Expand</span>
     </button>
     <button class="nav-btn" id="btnRank" onclick="openDrawer('rank')">
       <span>🏆</span>
@@ -516,6 +567,7 @@
   <script>
     const FIREBASE_DB_URL = "https://firebaseio.com";
 
+    // Telegram WebApp Login
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -541,7 +593,7 @@
     async function initSpritesheet() {
       try {
         const xmlRes = await fetch("medievalRTS_spritesheet@2.xml");
-        if (!xmlRes.ok) throw new Error("XML not found");
+        if (!xmlRes.ok) throw new Error("XML missing");
         const xmlText = await xmlRes.text();
         const parser = new DOMParser();
         const xmlDoc = parser.parseFromString(xmlText, "text/xml");
@@ -560,13 +612,12 @@
         spriteSheetImg.onload = () => {
           spritesLoaded = true;
           const grassUrl = getSpriteDataURL("medievalTile_57.png");
-          if (grassUrl) document.getElementById("mapBg").style.backgroundImage = `url('${grassUrl}')`;
-          renderDecorations();
-          updateUI();
+          if (grassUrl) document.getElementById("worldArea").style.backgroundImage = `url('${grassUrl}')`;
+          renderAllSprites();
         };
         spriteSheetImg.src = "medievalRTS_spritesheet@2.png";
-      } catch (err) {
-        drawFallbackEmojis();
+      } catch (e) {
+        renderAllSprites();
       }
     }
 
@@ -581,7 +632,7 @@
       return c.toDataURL();
     }
 
-    function drawSpriteToCanvas(canvasId, spriteName, fallbackEmoji) {
+    function drawSprite(canvasId, spriteName, fallbackEmoji) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -592,175 +643,365 @@
         canvas.height = rect.h;
         ctx.clearRect(0, 0, rect.w, rect.h);
         ctx.drawImage(spriteSheetImg, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
-      } else if (fallbackEmoji) {
-        canvas.width = 96;
-        canvas.height = 96;
-        ctx.clearRect(0, 0, 96, 96);
-        ctx.font = "54px serif";
+      } else {
+        canvas.width = 64;
+        canvas.height = 64;
+        ctx.clearRect(0, 0, 64, 64);
+        ctx.font = "38px serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(fallbackEmoji, 48, 52);
+        ctx.fillText(fallbackEmoji, 32, 34);
       }
     }
 
-    function renderDecorations() {
-      // Farm wheat/hay bales
-      drawSpriteToCanvas("decoFarm1", "medievalEnvironment_19.png");
-      drawSpriteToCanvas("decoFarm2", "medievalEnvironment_20.png");
-      // Forest trees for Lumber Camp
-      drawSpriteToCanvas("decoWood1", "medievalEnvironment_01.png");
-      drawSpriteToCanvas("decoWood2", "medievalEnvironment_02.png");
-      // Rocks for Stone Quarry
-      drawSpriteToCanvas("decoStone1", "medievalEnvironment_09.png");
-      drawSpriteToCanvas("decoStone2", "medievalEnvironment_10.png");
-      // Royal banners/trees for King's Keep
-      drawSpriteToCanvas("decoCastle1", "medievalEnvironment_05.png");
-      drawSpriteToCanvas("decoCastle2", "medievalEnvironment_06.png");
+    function renderAllSprites() {
+      drawSprite("canvasCoop", "medievalStructure_08.png", "🐔");
+      drawSprite("canvasBarn", "medievalStructure_18.png", "🐄");
+      drawSprite("canvasBakery", "medievalStructure_19.png", "🍞");
+      drawSprite("canvasKeep", "medievalStructure_01.png", "🏰");
+      drawSprite("villager1", "medievalUnit_01.png", "🚶");
+      drawSprite("villager2", "medievalUnit_07.png", "💂");
     }
 
-    function drawFallbackEmojis() {
-      drawSpriteToCanvas("canvasFarm", null, "🌾");
-      drawSpriteToCanvas("canvasWood", null, "🪓");
-      drawSpriteToCanvas("canvasStone", null, "⛏️");
-      drawSpriteToCanvas("canvasCastle", null, "🏰");
+    // Crop Definitions
+    const CROPS = {
+      wheat:  { name: "Wheat",  icon: "🌾", seedIcon: "🌱", time: 5,  cost: 1,  yield: 2 },
+      barley: { name: "Barley", icon: "🌿", seedIcon: "🌱", time: 12, cost: 3,  yield: 2 },
+      turnip: { name: "Turnip", icon: "🥔", seedIcon: "🌿", time: 25, cost: 6,  yield: 2 },
+      apple:  { name: "Apple",  icon: "🍎", seedIcon: "🌳", time: 45, cost: 12, yield: 3 }
+    };
+
+    let selectedSeed = "wheat";
+
+    function selectSeed(cropKey) {
+      selectedSeed = cropKey;
+      document.querySelectorAll(".seed-btn").forEach(b => b.classList.remove("selected"));
+      document.getElementById("seed_" + cropKey).classList.add("selected");
     }
 
+    // Initial Game State
     let state = {
-      gold: 50,
-      wheat: 10,
-      wood: 10,
-      stone: 5,
-      levels: {
-        farm: 1,
-        wood: 1,
-        stone: 1,
-        castle: 1
+      gold: 60,
+      inv: {
+        wheat: 4,
+        barley: 2,
+        turnip: 0,
+        apple: 0,
+        egg: 0,
+        milk: 0,
+        bread: 0
+      },
+      unlockedPlots: 4, // Up to 8 plots
+      plots: Array.from({ length: 8 }, () => ({ crop: null, plantedAt: 0 })),
+      livestock: {
+        coopLv: 1,
+        coopReady: 0,
+        coopTimer: 0,
+        barnLv: 1,
+        barnReady: 0,
+        barnTimer: 0
       },
       orders: [],
       lastSync: 0
     };
 
-    const saved = localStorage.getItem("albion_save_" + userId);
+    const saved = localStorage.getItem("albion_farm_v2_" + userId);
     if (saved) {
       try {
-        state = { ...state, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          inv: { ...state.inv, ...(parsed.inv || {}) },
+          livestock: { ...state.livestock, ...(parsed.livestock || {}) }
+        };
       } catch (e) {}
     }
 
-    // FIXED KENNEY BUILDING SPRITES (Real Houses, Windmills, Towers & Castles)
-    const buildingSprites = {
-      farm: ["medievalStructure_18.png", "medievalStructure_19.png", "medievalStructure_21.png"],
-      wood: ["medievalStructure_08.png", "medievalStructure_09.png", "medievalStructure_17.png"],
-      stone: ["medievalStructure_10.png", "medievalStructure_16.png", "medievalStructure_20.png"],
-      castle: ["medievalStructure_01.png", "medievalStructure_02.png", "medievalStructure_14.png"]
-    };
-
-    function getSpriteName(type, level) {
-      const arr = buildingSprites[type];
-      const idx = Math.min(arr.length - 1, Math.floor((level - 1) / 2));
-      return arr[idx];
-    }
-
-    const advisorQuotes = [
-      "A full granary and strong keep ensure peace across the shire.",
-      "Upgrade King's Keep to boost all resource yields by 25%.",
-      "Merchants from London await your timber and stone shipments.",
-      "Keep the mills turning and the quarries active, My Lord!"
-    ];
-
-    function updateAdvisorQuote(customText) {
-      const q = customText || advisorQuotes[Math.floor(Math.random() * advisorQuotes.length)];
-      document.getElementById("advisorQuote").innerHTML = `<strong>Royal Steward:</strong> "${q}"`;
-    }
-
+    // Generate Merchant Orders
     function generateOrders() {
       const titles = [
-        "London Merchant Guild Charter",
-        "Royal Navy Timber Levy",
-        "Cathedral Masonry Supply",
-        "Winchester Garrison Rations",
-        "Thames Trade Caravan"
+        "London Tavern Supply",
+        "Royal Abbey Feast",
+        "King's Guard Provisions",
+        "Canterbury Market Guild",
+        "Thames Merchant Ship"
       ];
       while (state.orders.length < 3) {
-        const mult = state.levels.castle;
-        const reqWheat = Math.floor((8 + Math.random() * 12) * mult);
-        const reqWood = Math.floor((6 + Math.random() * 10) * mult);
-        const reqStone = Math.floor((3 + Math.random() * 6) * mult);
-        const rewardGold = Math.floor((reqWheat * 2 + reqWood * 2.5 + reqStone * 4));
+        const reqs = {};
+        const pool = ["wheat", "barley", "turnip", "apple", "egg", "milk", "bread"];
+        const count = 2 + Math.floor(Math.random() * 2);
+        let goldVal = 15;
+
+        for (let i = 0; i < count; i++) {
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          const qty = item === "bread" ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 4);
+          reqs[item] = (reqs[item] || 0) + qty;
+          const unitPrice = { wheat: 4, barley: 7, turnip: 12, apple: 18, egg: 10, milk: 15, bread: 45 }[item];
+          goldVal += qty * unitPrice;
+        }
+
         state.orders.push({
           id: Date.now() + Math.random(),
           title: titles[Math.floor(Math.random() * titles.length)],
-          wheat: reqWheat,
-          wood: reqWood,
-          stone: reqStone,
-          gold: rewardGold
+          reqs,
+          gold: goldVal
         });
       }
     }
 
     generateOrders();
 
-    function getRates() {
-      const bonus = 1 + (state.levels.castle - 1) * 0.25;
-      return {
-        wheat: +(state.levels.farm * 1.0 * bonus).toFixed(1),
-        wood: +(state.levels.wood * 0.8 * bonus).toFixed(1),
-        stone: +(state.levels.stone * 0.5 * bonus).toFixed(1)
-      };
+    // Render Farm Grid
+    function renderFarmGrid() {
+      const grid = document.getElementById("farmGrid");
+      const now = Date.now();
+      let html = "";
+
+      for (let i = 0; i < 8; i++) {
+        if (i >= state.unlockedPlots) {
+          const unlockCost = (i - 3) * 75;
+          html += `
+            <div class="soil-plot locked" onclick="unlockPlot(${i}, ${unlockCost}, event)">
+              <span class="crop-icon">🔒</span>
+              <span class="crop-timer">🪙 ${unlockCost}</span>
+            </div>
+          `;
+        } else {
+          const p = state.plots[i];
+          if (!p.crop) {
+            html += `
+              <div class="soil-plot" data-plot="${i}" onclick="interactPlot(${i}, event)">
+                <span class="crop-icon" style="opacity:0.35;">➕</span>
+                <span class="crop-timer">Plant</span>
+              </div>
+            `;
+          } else {
+            const cInfo = CROPS[p.crop];
+            const elapsed = (now - p.plantedAt) / 1000;
+            const remaining = Math.max(0, Math.ceil(cInfo.time - elapsed));
+            const isReady = remaining === 0;
+
+            html += `
+              <div class="soil-plot ${isReady ? 'ready' : ''}" data-plot="${i}" onclick="interactPlot(${i}, event)">
+                <span class="crop-icon">${isReady ? cInfo.icon : cInfo.seedIcon}</span>
+                <span class="crop-timer">${isReady ? 'HARVEST!' : remaining + 's'}</span>
+              </div>
+            `;
+          }
+        }
+      }
+      grid.innerHTML = html;
     }
 
-    function updateUI() {
-      const rates = getRates();
-      document.getElementById("goldVal").innerText = Math.floor(state.gold);
-      document.getElementById("wheatVal").innerText = Math.floor(state.wheat);
-      document.getElementById("woodVal").innerText = Math.floor(state.wood);
-      document.getElementById("stoneVal").innerText = Math.floor(state.stone);
+    // Touch Swipe Support for Planting & Harvesting
+    const farmGridEl = document.getElementById("farmGrid");
+    farmGridEl.addEventListener("touchmove", (e) => {
+      const touch = e.touches[0];
+      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+      const plotEl = target ? target.closest(".soil-plot") : null;
+      if (plotEl && plotEl.dataset.plot !== undefined) {
+        const idx = parseInt(plotEl.dataset.plot, 10);
+        interactPlot(idx, { clientX: touch.clientX, clientY: touch.clientY }, true);
+      }
+    }, { passive: true });
 
-      document.getElementById("wheatRate").innerText = `+${rates.wheat}/s`;
-      document.getElementById("woodRate").innerText = `+${rates.wood}/s`;
-      document.getElementById("stoneRate").innerText = `+${rates.stone}/s`;
+    function interactPlot(index, event, isSwipe = false) {
+      if (index >= state.unlockedPlots) return;
+      const p = state.plots[index];
+      const now = Date.now();
 
-      document.getElementById("lvFarm").innerText = `Lv. ${state.levels.farm}`;
-      document.getElementById("lvWood").innerText = `Lv. ${state.levels.wood}`;
-      document.getElementById("lvStone").innerText = `Lv. ${state.levels.stone}`;
-      document.getElementById("lvCastle").innerText = `Lv. ${state.levels.castle}`;
+      // Harvest if ready
+      if (p.crop) {
+        const cInfo = CROPS[p.crop];
+        const elapsed = (now - p.plantedAt) / 1000;
+        if (elapsed >= cInfo.time) {
+          state.inv[p.crop] += cInfo.yield;
+          showFloatingText(`+${cInfo.yield} ${cInfo.icon}`, event.clientX, event.clientY);
+          p.crop = null;
+          p.plantedAt = 0;
+          updateUI();
+        }
+        return;
+      }
 
-      drawSpriteToCanvas("canvasFarm", getSpriteName("farm", state.levels.farm), "🌾");
-      drawSpriteToCanvas("canvasWood", getSpriteName("wood", state.levels.wood), "🪓");
-      drawSpriteToCanvas("canvasStone", getSpriteName("stone", state.levels.stone), "⛏️");
-      drawSpriteToCanvas("canvasCastle", getSpriteName("castle", state.levels.castle), "🏰");
+      // Plant if empty
+      const seedInfo = CROPS[selectedSeed];
+      if (state.gold >= seedInfo.cost) {
+        state.gold -= seedInfo.cost;
+        p.crop = selectedSeed;
+        p.plantedAt = now;
+        if (!isSwipe) {
+          showFloatingText(`-${seedInfo.cost}🪙`, event.clientX, event.clientY);
+        }
+        updateUI();
+      } else if (!isSwipe) {
+        showFloatingText("Not enough Gold!", event.clientX, event.clientY);
+      }
     }
 
-    function manualHarvest(type, event) {
-      const amount = state.levels[type === 'wheat' ? 'farm' : type] * 2;
-      state[type] += amount;
-      const icons = { wheat: "🌾", wood: "🪵", stone: "🪨" };
-      showFloatingText(`+${amount} ${icons[type]}`, event.clientX, event.clientY);
-      updateUI();
+    function unlockPlot(index, cost, event) {
+      if (index !== state.unlockedPlots) {
+        showFloatingText("Unlock previous plot first!", event.clientX, event.clientY);
+        return;
+      }
+      if (state.gold >= cost) {
+        state.gold -= cost;
+        state.unlockedPlots += 1;
+        showFloatingText("New Field Unlocked!", event.clientX, event.clientY);
+        updateUI();
+        syncToFirebase(true);
+      } else {
+        showFloatingText(`Need ${cost}🪙`, event.clientX, event.clientY);
+      }
+    }
+
+    // Livestock Collection
+    function collectLivestock(type, event) {
+      if (type === "coop" && state.livestock.coopReady > 0) {
+        const amt = state.livestock.coopReady;
+        state.inv.egg += amt;
+        state.livestock.coopReady = 0;
+        showFloatingText(`+${amt} 🥚`, event.clientX, event.clientY);
+        updateUI();
+      } else if (type === "barn" && state.livestock.barnReady > 0) {
+        const amt = state.livestock.barnReady;
+        state.inv.milk += amt;
+        state.livestock.barnReady = 0;
+        showFloatingText(`+${amt} 🥛`, event.clientX, event.clientY);
+        updateUI();
+      }
+    }
+
+    // Craft Royal Bread
+    function craftBread(event) {
+      if (state.inv.wheat >= 2 && state.inv.egg >= 1 && state.inv.milk >= 1) {
+        state.inv.wheat -= 2;
+        state.inv.egg -= 1;
+        state.inv.milk -= 1;
+        state.inv.bread += 1;
+        showFloatingText("+1 🍞 Royal Bread!", event.clientX, event.clientY);
+        updateUI();
+      } else {
+        showFloatingText("Need 2🌾 + 1🥚 + 1🥛", event.clientX, event.clientY);
+      }
     }
 
     function showFloatingText(text, x, y) {
       const el = document.createElement("div");
       el.className = "float-text";
       el.innerText = text;
-      el.style.left = (x - 20) + "px";
-      el.style.top = (y - 20) + "px";
+      el.style.left = Math.max(10, Math.min(window.innerWidth - 110, x - 30)) + "px";
+      el.style.top = Math.max(20, y - 20) + "px";
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 800);
     }
 
+    // Main 1-Second Game Loop
     setInterval(() => {
-      const rates = getRates();
-      state.wheat += rates.wheat;
-      state.wood += rates.wood;
-      state.stone += rates.stone;
-      localStorage.setItem("albion_save_" + userId, JSON.stringify(state));
+      // Coop production (every 10s, max capacity = coopLv * 3)
+      const maxCoop = state.livestock.coopLv * 3;
+      if (state.livestock.coopReady < maxCoop) {
+        state.livestock.coopTimer += 1;
+        if (state.livestock.coopTimer >= 10) {
+          state.livestock.coopTimer = 0;
+          state.livestock.coopReady += state.livestock.coopLv;
+          if (state.livestock.coopReady > maxCoop) state.livestock.coopReady = maxCoop;
+        }
+      }
+
+      // Barn production (every 15s, max capacity = barnLv * 3)
+      const maxBarn = state.livestock.barnLv * 3;
+      if (state.livestock.barnReady < maxBarn) {
+        state.livestock.barnTimer += 1;
+        if (state.livestock.barnTimer >= 15) {
+          state.livestock.barnTimer = 0;
+          state.livestock.barnReady += state.livestock.barnLv;
+          if (state.livestock.barnReady > maxBarn) state.livestock.barnReady = maxBarn;
+        }
+      }
+
+      localStorage.setItem("albion_farm_v2_" + userId, JSON.stringify(state));
       updateUI();
       if (currentTab === "orders" || currentTab === "upgrade") {
         renderDrawer();
       }
     }, 1000);
 
+    // Random Traveling Merchant Chest Spawner (Every 25s)
+    setInterval(() => {
+      if (document.querySelector(".bonus-chest")) return;
+      const world = document.getElementById("worldArea");
+      const chest = document.createElement("div");
+      chest.className = "bonus-chest";
+      chest.innerText = "💰";
+      chest.style.left = (20 + Math.random() * 65) + "%";
+      chest.style.top = (25 + Math.random() * 45) + "%";
+      chest.onclick = (e) => {
+        e.stopPropagation();
+        const bonus = 15 + Math.floor(Math.random() * 25);
+        state.gold += bonus;
+        showFloatingText(`+${bonus} 🪙 Treasure!`, e.clientX, e.clientY);
+        chest.remove();
+        updateUI();
+      };
+      world.appendChild(chest);
+      setTimeout(() => { if (chest.parentNode) chest.remove(); }, 8000);
+    }, 25000);
+
+    // Animated Walking Villagers
+    let v1X = 10, v1Dir = 1, v2X = 75, v2Dir = -1;
+    setInterval(() => {
+      const v1 = document.getElementById("villager1");
+      const v2 = document.getElementById("villager2");
+      v1X += v1Dir * 1.2;
+      if (v1X > 82 || v1X < 5) v1Dir *= -1;
+      v1.style.left = v1X + "%";
+      v1.style.top = "44%";
+
+      v2X += v2Dir * 0.9;
+      if (v2X > 85 || v2X < 8) v2Dir *= -1;
+      v2.style.left = v2X + "%";
+      v2.style.top = "82%";
+    }, 100);
+
+    function updateUI() {
+      document.getElementById("resGold").innerText = Math.floor(state.gold);
+      document.getElementById("resWheat").innerText = state.inv.wheat;
+      document.getElementById("resBarley").innerText = state.inv.barley;
+      document.getElementById("resTurnip").innerText = state.inv.turnip;
+      document.getElementById("resApple").innerText = state.inv.apple;
+      document.getElementById("resEgg").innerText = state.inv.egg;
+      document.getElementById("resMilk").innerText = state.inv.milk;
+      document.getElementById("resBread").innerText = state.inv.bread;
+
+      document.getElementById("lvCoop").innerText = state.livestock.coopLv;
+      document.getElementById("lvBarn").innerText = state.livestock.barnLv;
+
+      const bubbleCoop = document.getElementById("bubbleCoop");
+      if (state.livestock.coopReady > 0) {
+        bubbleCoop.style.display = "block";
+        bubbleCoop.innerText = `+${state.livestock.coopReady} 🥚`;
+        document.getElementById("statusCoop").innerText = "Eggs Ready!";
+      } else {
+        bubbleCoop.style.display = "none";
+        document.getElementById("statusCoop").innerText = `Next Egg: ${10 - state.livestock.coopTimer}s`;
+      }
+
+      const bubbleBarn = document.getElementById("bubbleBarn");
+      if (state.livestock.barnReady > 0) {
+        bubbleBarn.style.display = "block";
+        bubbleBarn.innerText = `+${state.livestock.barnReady} 🥛`;
+        document.getElementById("statusBarn").innerText = "Milk Ready!";
+      } else {
+        bubbleBarn.style.display = "none";
+        document.getElementById("statusBarn").innerText = `Next Milk: ${15 - state.livestock.barnTimer}s`;
+      }
+
+      renderFarmGrid();
+    }
+
+    // Ultra-light Firebase Sync
     function syncToFirebase(force = false) {
       const now = Date.now();
       if (!force && now - state.lastSync < 30000) return;
@@ -769,7 +1010,7 @@
       const payload = {
         name: userName,
         gold: Math.floor(state.gold),
-        castleLv: state.levels.castle,
+        plots: state.unlockedPlots,
         updatedAt: now
       };
 
@@ -792,12 +1033,12 @@
       .then(data => {
         if (data && data.gold > state.gold) {
           state.gold = data.gold;
-          if (data.castleLv) state.levels.castle = data.castleLv;
           updateUI();
         }
       })
       .catch(() => {});
 
+    // Drawer Panel
     let currentTab = null;
 
     function openDrawer(tab) {
@@ -823,56 +1064,66 @@
     function completeOrder(index) {
       const ord = state.orders[index];
       if (!ord) return;
-      if (state.wheat >= ord.wheat && state.wood >= ord.wood && state.stone >= ord.stone) {
-        state.wheat -= ord.wheat;
-        state.wood -= ord.wood;
-        state.stone -= ord.stone;
-        state.gold += ord.gold;
-        state.orders.splice(index, 1);
-        generateOrders();
-        updateUI();
-        renderDrawer();
-        updateAdvisorQuote(`Splendid work, ${userName}! +${ord.gold} Gold added to the Crown Treasury.`);
-        syncToFirebase(false);
+      for (const [item, qty] of Object.entries(ord.reqs)) {
+        if ((state.inv[item] || 0) < qty) return;
+      }
+      for (const [item, qty] of Object.entries(ord.reqs)) {
+        state.inv[item] -= qty;
+      }
+      state.gold += ord.gold;
+      state.orders.splice(index, 1);
+      generateOrders();
+      updateUI();
+      renderDrawer();
+      syncToFirebase(false);
+    }
+
+    function upgradeLivestock(type) {
+      if (type === "coop") {
+        const cost = state.livestock.coopLv * 80;
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.livestock.coopLv += 1;
+          updateUI();
+          renderDrawer();
+          syncToFirebase(true);
+        }
+      } else if (type === "barn") {
+        const cost = state.livestock.barnLv * 110;
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.livestock.barnLv += 1;
+          updateUI();
+          renderDrawer();
+          syncToFirebase(true);
+        }
       }
     }
 
-    function getUpgradeCost(type) {
-      const lv = state.levels[type];
-      return {
-        gold: Math.floor(40 * Math.pow(1.6, lv - 1)),
-        wood: Math.floor(15 * Math.pow(1.5, lv - 1)),
-        stone: Math.floor(10 * Math.pow(1.5, lv - 1))
-      };
-    }
-
-    function upgradeBuilding(type) {
-      const cost = getUpgradeCost(type);
-      if (state.gold >= cost.gold && state.wood >= cost.wood && state.stone >= cost.stone) {
-        state.gold -= cost.gold;
-        state.wood -= cost.wood;
-        state.stone -= cost.stone;
-        state.levels[type] += 1;
-        updateUI();
-        renderDrawer();
-        updateAdvisorQuote(`Well built, My Lord! The shire prospers under your rule.`);
-        syncToFirebase(true);
-      }
-    }
+    const ITEM_ICONS = {
+      wheat: "🌾", barley: "🌿", turnip: "🥔", apple: "🍎",
+      egg: "🥚", milk: "🥛", bread: "🍞"
+    };
 
     function renderDrawer() {
       const titleEl = document.getElementById("drawerTitle");
       const contentEl = document.getElementById("drawerContent");
 
       if (currentTab === "orders") {
-        titleEl.innerText = "📜 Royal & Merchant Orders";
+        titleEl.innerText = "📜 Merchant Caravan Orders";
         contentEl.innerHTML = state.orders.map((ord, i) => {
-          const canDeliver = state.wheat >= ord.wheat && state.wood >= ord.wood && state.stone >= ord.stone;
+          let canDeliver = true;
+          const reqBadges = Object.entries(ord.reqs).map(([item, qty]) => {
+            const have = state.inv[item] || 0;
+            if (have < qty) canDeliver = false;
+            return `${ITEM_ICONS[item]} ${have}/${qty}`;
+          }).join(" | ");
+
           return `
             <div class="card">
               <div class="card-info">
                 <h4>${ord.title}</h4>
-                <p>Required: 🌾 ${ord.wheat} | 🪵 ${ord.wood} | 🪨 ${ord.stone}</p>
+                <p>${reqBadges}</p>
                 <p><strong>Reward: 🪙 +${ord.gold} Gold</strong></p>
               </div>
               <button class="action-btn" ${canDeliver ? "" : "disabled"} onclick="completeOrder(${i})">
@@ -884,33 +1135,36 @@
       }
 
       else if (currentTab === "upgrade") {
-        titleEl.innerText = "🔨 Upgrade Estate";
-        const buildings = [
-          { key: "farm", name: "🌾 Manor Farm", desc: "Increases Wheat yield per second" },
-          { key: "wood", name: "🪓 Lumber Camp", desc: "Increases Wood yield per second" },
-          { key: "stone", name: "⛏️ Stone Quarry", desc: "Increases Stone yield per second" },
-          { key: "castle", name: "🏰 King's Keep", desc: "+25% all production & higher order rewards" }
-        ];
-        contentEl.innerHTML = buildings.map(b => {
-          const cost = getUpgradeCost(b.key);
-          const canBuy = state.gold >= cost.gold && state.wood >= cost.wood && state.stone >= cost.stone;
-          return `
-            <div class="card">
-              <div class="card-info">
-                <h4>${b.name} (Lv. ${state.levels[b.key]})</h4>
-                <p>${b.desc}</p>
-                <p>Cost: 🪙 ${cost.gold} | 🪵 ${cost.wood} | 🪨 ${cost.stone}</p>
-              </div>
-              <button class="action-btn" ${canBuy ? "" : "disabled"} onclick="upgradeBuilding('${b.key}')">
-                Upgrade
-              </button>
+        titleEl.innerText = "🔨 Expand Village & Livestock";
+        const coopCost = state.livestock.coopLv * 80;
+        const barnCost = state.livestock.barnLv * 110;
+
+        contentEl.innerHTML = `
+          <div class="card">
+            <div class="card-info">
+              <h4>🐔 Upgrade Hen Coop (Lv. ${state.livestock.coopLv})</h4>
+              <p>Produces +1 more Egg every 10s & increases storage</p>
+              <p>Cost: 🪙 ${coopCost} Gold</p>
             </div>
-          `;
-        }).join("");
+            <button class="action-btn" ${state.gold >= coopCost ? "" : "disabled"} onclick="upgradeLivestock('coop')">
+              Upgrade
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-info">
+              <h4>🐄 Upgrade Dairy Barn (Lv. ${state.livestock.barnLv})</h4>
+              <p>Produces +1 more Milk every 15s & increases storage</p>
+              <p>Cost: 🪙 ${barnCost} Gold</p>
+            </div>
+            <button class="action-btn" ${state.gold >= barnCost ? "" : "disabled"} onclick="upgradeLivestock('barn')">
+              Upgrade
+            </button>
+          </div>
+        `;
       }
 
       else if (currentTab === "rank") {
-        titleEl.innerText = "🏆 Wealthiest Lords";
+        titleEl.innerText = "🏆 Wealthiest Lords of Albion";
         contentEl.innerHTML = `<p style="font-size:13px;">Loading leaderboard...</p>`;
         fetch(`${FIREBASE_DB_URL}/players.json?orderBy="gold"&limitToLast=10`)
           .then(res => res.json())
@@ -927,7 +1181,7 @@
               <div class="card">
                 <div class="card-info">
                   <h4>#${idx + 1} ${p.name || "Lord Baron"}</h4>
-                  <p>Keep Level: Lv. ${p.castleLv || 1}</p>
+                  <p>Unlocked Fields: ${p.plots || 4}/8</p>
                 </div>
                 <div style="font-weight:bold; color:#a67c1e;">🪙 ${p.gold || 0}</div>
               </div>
