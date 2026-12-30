@@ -16,80 +16,86 @@
 
     /* Top HUD */
     .top-hud {
-      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none;
+      pointer-events: none; gap: 6px;
     }
     .brand {
-      font-weight: 900; font-size: 22px; letter-spacing: 1px;
+      font-weight: 900; font-size: 20px; letter-spacing: 0.8px;
       color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
     }
     .brand span { color: #fbbf24; }
+    .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
     .wallet-pill {
       background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(251, 191, 36, 0.75);
-      padding: 8px 16px; border-radius: 16px; font-weight: 900; font-size: 16px;
-      display: flex; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
+      padding: 7px 14px; border-radius: 16px; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .admin-btn {
+      background: #dc2626; border: 2px solid #fff; color: #fff;
+      padding: 7px 12px; border-radius: 14px; font-weight: 900; font-size: 13px;
+      cursor: pointer; display: none; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
     }
 
     /* x2 Booster Card */
     .boost-card {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 20;
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 20;
       background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
       border: 2px solid #38bdf8; border-radius: 16px;
-      padding: 8px 18px; text-align: center; pointer-events: none;
-      width: 90%; max-width: 370px;
+      padding: 8px 16px; text-align: center; pointer-events: none;
+      width: 90%; max-width: 360px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.4);
     }
     .boost-card.active {
       border-color: #4ade80;
       box-shadow: 0 0 22px rgba(74, 222, 128, 0.5);
     }
-    .boost-card strong { font-size: 15px; color: #38bdf8; display: block; }
+    .boost-card strong { font-size: 14px; color: #38bdf8; display: block; }
     .boost-card.active strong { color: #4ade80; }
-    .boost-card small { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+    .boost-card small { font-size: 12px; color: #e2e8f0; font-weight: 600; }
 
-    /* Dynamic Floating Tags Container */
+    /* Dynamic Floating Tags */
     #tags-layer { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
     .floating-tag {
       position: fixed; transform: translate(-50%, -100%);
-      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 12px;
-      padding: 5px 11px; border-radius: 14px;
-      box-shadow: 0 5px 14px rgba(0,0,0,0.5);
-      cursor: pointer; display: flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.95); color: #0f172a; font-weight: 900; font-size: 10px;
+      padding: 3px 7px; border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      cursor: pointer; display: flex; align-items: center; gap: 4px;
       white-space: nowrap; font-variant-numeric: tabular-nums;
       pointer-events: auto;
     }
-    .floating-tag.boosted-tag { border: 2px solid #22c55e; }
+    .floating-tag.boosted-tag { border: 1.5px solid #22c55e; }
     .green-dot {
-      width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
+      width: 6px; height: 6px; background: #22c55e; border-radius: 50%;
       animation: blink 1s infinite;
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     /* Camera Controls */
     .cam-controls {
-      position: fixed; right: 14px; bottom: 100px; z-index: 25;
-      display: flex; flex-direction: column; gap: 10px;
+      position: fixed; right: 12px; bottom: 96px; z-index: 25;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .cam-btn {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 12px;
       background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(255,255,255,0.22);
-      color: #fff; font-size: 22px; font-weight: bold; cursor: pointer;
+      color: #fff; font-size: 20px; font-weight: bold; cursor: pointer;
     }
 
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 20;
+      position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: center; gap: 10px;
     }
     .nav-sq {
-      flex: 1; max-width: 88px; height: 64px; border-radius: 16px;
+      flex: 1; max-width: 86px; height: 62px; border-radius: 16px;
       background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(255,255,255,0.18);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 700; color: #cbd5e1; cursor: pointer; position: relative;
     }
     .nav-sq.active { border-color: #fbbf24; color: #fbbf24; }
-    .nav-sq span { font-size: 22px; margin-bottom: 2px; }
+    .nav-sq span { font-size: 21px; margin-bottom: 2px; }
     .promo-tag {
       position: absolute; top: -9px; background: #ef4444; color: #fff;
       font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
@@ -105,6 +111,7 @@
       background: #131c2e; border-top: 3px solid #fbbf24;
       border-radius: 24px 24px 0 0; width: 100%; max-width: 480px;
       max-height: 90vh; display: flex; flex-direction: column; padding: 18px;
+      overflow-y: auto;
     }
     .sheet-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
@@ -119,17 +126,17 @@
     .preview-stage {
       background: radial-gradient(circle at 70% 50%, #1e3a5f 0%, #0b1120 100%);
       border: 1.5px solid rgba(56, 189, 248, 0.3);
-      border-radius: 16px; height: 155px; min-height: 155px;
+      border-radius: 16px; height: 150px; min-height: 150px;
       position: relative; overflow: hidden; margin-bottom: 12px;
       display: flex; align-items: center;
     }
     .preview-info { padding: 14px; z-index: 5; pointer-events: none; }
     .preview-info small { color: #38bdf8; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
-    .preview-info h2 { font-size: 24px; margin: 3px 0; }
+    .preview-info h2 { font-size: 23px; margin: 3px 0; }
     .preview-info p { font-size: 13px; color: #94a3b8; }
     .rotate-hint { position: absolute; bottom: 8px; left: 14px; font-size: 11px; color: #94a3b8; }
     canvas#previewCanvas {
-      position: absolute; right: 0; top: 0; width: 220px; height: 155px; touch-action: none;
+      position: absolute; right: 0; top: 0; width: 220px; height: 150px; touch-action: none;
     }
 
     /* 3-Day Personal Campaign Banner */
@@ -143,15 +150,15 @@
     /* Character Cards */
     .cards-scroll { flex: 1; overflow-y: auto; padding-right: 2px; }
     .k-card {
-      border-radius: 16px; padding: 14px; margin-bottom: 10px;
+      border-radius: 16px; padding: 13px; margin-bottom: 10px;
       cursor: pointer; border: 2.5px solid transparent;
     }
     .k-card.active-card { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.4); }
     .k-top { display: flex; justify-content: space-between; align-items: center; }
     .k-left { display: flex; align-items: center; gap: 12px; }
     .k-avatar {
-      width: 52px; height: 52px; border-radius: 14px; background: rgba(0,0,0,0.28);
-      display: flex; align-items: center; justify-content: center; font-size: 30px;
+      width: 50px; height: 50px; border-radius: 14px; background: rgba(0,0,0,0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
     }
     .k-badge {
       background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
@@ -184,47 +191,51 @@
       color: #0f172a; font-weight: 900; font-size: 16px; cursor: pointer;
     }
 
-    /* Wallet Deposit & Withdraw Styles */
+    /* Wallet & Admin Styles */
     .wallet-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .w-tab {
       flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155;
       background: #0f172a; color: #94a3b8; font-weight: 800; font-size: 15px; cursor: pointer;
     }
     .w-tab.active { border-color: #fbbf24; color: #fbbf24; background: #1e293b; }
-    .net-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .net-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
     .net-btn {
-      padding: 12px; border-radius: 12px; border: 2px solid #334155;
-      background: #0f172a; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+      padding: 12px 8px; border-radius: 12px; border: 2px solid #334155;
+      background: #0f172a; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .net-btn.selected { border-color: #38bdf8; background: #1e3a5f; }
     .w-input {
-      width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #334155;
-      background: #0f172a; color: #fff; font-size: 16px; font-weight: bold; margin-top: 8px;
+      width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #334155;
+      background: #0f172a; color: #fff; font-size: 14px; font-weight: bold; margin-top: 6px;
     }
     .addr-box {
       background: #0f172a; border: 1.5px dashed #38bdf8; padding: 12px;
       border-radius: 12px; font-size: 13px; word-break: break-all; margin: 10px 0;
       color: #38bdf8; font-weight: bold;
     }
+    .admin-label { font-size: 12px; color: #94a3b8; font-weight: bold; margin-top: 10px; display: block; text-align: left; }
   </style>
 </head>
 <body>
 
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Floating Tags Layer for Multiple Characters -->
+  <!-- Floating Tags Layer -->
   <div id="tags-layer"></div>
 
   <!-- Top HUD -->
   <div class="top-hud">
     <div class="brand">FROST<span>ARENA</span></div>
-    <div class="wallet-pill" onclick="openWallet('deposit')">🪙 <span id="balance">100.0000</span> USDT</div>
+    <div class="hud-right">
+      <button class="admin-btn" id="admin-btn" onclick="openAdmin()">⚙️ Admin</button>
+      <div class="wallet-pill" onclick="openWallet('deposit')">🪙 <span id="balance">0.0000</span> USDT</div>
+    </div>
   </div>
 
   <!-- x2 Booster Card -->
   <div class="boost-card" id="boost-card">
     <strong id="boost-status">×2 Income Inactive</strong>
-    <small id="boost-sub">Drag characters near the dark ring for 2× speed</small>
+    <small id="boost-sub">Drag characters into the dark ring for 2× speed</small>
   </div>
 
   <!-- Camera Controls -->
@@ -246,7 +257,7 @@
     <div class="nav-sq" onclick="openWallet('deposit')">
       <span>💳</span>Wallet
     </div>
-    <div class="nav-sq" onclick="navigator.clipboard.writeText(window.location.href); alert('Referral link copied!')">
+    <div class="nav-sq" onclick="copyInviteLink()">
       <span>👥</span>Invite
     </div>
   </div>
@@ -255,18 +266,18 @@
   <div class="modal" id="shop-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
-        <h3>Character Shop (Max 12 on Island)</h3>
+        <h3>Character Shop (Max 16 on Island)</h3>
         <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
       <div class="preview-stage">
         <div class="preview-info">
-          <small id="prev-role">FROST MAGE</small>
-          <h2 id="prev-name">Gandalf</h2>
+          <small id="prev-role">WINTER SPIRIT</small>
+          <h2 id="prev-name">Krampus</h2>
           <p id="prev-xp">+125 XP / Collection</p>
         </div>
         <div class="rotate-hint">↔ Drag to rotate 360°</div>
-        <canvas id="previewCanvas" width="440" height="310"></canvas>
+        <canvas id="previewCanvas" width="440" height="300"></canvas>
       </div>
 
       <div class="promo-strip">
@@ -278,8 +289,8 @@
 
       <div class="shop-footer">
         <div style="display:flex; justify-content:space-between; font-size:14px; color:#cbd5e1;">
-          <span>Balance: <strong style="color:#fbbf24;" id="shop-bal">100.0000 USDT</strong></span>
-          <span>Island Slots: <strong id="slot-count">1 / 12</strong></span>
+          <span>Balance: <strong style="color:#fbbf24;" id="shop-bal">0.0000 USDT</strong></span>
+          <span>Island Slots: <strong id="slot-count">1 / 16</strong></span>
         </div>
         <div class="footer-row">
           <div class="qty-box">
@@ -297,7 +308,7 @@
   <div class="modal" id="wallet-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
-        <h3>USDT Wallet</h3>
+        <h3>Crypto Wallet</h3>
         <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
@@ -310,18 +321,100 @@
     </div>
   </div>
 
+  <!-- ADMIN PANEL MODAL (@Tuncay3615) -->
+  <div class="modal" id="admin-modal" onclick="if(event.target===this) closeModals()">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>⚙️ Admin Panel (@Tuncay3615)</h3>
+        <div class="close-x" onclick="closeModals()">✕</div>
+      </div>
+
+      <span class="admin-label">₿ Bitcoin (BTC) Deposit Address:</span>
+      <input type="text" id="adm-btc" class="w-input">
+
+      <span class="admin-label">💵 USDT (TRC20) Deposit Address:</span>
+      <input type="text" id="adm-trc20" class="w-input">
+
+      <span class="admin-label">💎 TON Network Deposit Address:</span>
+      <input type="text" id="adm-ton" class="w-input">
+
+      <span class="admin-label">🟡 USDT (BEP20) Deposit Address:</span>
+      <input type="text" id="adm-bep20" class="w-input">
+
+      <span class="admin-label">🎁 Gift Character Daily Rate (USDT/Day):</span>
+      <input type="number" step="0.01" id="adm-gift-rate" class="w-input">
+
+      <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="saveAdminSettings()">Save Settings</button>
+
+      <div style="border-top:1px solid #334155; margin-top:14px; padding-top:10px;">
+        <span class="admin-label">Add USDT Balance to Current Account:</span>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" id="adm-add-usdt" class="w-input" style="margin-top:0;" placeholder="e.g. 100">
+          <button class="buy-gold-btn" style="width:120px; height:46px;" onclick="adminAddBalance()">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const prevCanvas = document.getElementById('previewCanvas');
-    const pCtx = prevCanvas.getContext('2d');
+    // Safe Telegram Script Loader
+    var tgScript = document.createElement('script');
+    tgScript.src = 'https:' + 'telegram.org';
+    tgScript.onload = function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        var tg = window.Telegram.WebApp;
+        tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgUser = tg.initDataUnsafe.user;
+          checkAdminStatus();
+        }
+      }
+    };
+    document.head.appendChild(tgScript);
 
-    const treeImg = new Image();
-    treeImg.src = './tree.png';
+    var BOT_USERNAME = "FrostArena3D_bot";
+    var ADMIN_USERNAME = "Tuncay3615";
 
-    // To add a new .gltf or .png character, add an entry here:
-    // Example with new file: modelFile: './BlueDemon.gltf' OR imgFile: './monster.png'
-    const ROSTER = [
+    var canvas = document.getElementById('gameCanvas');
+    var ctx = canvas.getContext('2d');
+    var prevCanvas = document.getElementById('previewCanvas');
+    var pCtx = prevCanvas.getContext('2d');
+
+    var treeImg = new Image();
+    treeImg.src = './pine-tree-0.png';
+
+    var tgUser = { id: '1001', username: '' };
+
+    function checkAdminStatus() {
+      var urlParams = new URLSearchParams(window.location.search);
+      if ((tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) || urlParams.get('admin') === 'Tuncay3615') {
+        document.getElementById('admin-btn').style.display = 'block';
+      }
+    }
+    checkAdminStatus();
+
+    // Admin Editable Config
+    var config = JSON.parse(localStorage.getItem('frostAdminConfig_v3')) || {
+      addresses: {
+        'Bitcoin (BTC)': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+        'USDT (TRC20)': 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
+        'TON Network': 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ',
+        'USDT (BEP20)': '0x71C7656EC7ab88b098defB751B7401B5f6d8976F'
+      },
+      giftDailyRate: 0.05
+    };
+
+    function saveConfig() {
+      localStorage.setItem('frostAdminConfig_v3', JSON.stringify(config));
+    }
+
+    var GIFT_CHAR = {
+      id: 'gift_spirit', role: 'STARTER GIFT', name: 'Frost Sprout (Gift)', icon: '🎁',
+      price: 0, daily: config.giftDailyRate, stock: 9999, modelFile: './Wizard.gltf',
+      bg: 'linear-gradient(135deg, #0f766e, #1e3a8a)', tint: [56, 189, 248], hat: [250, 204, 21]
+    };
+
+    var ROSTER = [
       { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.90, stock: 6938, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
       { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.20, stock: 3500, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
       { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 8.00, stock: 1850, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
@@ -329,38 +422,46 @@
       { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 58.00, stock: 320, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
     ];
 
-    const MAX_SLOTS = 12;
-    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    let saved = JSON.parse(localStorage.getItem('frostArenaMulti_v1'));
+    function getCharMeta(id) {
+      if (id === 'gift_spirit') {
+        GIFT_CHAR.daily = config.giftDailyRate;
+        return GIFT_CHAR;
+      }
+      return ROSTER.find(function(r) { return r.id === id; }) || GIFT_CHAR;
+    }
+
+    var MAX_SLOTS = 16;
+    var THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    var saved = JSON.parse(localStorage.getItem('frostArenaProd_v3'));
 
     if (!saved) {
       saved = {
-        balance: 150.0000,
+        balance: 0.0000,
         lastTickMs: Date.now(),
         campaignEndMs: Date.now() + THREE_DAYS_MS,
         ownedChars: [
-          { uid: 'c_1', charId: 'gandalf', x: 0.75, z: 0.55, mined: 0 }
+          { uid: 'gift_1', charId: 'gift_spirit', x: 0.85, z: 0.65, mined: 0 }
         ]
       };
-      localStorage.setItem('frostArenaMulti_v1', JSON.stringify(saved));
+      localStorage.setItem('frostArenaProd_v3', JSON.stringify(saved));
     }
 
-    let state = {
+    var state = {
       balance: saved.balance,
       lastTickMs: saved.lastTickMs,
       campaignEndMs: saved.campaignEndMs,
       ownedChars: saved.ownedChars,
       selectedChar: ROSTER[0],
       qty: 1,
-      selectedNetwork: 'USDT (TRC20)',
+      selectedNetwork: 'Bitcoin (BTC)',
       scale: 1.0,
       yaw: 0.55,
       previewYaw: 0.3,
-      ringPos: { x: -0.95, z: -0.35 }
+      ringPos: { x: -1.15, z: -0.45 }
     };
 
     function persistState() {
-      localStorage.setItem('frostArenaMulti_v1', JSON.stringify({
+      localStorage.setItem('frostArenaProd_v3', JSON.stringify({
         balance: state.balance,
         lastTickMs: state.lastTickMs,
         campaignEndMs: state.campaignEndMs,
@@ -369,23 +470,22 @@
     }
 
     function isCharInBoostZone(c) {
-      return Math.hypot(c.x - state.ringPos.x, c.z - state.ringPos.z) < 0.65;
+      return Math.hypot(c.x - state.ringPos.x, c.z - state.ringPos.z) < 0.72;
     }
 
-    // Precision Millisecond Sync for All Characters on Island
     function syncAllEarnings() {
-      const now = Date.now();
-      const elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
-      let boostedCount = 0;
+      var now = Date.now();
+      var elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
+      var boostedCount = 0;
 
-      state.ownedChars.forEach(item => {
-        const meta = ROSTER.find(r => r.id === item.charId) || ROSTER[0];
-        const boosted = isCharInBoostZone(item);
+      state.ownedChars.forEach(function(item) {
+        var meta = getCharMeta(item.charId);
+        var boosted = isCharInBoostZone(item);
         if (boosted) boostedCount++;
-        const mult = boosted ? 2 : 1;
+        var mult = boosted ? 2 : 1;
         item.mined += elapsedSec * ((meta.daily / 86400) * mult);
 
-        const tagEl = document.getElementById('tag-' + item.uid);
+        var tagEl = document.getElementById('tag-' + item.uid);
         if (tagEl) {
           tagEl.querySelector('.val-span').innerText = item.mined.toFixed(8);
           tagEl.classList.toggle('boosted-tag', boosted);
@@ -394,10 +494,10 @@
 
       state.lastTickMs = now;
 
-      const card = document.getElementById('boost-card');
+      var card = document.getElementById('boost-card');
       if (boostedCount > 0) {
         card.classList.add('active');
-        document.getElementById('boost-status').innerText = `⚡ ×2 Boost Active (${boostedCount} Character${boostedCount > 1 ? 's' : ''})`;
+        document.getElementById('boost-status').innerText = '⚡ ×2 Boost Active (' + boostedCount + ' Character' + (boostedCount > 1 ? 's' : '') + ')';
         document.getElementById('boost-sub').innerText = 'Earning double speed inside the ring!';
       } else {
         card.classList.remove('active');
@@ -407,19 +507,19 @@
     }
 
     function updateCampaignTimer() {
-      const remaining = Math.max(0, state.campaignEndMs - Date.now());
-      const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
-      const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((remaining / (1000 * 60)) % 60);
-      const s = Math.floor((remaining / 1000) % 60);
-      const pad = (n) => String(n).padStart(2, '0');
-      const el = document.getElementById('promo-countdown');
+      var remaining = Math.max(0, state.campaignEndMs - Date.now());
+      var d = Math.floor(remaining / (1000 * 60 * 60 * 24));
+      var h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+      var m = Math.floor((remaining / (1000 * 60)) % 60);
+      var s = Math.floor((remaining / 1000) % 60);
+      var pad = function(n) { return String(n).padStart(2, '0'); };
+      var el = document.getElementById('promo-countdown');
       if (el) {
-        el.innerText = remaining > 0 ? `${pad(d)}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s` : 'Campaign Ended';
+        el.innerText = remaining > 0 ? pad(d) + 'd : ' + pad(h) + 'h : ' + pad(m) + 'm : ' + pad(s) + 's' : 'Campaign Ended';
       }
     }
 
-    setInterval(() => {
+    setInterval(function() {
       syncAllEarnings();
       updateCampaignTimer();
     }, 50);
@@ -428,8 +528,8 @@
 
     function collectAllMined() {
       syncAllEarnings();
-      let totalCollected = 0;
-      state.ownedChars.forEach(item => {
+      var totalCollected = 0;
+      state.ownedChars.forEach(function(item) {
         totalCollected += item.mined;
         item.mined = 0;
       });
@@ -440,14 +540,14 @@
     }
 
     function rebuildFloatingTags() {
-      const layer = document.getElementById('tags-layer');
+      var layer = document.getElementById('tags-layer');
       layer.innerHTML = '';
-      state.ownedChars.forEach(item => {
-        const div = document.createElement('div');
+      state.ownedChars.forEach(function(item) {
+        var div = document.createElement('div');
         div.className = 'floating-tag';
         div.id = 'tag-' + item.uid;
-        div.innerHTML = `<span class="green-dot"></span><span class="val-span">${item.mined.toFixed(8)}</span> USDT`;
-        div.onclick = (e) => {
+        div.innerHTML = '<span class="green-dot"></span><span class="val-span">' + item.mined.toFixed(8) + '</span> USDT';
+        div.onclick = function(e) {
           e.stopPropagation();
           collectAllMined();
         };
@@ -462,41 +562,39 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // --- MULTI-MODEL GLTF & PNG CACHE LOADER ---
-    const modelCache = {};
-    const imageCache = {};
-
+    // --- MULTI-MODEL GLTF LOADER ---
+    var modelCache = {};
     async function loadGLTFModel(url) {
       if (modelCache[url]) return modelCache[url];
       modelCache[url] = [];
       try {
-        const res = await fetch(url);
-        const gltf = await res.json();
-        const base64Str = gltf.buffers[0].uri.split(',')[1];
-        const binStr = atob(base64Str);
-        const bytes = new Uint8Array(binStr.length);
-        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-        const buffer = bytes.buffer;
+        var res = await fetch(url);
+        var gltf = await res.json();
+        var base64Str = gltf.buffers[0].uri.split(',')[1];
+        var binStr = atob(base64Str);
+        var bytes = new Uint8Array(binStr.length);
+        for (var i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        var buffer = bytes.buffer;
 
         function getAcc(idx) {
-          const acc = gltf.accessors[idx];
-          const bv = gltf.bufferViews[acc.bufferView];
-          const offset = (bv.byteOffset || 0) + (acc.byteOffset || 0);
-          const comps = acc.type === 'VEC3' ? 3 : acc.type === 'VEC2' ? 2 : 1;
+          var acc = gltf.accessors[idx];
+          var bv = gltf.bufferViews[acc.bufferView];
+          var offset = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+          var comps = acc.type === 'VEC3' ? 3 : acc.type === 'VEC2' ? 2 : 1;
           return acc.componentType === 5126
             ? new Float32Array(buffer, offset, acc.count * comps)
             : new Uint16Array(buffer, offset, acc.count * comps);
         }
 
-        const meshes = [];
-        gltf.meshes.forEach((mesh, mIdx) => {
-          const prim = mesh.primitives[0];
-          const pos = getAcc(prim.attributes.POSITION);
-          const norm = getAcc(prim.attributes.NORMAL);
-          const indices = getAcc(prim.indices);
+        var meshes = [];
+        gltf.meshes.forEach(function(mesh, mIdx) {
+          var prim = mesh.primitives[0];
+          var pos = getAcc(prim.attributes.POSITION);
+          var norm = getAcc(prim.attributes.NORMAL);
+          var indices = getAcc(prim.indices);
 
-          for (let i = 0; i < indices.length; i += 3) {
-            const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
+          for (var i = 0; i < indices.length; i += 3) {
+            var i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
             meshes.push({
               v0: [pos[i0], pos[i0 + 1], pos[i0 + 2]],
               v1: [pos[i1], pos[i1 + 1], pos[i1 + 2]],
@@ -515,46 +613,39 @@
       return modelCache[url];
     }
 
-    // Preload all models/images in ROSTER
-    ROSTER.forEach(c => {
-      if (c.modelFile) loadGLTFModel(c.modelFile);
-      if (c.imgFile && !imageCache[c.imgFile]) {
-        const im = new Image();
-        im.src = c.imgFile;
-        imageCache[c.imgFile] = im;
-      }
-    });
+    loadGLTFModel('./Wizard.gltf');
 
     function project(x, y, z) {
-      const cos = Math.cos(state.yaw), sin = Math.sin(state.yaw);
-      const rx = x * cos - z * sin;
-      const rz = x * sin + z * cos;
-      const s = Math.min(canvas.width, canvas.height) * 0.23 * state.scale;
+      var cos = Math.cos(state.yaw), sin = Math.sin(state.yaw);
+      var rx = x * cos - z * sin;
+      var rz = x * sin + z * cos;
+      var s = Math.min(canvas.width, canvas.height) * 0.21 * state.scale;
       return {
         x: canvas.width / 2 + rx * s,
-        y: canvas.height * 0.57 + (rz * 0.54 - y * 0.85) * s,
+        y: canvas.height * 0.56 + (rz * 0.54 - y * 0.85) * s,
         zDepth: rz,
         scale: s
       };
     }
 
     function getHexPoints(radius, y) {
-      const pts = [];
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i;
+      var pts = [];
+      for (var i = 0; i < 6; i++) {
+        var a = (Math.PI / 3) * i;
         pts.push(project(Math.cos(a) * radius, y, Math.sin(a) * radius));
       }
       return pts;
     }
 
+    // Extra Large Frost Tray
     function drawFrostIsland() {
-      const ISLAND_R = 2.38;
-      const topPts = getHexPoints(ISLAND_R, 0);
-      const snowPts = getHexPoints(ISLAND_R, -0.25);
-      const rockPts = getHexPoints(2.08, -0.88);
+      var ISLAND_R = 2.95;
+      var topPts = getHexPoints(ISLAND_R, 0);
+      var snowPts = getHexPoints(ISLAND_R, -0.26);
+      var rockPts = getHexPoints(2.60, -0.92);
 
-      for (let i = 0; i < 6; i++) {
-        const next = (i + 1) % 6;
+      for (var i = 0; i < 6; i++) {
+        var next = (i + 1) % 6;
         ctx.beginPath();
         ctx.moveTo(snowPts[i].x, snowPts[i].y);
         ctx.lineTo(snowPts[next].x, snowPts[next].y);
@@ -565,14 +656,14 @@
         ctx.fill();
       }
 
-      for (let i = 0; i < 6; i++) {
-        const next = (i + 1) % 6;
+      for (var i = 0; i < 6; i++) {
+        var next = (i + 1) % 6;
         ctx.beginPath();
         ctx.moveTo(topPts[i].x, topPts[i].y);
         ctx.lineTo(topPts[next].x, topPts[next].y);
         ctx.lineTo(snowPts[next].x, snowPts[next].y);
-        const midX = (snowPts[i].x + snowPts[next].x) / 2;
-        const midY = (snowPts[i].y + snowPts[next].y) / 2 + 16 * state.scale;
+        var midX = (snowPts[i].x + snowPts[next].x) / 2;
+        var midY = (snowPts[i].y + snowPts[next].y) / 2 + 16 * state.scale;
         ctx.lineTo(midX, midY);
         ctx.lineTo(snowPts[i].x, snowPts[i].y);
         ctx.closePath();
@@ -581,7 +672,7 @@
       }
 
       ctx.beginPath();
-      topPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      topPts.forEach(function(p, idx) { idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
       ctx.closePath();
       ctx.fillStyle = '#f8fafc';
       ctx.fill();
@@ -589,16 +680,16 @@
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
       ctx.lineWidth = 2;
-      const r = 0.34;
-      for (let gx = -1.65; gx <= 1.65; gx += r * 1.5) {
-        for (let gz = -1.65; gz <= 1.65; gz += r * 1.7) {
-          if (Math.hypot(gx, gz) > 1.82) continue;
+      var r = 0.36;
+      for (var gx = -2.1; gx <= 2.1; gx += r * 1.5) {
+        for (var gz = -2.1; gz <= 2.1; gz += r * 1.7) {
+          if (Math.hypot(gx, gz) > 2.30) continue;
           ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const a = (Math.PI / 3) * i;
-            const p = project(gx + Math.cos(a) * r * 0.9, 0.01, gz + Math.sin(a) * r * 0.9);
+          for (var i = 0; i < 6; i++) {
+            var a = (Math.PI / 3) * i;
+            var p = project(gx + Math.cos(a) * r * 0.9, 0.01, gz + Math.sin(a) * r * 0.9);
             i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
           }
           ctx.closePath();
@@ -607,29 +698,62 @@
       }
     }
 
-    function drawGitHubTree(x, z) {
-      const base = project(x, 0.02, z);
-      const s = base.scale;
+    // Guaranteed Pine Tree
+    function drawIslandTree(x, z, t) {
+      var base = project(x, 0.02, z);
+      var s = base.scale;
+
       ctx.beginPath();
-      ctx.ellipse(base.x, base.y, s * 0.36, s * 0.16, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.ellipse(base.x, base.y, s * 0.28, s * 0.13, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
       ctx.fill();
 
       if (treeImg.complete && treeImg.naturalWidth > 0) {
-        const w = s * 0.95;
-        const h = w * (treeImg.naturalHeight / treeImg.naturalWidth);
-        ctx.drawImage(treeImg, base.x - w / 2, base.y - h + s * 0.06, w, h);
+        var w = s * 0.72;
+        var h = w * (treeImg.naturalHeight / treeImg.naturalWidth);
+        ctx.drawImage(treeImg, base.x - w / 2, base.y - h + s * 0.04, w, h);
+      } else {
+        ctx.fillStyle = '#4e342e';
+        ctx.fillRect(base.x - s * 0.045, base.y - s * 0.22, s * 0.09, s * 0.22);
+
+        var tiers = [
+          { y: 0.18, w: 0.30, h: 0.38, c: '#15803d' },
+          { y: 0.42, w: 0.23, h: 0.34, c: '#16a34a' },
+          { y: 0.64, w: 0.16, h: 0.28, c: '#22c55e' }
+        ];
+        tiers.forEach(function(tier) {
+          ctx.beginPath();
+          ctx.moveTo(base.x, base.y - s * (tier.y + tier.h));
+          ctx.lineTo(base.x - s * tier.w, base.y - s * tier.y);
+          ctx.lineTo(base.x + s * tier.w, base.y - s * tier.y);
+          ctx.closePath();
+          ctx.fillStyle = tier.c;
+          ctx.fill();
+        });
+
+        var lights = [
+          { dx: -0.11, dy: 0.28, c: '#ef4444' },
+          { dx: 0.10, dy: 0.34, c: '#fbbf24' },
+          { dx: -0.07, dy: 0.52, c: '#38bdf8' },
+          { dx: 0, dy: 0.94, c: '#fde047' }
+        ];
+        lights.forEach(function(l, idx) {
+          ctx.beginPath();
+          ctx.arc(base.x + s * l.dx, base.y - s * l.dy, (idx === 3 ? 4.5 : 3) + Math.sin(t * 5 + idx), 0, Math.PI * 2);
+          ctx.fillStyle = l.c;
+          ctx.fill();
+        });
       }
     }
 
     function drawBoostRing(t) {
-      const p = project(state.ringPos.x, 0.02, state.ringPos.z);
-      const rx = p.scale * 0.56;
-      const ry = rx * 0.52;
-      const anyBoosted = state.ownedChars.some(isCharInBoostZone);
+      var p = project(state.ringPos.x, 0.02, state.ringPos.z);
+      var rx = p.scale * 0.56;
+      var ry = rx * 0.52;
+      var anyBoosted = state.ownedChars.some(isCharInBoostZone);
 
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx + Math.sin(t * 4) * 5, ry + Math.sin(t * 4) * 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, rx + Math.sin(t * 4) * 4, ry + Math.sin(t * 4) * 2, 0, 0, Math.PI * 2);
       ctx.fillStyle = anyBoosted ? 'rgba(74, 222, 128, 0.38)' : 'rgba(56, 189, 248, 0.25)';
       ctx.fill();
 
@@ -637,97 +761,85 @@
       ctx.ellipse(p.x, p.y, rx * 0.88, ry * 0.88, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#090d16';
       ctx.fill();
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.strokeStyle = anyBoosted ? '#4ade80' : '#38bdf8';
       ctx.stroke();
 
       ctx.fillStyle = anyBoosted ? '#4ade80' : '#38bdf8';
-      ctx.font = `900 ${Math.round(p.scale * 0.2)}px sans-serif`;
+      ctx.font = '900 ' + Math.round(p.scale * 0.18) + 'px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('×2', p.x, p.y + 6);
+      ctx.fillText('×2', p.x, p.y + 5);
     }
 
     function renderEntity(targetCtx, projFn, worldX, worldY, worldZ, modelScale, charData, bounceY) {
-      if (charData.imgFile && imageCache[charData.imgFile]) {
-        const im = imageCache[charData.imgFile];
-        if (im.complete && im.naturalWidth > 0) {
-          const p = projFn(worldX, worldY + bounceY, worldZ);
-          const w = (p.scale || 150) * 0.85;
-          const h = w * (im.naturalHeight / im.naturalWidth);
-          targetCtx.drawImage(im, p.x - w / 2, p.y - h, w, h);
-        }
-        return;
-      }
-
-      const meshes = modelCache[charData.modelFile] || [];
+      var meshes = modelCache[charData.modelFile] || [];
       if (meshes.length === 0) return;
 
-      const renderList = [];
-      for (let i = 0; i < meshes.length; i++) {
-        const tri = meshes[i];
-        const p0 = projFn(worldX + tri.v0[0] * modelScale, worldY + bounceY + tri.v0[1] * modelScale, worldZ + tri.v0[2] * modelScale);
-        const p1 = projFn(worldX + tri.v1[0] * modelScale, worldY + bounceY + tri.v1[1] * modelScale, worldZ + tri.v1[2] * modelScale);
-        const p2 = projFn(worldX + tri.v2[0] * modelScale, worldY + bounceY + tri.v2[1] * modelScale, worldZ + tri.v2[2] * modelScale);
+      var renderList = [];
+      for (var i = 0; i < meshes.length; i++) {
+        var tri = meshes[i];
+        var p0 = projFn(worldX + tri.v0[0] * modelScale, worldY + bounceY + tri.v0[1] * modelScale, worldZ + tri.v0[2] * modelScale);
+        var p1 = projFn(worldX + tri.v1[0] * modelScale, worldY + bounceY + tri.v1[1] * modelScale, worldZ + tri.v1[2] * modelScale);
+        var p2 = projFn(worldX + tri.v2[0] * modelScale, worldY + bounceY + tri.v2[1] * modelScale, worldZ + tri.v2[2] * modelScale);
 
-        const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+        var cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
         if (cross > 0) continue;
 
-        renderList.push({ p0, p1, p2, avgZ: (p0.zDepth + p1.zDepth + p2.zDepth) / 3, n: tri.n, part: tri.part });
+        renderList.push({ p0: p0, p1: p1, p2: p2, avgZ: (p0.zDepth + p1.zDepth + p2.zDepth) / 3, n: tri.n, part: tri.part });
       }
 
-      renderList.sort((a, b) => a.avgZ - b.avgZ);
+      renderList.sort(function(a, b) { return a.avgZ - b.avgZ; });
 
-      for (let i = 0; i < renderList.length; i++) {
-        const item = renderList[i];
-        const light = Math.max(0.45, Math.min(1.25, 0.75 + item.n[1] * 0.35 + item.n[2] * 0.25));
-        const rgb = item.part === 0 ? charData.tint : charData.hat;
-        const r = Math.min(255, Math.round(rgb[0] * light));
-        const g = Math.min(255, Math.round(rgb[1] * light));
-        const b = Math.min(255, Math.round(rgb[2] * light));
+      for (var i = 0; i < renderList.length; i++) {
+        var item = renderList[i];
+        var light = Math.max(0.45, Math.min(1.25, 0.75 + item.n[1] * 0.35 + item.n[2] * 0.25));
+        var rgb = item.part === 0 ? charData.tint : charData.hat;
+        var r = Math.min(255, Math.round(rgb[0] * light));
+        var g = Math.min(255, Math.round(rgb[1] * light));
+        var b = Math.min(255, Math.round(rgb[2] * light));
+        var colorStr = 'rgb(' + r + ',' + g + ',' + b + ')';
 
         targetCtx.beginPath();
         targetCtx.moveTo(item.p0.x, item.p0.y);
         targetCtx.lineTo(item.p1.x, item.p1.y);
         targetCtx.lineTo(item.p2.x, item.p2.y);
         targetCtx.closePath();
-        targetCtx.fillStyle = `rgb(${r},${g},${b})`;
+        targetCtx.fillStyle = colorStr;
         targetCtx.fill();
-        targetCtx.strokeStyle = `rgb(${r},${g},${b})`;
+        targetCtx.strokeStyle = colorStr;
         targetCtx.lineWidth = 0.6;
         targetCtx.stroke();
       }
     }
 
     function drawAllArenaCharacters(t) {
-      const dpr = Math.min(window.devicePixelRatio, 2);
+      var dpr = Math.min(window.devicePixelRatio, 2);
 
-      // Depth sort characters back-to-front on island
-      const sorted = [...state.ownedChars].sort((a, b) => {
-        const pa = project(a.x, 0, a.z);
-        const pb = project(b.x, 0, b.z);
+      var sorted = state.ownedChars.slice().sort(function(a, b) {
+        var pa = project(a.x, 0, a.z);
+        var pb = project(b.x, 0, b.z);
         return pa.zDepth - pb.zDepth;
       });
 
-      sorted.forEach((item, idx) => {
-        const meta = ROSTER.find(r => r.id === item.charId) || ROSTER[0];
-        const baseP = project(item.x, 0.02, item.z);
-        const s = baseP.scale;
-        const bounce = Math.abs(Math.sin(t * 3.8 + idx)) * 0.06;
+      sorted.forEach(function(item, idx) {
+        var meta = getCharMeta(item.charId);
+        var baseP = project(item.x, 0.02, item.z);
+        var s = baseP.scale;
+        var bounce = Math.abs(Math.sin(t * 3.8 + idx)) * 0.04;
 
-        // Shadow
         ctx.beginPath();
-        ctx.ellipse(baseP.x, baseP.y, s * 0.3, s * 0.15, 0, 0, Math.PI * 2);
+        ctx.ellipse(baseP.x, baseP.y, s * 0.20, s * 0.10, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0,0,0,0.38)';
         ctx.fill();
 
-        renderEntity(ctx, project, item.x, 0.02, item.z, 0.40, meta, bounce);
+        renderEntity(ctx, project, item.x, 0.02, item.z, 0.28, meta, bounce);
 
-        // Update floating tag position above each character
-        const headScreen = project(item.x, 1.18 + bounce, item.z);
-        const tag = document.getElementById('tag-' + item.uid);
+        var headScreen = project(item.x, 0.86 + bounce, item.z);
+        var tag = document.getElementById('tag-' + item.uid);
         if (tag) {
           tag.style.left = (headScreen.x / dpr) + 'px';
           tag.style.top = (headScreen.y / dpr) + 'px';
+          tag.style.zIndex = draggedCharObj && draggedCharObj.uid === item.uid ? '40' : '25';
         }
       });
     }
@@ -737,7 +849,7 @@
       pCtx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
 
       pCtx.beginPath();
-      pCtx.ellipse(prevCanvas.width * 0.55, prevCanvas.height * 0.84, 98, 25, 0, 0, Math.PI * 2);
+      pCtx.ellipse(prevCanvas.width * 0.55, prevCanvas.height * 0.84, 92, 24, 0, 0, Math.PI * 2);
       pCtx.fillStyle = 'rgba(56, 189, 248, 0.25)';
       pCtx.fill();
       pCtx.lineWidth = 3;
@@ -745,10 +857,10 @@
       pCtx.stroke();
 
       function previewProject(x, y, z) {
-        const cos = Math.cos(state.previewYaw), sin = Math.sin(state.previewYaw);
-        const rx = x * cos - z * sin;
-        const rz = x * sin + z * cos;
-        const s = 165;
+        var cos = Math.cos(state.previewYaw), sin = Math.sin(state.previewYaw);
+        var rx = x * cos - z * sin;
+        var rz = x * sin + z * cos;
+        var s = 155;
         return {
           x: prevCanvas.width * 0.55 + rx * s,
           y: prevCanvas.height * 0.82 + (rz * 0.35 - y * 0.9) * s,
@@ -757,34 +869,31 @@
         };
       }
 
-      renderEntity(pCtx, previewProject, 0, 0, 0, 0.62, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
+      renderEntity(pCtx, previewProject, 0, 0, 0, 0.58, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
     }
 
-    // Rotate 3D Shop Preview
-    let rotatingPreview = false, prevLastX = 0;
-    prevCanvas.addEventListener('pointerdown', (e) => { rotatingPreview = true; prevLastX = e.clientX; });
-    window.addEventListener('pointermove', (e) => {
+    var rotatingPreview = false, prevLastX = 0;
+    prevCanvas.addEventListener('pointerdown', function(e) { rotatingPreview = true; prevLastX = e.clientX; });
+    window.addEventListener('pointermove', function(e) {
       if (rotatingPreview) {
         state.previewYaw += (e.clientX - prevLastX) * 0.015;
         prevLastX = e.clientX;
       }
     });
-    window.addEventListener('pointerup', () => rotatingPreview = false);
+    window.addEventListener('pointerup', function() { rotatingPreview = false; });
 
-    // Drag Any Owned Character on Island OR Rotate Island
-    let draggedCharObj = null, rotatingIsland = false, lastX = 0;
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const px = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+    var draggedCharObj = null, rotatingIsland = false, lastX = 0;
+    canvas.addEventListener('pointerdown', function(e) {
+      var rect = canvas.getBoundingClientRect();
+      var px = (e.clientX - rect.left) * (canvas.width / rect.width);
+      var py = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-      // Find closest character to touch point
-      let closest = null;
-      let minDist = Infinity;
-      state.ownedChars.forEach(item => {
-        const sc = project(item.x, 0.35, item.z);
-        const d = Math.hypot(px - sc.x, py - sc.y);
-        if (d < sc.scale * 0.55 && d < minDist) {
+      var closest = null;
+      var minDist = Infinity;
+      state.ownedChars.forEach(function(item) {
+        var sc = project(item.x, 0.25, item.z);
+        var d = Math.hypot(px - sc.x, py - sc.y);
+        if (d < sc.scale * 0.45 && d < minDist) {
           minDist = d;
           closest = item;
         }
@@ -798,20 +907,20 @@
       }
     });
 
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', function(e) {
       if (draggedCharObj) {
-        const rect = canvas.getBoundingClientRect();
-        const px = (e.clientX - rect.left) * (canvas.width / rect.width);
-        const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-        const s = Math.min(canvas.width, canvas.height) * 0.23 * state.scale;
-        const dx = (px - canvas.width / 2) / s;
-        const dz = (py - canvas.height * 0.57) / (s * 0.54);
+        var rect = canvas.getBoundingClientRect();
+        var px = (e.clientX - rect.left) * (canvas.width / rect.width);
+        var py = (e.clientY - rect.top) * (canvas.height / rect.height);
+        var s = Math.min(canvas.width, canvas.height) * 0.21 * state.scale;
+        var dx = (px - canvas.width / 2) / s;
+        var dz = (py - canvas.height * 0.56) / (s * 0.54);
 
-        const cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
-        let wx = dx * cos - dz * sin;
-        let wz = dx * sin + dz * cos;
-        const dist = Math.hypot(wx, wz);
-        if (dist > 1.82) { wx = (wx / dist) * 1.82; wz = (wz / dist) * 1.82; }
+        var cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
+        var wx = dx * cos - dz * sin;
+        var wz = dx * sin + dz * cos;
+        var dist = Math.hypot(wx, wz);
+        if (dist > 2.30) { wx = (wx / dist) * 2.30; wz = (wz / dist) * 2.30; }
         draggedCharObj.x = wx;
         draggedCharObj.z = wz;
         syncAllEarnings();
@@ -821,7 +930,7 @@
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    window.addEventListener('pointerup', function() {
       if (draggedCharObj) persistState();
       draggedCharObj = null;
       rotatingIsland = false;
@@ -830,43 +939,53 @@
     function zoom(delta) { state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta)); }
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
 
+    function copyInviteLink() {
+      var uid = tgUser.id || '1001';
+      var link = 'https:' + 't.me' + BOT_USERNAME + '?start=' + uid;
+      navigator.clipboard.writeText(link);
+      alert('Invite link copied:\n' + link);
+    }
+
     // --- SHOP LOGIC ---
     function openShop() {
       closeModals();
-      const isCampaignActive = Date.now() < state.campaignEndMs;
-      const list = document.getElementById('cards-list');
+      var isCampaignActive = Date.now() < state.campaignEndMs;
+      var list = document.getElementById('cards-list');
       list.innerHTML = '';
 
-      ROSTER.forEach(c => {
-        const displayPrice = isCampaignActive ? (c.price * 0.8) : c.price;
-        const monthlyEst = (c.daily * 30).toFixed(2);
-        const ownedCount = state.ownedChars.filter(o => o.charId === c.id).length;
+      ROSTER.forEach(function(c) {
+        var displayPrice = isCampaignActive ? (c.price * 0.8) : c.price;
+        var monthlyEst = (c.daily * 30).toFixed(2);
+        var ownedCount = state.ownedChars.filter(function(o) { return o.charId === c.id; }).length;
 
-        const div = document.createElement('div');
+        var div = document.createElement('div');
         div.className = 'k-card' + (state.selectedChar.id === c.id ? ' active-card' : '');
         div.style.background = c.bg;
-        div.innerHTML = `
-          <div class="k-top">
-            <div class="k-left">
-              <div class="k-avatar">${c.icon}</div>
-              <div>
-                <strong style="font-size:16px;">${c.name}</strong>
-                ${isCampaignActive ? '<span class="k-badge">-20% OFF</span>' : ''}
-                ${ownedCount > 0 ? `<span class="owned-badge">Owned: ${ownedCount}</span>` : ''}
-                <div class="k-stats">
-                  Daily: <strong>${c.daily.toFixed(2)} USDT</strong><br>
-                  Monthly: <strong>${monthlyEst} USDT</strong>
-                </div>
-              </div>
-            </div>
-            <div style="text-align:right;">
-              <strong style="font-size:16px; color:#fbbf24;">${displayPrice.toFixed(2)} USDT</strong>
-              ${isCampaignActive ? `<div style="font-size:11px; text-decoration:line-through; opacity:0.7;">${c.price.toFixed(2)} USDT</div>` : ''}
-            </div>
-          </div>
-          <div class="k-stock">🛒 Limited Stock: ${c.stock.toLocaleString('en-US')} left</div>
-        `;
-        div.onclick = () => {
+
+        var discountHtml = isCampaignActive ? '<span class="k-badge">-20% OFF</span>' : '';
+        var ownedHtml = ownedCount > 0 ? '<span class="owned-badge">Owned: ' + ownedCount + '</span>' : '';
+        var strikeHtml = isCampaignActive ? '<div style="font-size:11px; text-decoration:line-through; opacity:0.7;">' + c.price.toFixed(2) + ' USDT</div>' : '';
+
+        div.innerHTML =
+          '<div class="k-top">' +
+            '<div class="k-left">' +
+              '<div class="k-avatar">' + c.icon + '</div>' +
+              '<div>' +
+                '<strong style="font-size:15px;">' + c.name + '</strong>' + discountHtml + ownedHtml +
+                '<div class="k-stats">' +
+                  'Daily: <strong>' + c.daily.toFixed(2) + ' USDT</strong><br>' +
+                  'Monthly: <strong>' + monthlyEst + ' USDT</strong>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<strong style="font-size:15px; color:#fbbf24;">' + displayPrice.toFixed(2) + ' USDT</strong>' +
+              strikeHtml +
+            '</div>' +
+          '</div>' +
+          '<div class="k-stock">🛒 Limited Stock: ' + c.stock.toLocaleString('en-US') + ' left</div>';
+
+        div.onclick = function() {
           state.selectedChar = c;
           state.qty = 1;
           updateShopFooter();
@@ -879,42 +998,41 @@
     }
 
     function changeQty(delta) {
-      const freeSlots = MAX_SLOTS - state.ownedChars.length;
+      var freeSlots = MAX_SLOTS - state.ownedChars.length;
       state.qty = Math.max(1, Math.min(Math.max(1, freeSlots), state.qty + delta));
       updateShopFooter();
     }
 
     function updateShopFooter() {
-      const isCampaignActive = Date.now() < state.campaignEndMs;
-      const unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
-      const total = (unitPrice * state.qty).toFixed(2);
+      var isCampaignActive = Date.now() < state.campaignEndMs;
+      var unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
+      var total = (unitPrice * state.qty).toFixed(2);
 
       document.getElementById('prev-role').innerText = state.selectedChar.role;
       document.getElementById('prev-name').innerText = state.selectedChar.name;
       document.getElementById('qty-val').innerText = state.qty;
       document.getElementById('shop-bal').innerText = state.balance.toFixed(4) + ' USDT';
-      document.getElementById('slot-count').innerText = `${state.ownedChars.length} / ${MAX_SLOTS}`;
-      document.getElementById('buy-btn').innerText = `Buy ${state.qty}x for ${total} USDT`;
+      document.getElementById('slot-count').innerText = state.ownedChars.length + ' / ' + MAX_SLOTS;
+      document.getElementById('buy-btn').innerText = 'Buy ' + state.qty + 'x for ' + total + ' USDT';
     }
 
     function purchaseChar() {
       if (state.ownedChars.length + state.qty > MAX_SLOTS) {
-        alert(`Island limit reached (Max ${MAX_SLOTS} characters)!`);
+        alert('Island limit reached (Max ' + MAX_SLOTS + ' characters)!');
         return;
       }
-      const isCampaignActive = Date.now() < state.campaignEndMs;
-      const unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
-      const totalCost = unitPrice * state.qty;
+      var isCampaignActive = Date.now() < state.campaignEndMs;
+      var unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
+      var totalCost = unitPrice * state.qty;
 
       if (state.balance >= totalCost) {
         syncAllEarnings();
         state.balance -= totalCost;
 
-        // Place each newly bought character at a free spot on the island
-        for (let i = 0; i < state.qty; i++) {
-          const angle = ((state.ownedChars.length) / MAX_SLOTS) * Math.PI * 2;
-          const rx = Math.cos(angle) * 0.85;
-          const rz = Math.sin(angle) * 0.85;
+        for (var i = 0; i < state.qty; i++) {
+          var angle = ((state.ownedChars.length) / MAX_SLOTS) * Math.PI * 2;
+          var rx = Math.cos(angle) * 1.25;
+          var rz = Math.sin(angle) * 1.25;
           state.ownedChars.push({
             uid: 'c_' + Date.now() + '_' + i,
             charId: state.selectedChar.id,
@@ -933,7 +1051,7 @@
       }
     }
 
-    // --- DEPOSIT & WITHDRAW WALLET LOGIC ---
+    // --- CRYPTO WALLET LOGIC (Clean & Error-Free) ---
     function openWallet(tab) {
       closeModals();
       document.getElementById('wallet-modal').classList.add('open');
@@ -943,48 +1061,51 @@
     function switchWalletTab(tab) {
       document.getElementById('tab-dep').classList.toggle('active', tab === 'deposit');
       document.getElementById('tab-wit').classList.toggle('active', tab === 'withdraw');
-      const body = document.getElementById('wallet-body');
+      var body = document.getElementById('wallet-body');
 
       if (tab === 'deposit') {
-        body.innerHTML = `
-          <div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Select Payment Network:</div>
-          <div class="net-grid">
-            <button class="net-btn selected" onclick="selectNet(this, 'USDT (TRC20)')">💵 USDT (TRC20)</button>
-            <button class="net-btn" onclick="selectNet(this, 'TON Network')">💎 TON</button>
-            <button class="net-btn" onclick="selectNet(this, 'USDT (BEP20)')">🟡 USDT (BEP20)</button>
-            <button class="net-btn" onclick="selectNet(this, 'Telegram Stars')">⭐ Telegram Stars</button>
-          </div>
-          <input type="number" id="dep-amount" class="w-input" placeholder="Amount in USDT (Min: 10)" value="50">
-          <div class="addr-box" id="dep-addr">TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE</div>
-          <button class="buy-gold-btn" style="width:100%; margin-top:6px;" onclick="confirmDeposit()">Copy Address & Verify Deposit</button>
-        `;
+        var currentAddr = config.addresses[state.selectedNetwork] || config.addresses['Bitcoin (BTC)'];
+        var sBtc = state.selectedNetwork === 'Bitcoin (BTC)' ? ' selected' : '';
+        var sTrc = state.selectedNetwork === 'USDT (TRC20)' ? ' selected' : '';
+        var sTon = state.selectedNetwork === 'TON Network' ? ' selected' : '';
+        var sBep = state.selectedNetwork === 'USDT (BEP20)' ? ' selected' : '';
+
+        body.innerHTML =
+          '<div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Select Crypto Network:</div>' +
+          '<div class="net-grid">' +
+            '<button class="net-btn' + sBtc + '" onclick="selectNet(\'Bitcoin (BTC)\')">₿ Bitcoin (BTC)</button>' +
+            '<button class="net-btn' + sTrc + '" onclick="selectNet(\'USDT (TRC20)\')">💵 USDT (TRC20)</button>' +
+            '<button class="net-btn' + sTon + '" onclick="selectNet(\'TON Network\')">💎 TON</button>' +
+            '<button class="net-btn' + sBep + '" onclick="selectNet(\'USDT (BEP20)\')">🟡 USDT (BEP20)</button>' +
+          '</div>' +
+          '<input type="number" id="dep-amount" class="w-input" placeholder="Amount in USDT Value (Min: 10)" value="50">' +
+          '<div class="addr-box" id="dep-addr">' + currentAddr + '</div>' +
+          '<button class="buy-gold-btn" style="width:100%; margin-top:6px;" onclick="confirmDeposit()">Copy ' + state.selectedNetwork + ' Address</button>';
       } else {
-        body.innerHTML = `
-          <div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Available Balance: <strong style="color:#4ade80;">${state.balance.toFixed(4)} USDT</strong></div>
-          <input type="text" id="wit-addr" class="w-input" placeholder="Enter your USDT (TRC20 / TON) Address">
-          <input type="number" id="wit-amount" class="w-input" placeholder="Withdraw Amount (Min: 10 USDT)">
-          <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>
-        `;
+        body.innerHTML =
+          '<div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Available Balance: <strong style="color:#4ade80;">' + state.balance.toFixed(4) + ' USDT</strong></div>' +
+          '<input type="text" id="wit-addr" class="w-input" placeholder="Enter your BTC / USDT / TON Address">' +
+          '<input type="number" id="wit-amount" class="w-input" placeholder="Withdraw Amount (Min: 10 USDT)">' +
+                    '<button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>';
       }
     }
 
-    function selectNet(btn, netName) {
+    function selectNet(netName) {
       state.selectedNetwork = netName;
-      document.querySelectorAll('.net-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
+      switchWalletTab('deposit');
     }
 
     function confirmDeposit() {
-      const addr = document.getElementById('dep-addr').innerText;
+      var addr = document.getElementById('dep-addr').innerText;
       navigator.clipboard.writeText(addr);
-      alert('Wallet address copied! Once blockchain confirmation completes, USDT will be credited automatically.');
+      alert(state.selectedNetwork + ' address copied!\nSend funds to this address to credit your USDT balance.');
     }
 
     function submitWithdraw() {
-      const addr = document.getElementById('wit-addr').value.trim();
-      const amt = parseFloat(document.getElementById('wit-amount').value);
+      var addr = document.getElementById('wit-addr').value.trim();
+      var amt = parseFloat(document.getElementById('wit-amount').value);
       if (!addr || addr.length < 10) {
-        alert('Please enter a valid wallet address.');
+        alert('Please enter a valid crypto wallet address.');
         return;
       }
       if (isNaN(amt) || amt < 10 || amt > state.balance) {
@@ -994,26 +1115,63 @@
       state.balance -= amt;
       document.getElementById('balance').innerText = state.balance.toFixed(4);
       persistState();
-      alert(`Withdrawal request for ${amt.toFixed(2)} USDT submitted!`);
+      alert('Withdrawal request for ' + amt.toFixed(2) + ' USDT submitted!');
       closeModals();
+    }
+
+    // --- ADMIN PANEL LOGIC (@Tuncay3615) ---
+    function openAdmin() {
+      closeModals();
+      document.getElementById('adm-btc').value = config.addresses['Bitcoin (BTC)'];
+      document.getElementById('adm-trc20').value = config.addresses['USDT (TRC20)'];
+      document.getElementById('adm-ton').value = config.addresses['TON Network'];
+      document.getElementById('adm-bep20').value = config.addresses['USDT (BEP20)'];
+      document.getElementById('adm-gift-rate').value = config.giftDailyRate;
+      document.getElementById('admin-modal').classList.add('open');
+    }
+
+    function saveAdminSettings() {
+      config.addresses['Bitcoin (BTC)'] = document.getElementById('adm-btc').value.trim();
+      config.addresses['USDT (TRC20)'] = document.getElementById('adm-trc20').value.trim();
+      config.addresses['TON Network'] = document.getElementById('adm-ton').value.trim();
+      config.addresses['USDT (BEP20)'] = document.getElementById('adm-bep20').value.trim();
+      var newRate = parseFloat(document.getElementById('adm-gift-rate').value);
+      if (!isNaN(newRate) && newRate >= 0) {
+        config.giftDailyRate = newRate;
+      }
+      saveConfig();
+      alert('Admin settings & crypto addresses saved!');
+      closeModals();
+    }
+
+    function adminAddBalance() {
+      var addVal = parseFloat(document.getElementById('adm-add-usdt').value);
+      if (!isNaN(addVal) && addVal > 0) {
+        state.balance += addVal;
+        document.getElementById('balance').innerText = state.balance.toFixed(4);
+        persistState();
+        alert('Added ' + addVal.toFixed(2) + ' USDT to balance!');
+        document.getElementById('adm-add-usdt').value = '';
+      }
     }
 
     function closeModals() {
       document.getElementById('shop-modal').classList.remove('open');
       document.getElementById('wallet-modal').classList.remove('open');
+      document.getElementById('admin-modal').classList.remove('open');
     }
 
     document.getElementById('balance').innerText = state.balance.toFixed(4);
     rebuildFloatingTags();
     syncAllEarnings();
 
-    let startTime = performance.now();
+    var startTime = performance.now();
     function loop(now) {
-      const t = (now - startTime) / 1000;
+      var t = (now - startTime) / 1000;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawFrostIsland();
-      drawGitHubTree(1.15, -1.15);
+      drawIslandTree(1.55, -1.55, t);
       drawBoostRing(t);
       drawAllArenaCharacters(t);
       drawShopPreview(t);
@@ -1024,3 +1182,4 @@
   </script>
 </body>
 </html>
+
