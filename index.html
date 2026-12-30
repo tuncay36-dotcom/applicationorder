@@ -1554,33 +1554,95 @@
   setTimeout(showTicker, 1500);
   setInterval(showTicker, 30 * 60 * 1000);
 })();
-   (function() {
-  const fixReferralLinks = () => {
-    document.querySelectorAll('input, div, span, p, code').forEach(el => {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes('?start=')) {
-        el.textContent = el.textContent.replace(/\?start=/g, '/FrostArena3D?startapp=');
-      }
-      if (el.value && typeof el.value === 'string' && el.value.includes('?start=')) {
-        el.value = el.value.replace(/\?start=/g, '/FrostArena3D?startapp=');
-      }
-    });
-  };
-
-  fixReferralLinks();
-  const observer = new MutationObserver(fixReferralLinks);
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    const origWriteText = navigator.clipboard.writeText.bind(navigator.clipboard);
-    navigator.clipboard.writeText = function(text) {
-      if (typeof text === 'string' && text.includes('?start=')) {
-        text = text.replace(/\?start=/g, '/FrostArena3D?startapp=');
-      }
-      return origWriteText(text);
+    (function() {
+    // 1. Ekrandaki ve panodaki davet linklerini '/FrostArena3D?startapp=' formatına çevir
+    const fixReferralLinks = () => {
+      document.querySelectorAll('input, div, span, p, code').forEach(el => {
+        if (el.children.length === 0 && el.textContent && el.textContent.includes('?start=')) {
+          el.textContent = el.textContent.replace(/\?start=/g, '/FrostArena3D?startapp=');
+        }
+        if (el.value && typeof el.value === 'string' && el.value.includes('?start=')) {
+          el.value = el.value.replace(/\?start=/g, '/FrostArena3D?startapp=');
+        }
+      });
     };
-  }
-})();
- 
+
+    fixReferralLinks();
+    const observer = new MutationObserver(fixReferralLinks);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      const origWriteText = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function(text) {
+        if (typeof text === 'string' && text.includes('?start=')) {
+          text = text.replace(/\?start=/g, '/FrostArena3D?startapp=');
+        }
+        return origWriteText(text);
+      };
+    }
+
+    // 2. Telegram start_param (davet ID) yakalama ve gecikmeli senkronizasyon düzeltmesi
+    let refCheckAttempts = 0;
+    const ensureReferralProcessed = setInterval(() => {
+      refCheckAttempts++;
+      const tg = window.Telegram && window.Telegram.WebApp;
+      const urlParams = new URLSearchParams(window.location.search);
+      const detectedRef = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
+        ? String(tg.initDataUnsafe.start_param)
+        : (urlParams.get('startapp') || urlParams.get('tgWebAppStartParam') || '');
+
+      const currentUid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+        ? String(tg.initDataUnsafe.user.id)
+        : (typeof tgUser !== 'undefined' && tgUser.id ? String(tgUser.id) : '1001');
+
+      if (detectedRef && currentUid !== '1001' && detectedRef !== currentUid && typeof FB_URL !== 'undefined') {
+        clearInterval(ensureReferralProcessed);
+
+        fetch(FB_URL + '/users/' + currentUid + '.json')
+          .then(r => r.json())
+          .then(uData => {
+            if (!uData || !uData.referredBy) {
+              const sBonus = (typeof config !== 'undefined' && config.signupBonus) ? config.signupBonus : 0.50;
+              const rReward = (typeof config !== 'undefined' && config.refReward) ? config.refReward : 0.25;
+
+              if (typeof state !== 'undefined') {
+                state.balance = (state.balance || 0) + sBonus;
+                state.referredBy = detectedRef;
+                if (typeof persistState === 'function') persistState();
+                const balEl = document.getElementById('balance');
+                if (balEl) balEl.innerText = state.balance.toFixed(4);
+              }
+
+              fetch(FB_URL + '/users/' + currentUid + '.json', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                  referredBy: detectedRef,
+                  balance: (uData && typeof uData.balance === 'number' ? uData.balance : 0) + sBonus
+                })
+              });
+
+              fetch(FB_URL + '/users/' + detectedRef + '.json')
+                .then(r => r.json())
+                .then(inviter => {
+                  if (inviter) {
+                    fetch(FB_URL + '/users/' + detectedRef + '.json', {
+                      method: 'PATCH',
+                      body: JSON.stringify({
+                        referrals: (inviter.referrals || 0) + 1,
+                        refBonus: (inviter.refBonus || 0) + rReward,
+                        balance: (inviter.balance || 0) + rReward
+                      })
+                    });
+                  }
+                });
+            }
+          }).catch(() => {});
+      }
+
+      if (refCheckAttempts > 20) clearInterval(ensureReferralProcessed);
+    }, 500);
+  })();
+
 </script>
 </body>
 </html>
