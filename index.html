@@ -1491,6 +1491,68 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+    // 1. ADMIN BUTONUNU SADECE TUNCAY3615 İÇİN GÖSTERME
+(function() {
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user?.username;
+  const urlAdmin = new URLSearchParams(window.location.search).get('admin');
+  const isAuthorized = (tgUser === 'Tuncay3615' || urlAdmin === 'Tuncay3615');
+
+  document.querySelectorAll('button, div, a, span').forEach(el => {
+    if (el.textContent && el.textContent.trim().includes('Admin') && el.children.length <= 2) {
+      el.style.display = isAuthorized ? '' : 'none';
+    }
+  });
+})();
+
+// 2. CLAIM ALTINA KAYAN YAZI (Yarım saatte bir 10 sn görünür)
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes frostMarquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    #frost-ticker-box {
+      position: fixed;
+      top: 138px;
+      left: 5%;
+      width: 90%;
+      background: rgba(15, 25, 45, 0.92);
+      border: 1px solid #00f2fe;
+      border-radius: 8px;
+      padding: 6px 0;
+      overflow: hidden;
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 242, 254, 0.25);
+    }
+    #frost-ticker-text {
+      display: inline-block;
+      white-space: nowrap;
+      color: #ffd700;
+      font-weight: bold;
+      font-size: 13px;
+      animation: frostMarquee 9s linear infinite;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const ticker = document.createElement('div');
+  ticker.id = 'frost-ticker-box';
+  ticker.innerHTML = '<div id="frost-ticker-text">⚡ 2x BOOST AKTİF! Her 3 saatte bir sistem otomatik yer değişikliği ve güncelleme yapar! ⚡</div>';
+  document.body.appendChild(ticker);
+
+  function showTicker() {
+    ticker.style.display = 'block';
+    setTimeout(() => {
+      ticker.style.display = 'none';
+    }, 10000); // 10 saniye ekranda kalır
+  }
+
+  // Sayfa açıldığında test için 2 saniye sonra bir kez gösterir, sonra 30 dakikada bir tekrarlar
+  setTimeout(showTicker, 2000);
+  setInterval(showTicker, 30 * 60 * 1000); // 30 dakikada bir (1.800.000 ms)
+})();
   </script>
 </body>
 </html>
