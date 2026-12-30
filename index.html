@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D Buz Adası Arena</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
@@ -118,38 +123,39 @@
     <span style="color:#94a3b8;">Büyücüyü parmağınla siyah halkanın içine sürükle!</span>
   </div>
 
-  <div class="live-counter" onclick="collectEarnings()">
+  <div class="live-counter" id="collect-btn">
     <span class="pulse-dot"></span>
     <span id="mined-amt">0.00015000</span> TRY
   </div>
 
   <div class="cam-controls">
-    <button class="cam-btn" onclick="zoomCam(-1)">+</button>
-    <button class="cam-btn" onclick="zoomCam(1)">−</button>
-    <button class="cam-btn" onclick="resetCam()">⟲</button>
+    <button class="cam-btn" id="btn-zoom-in">+</button>
+    <button class="cam-btn" id="btn-zoom-out">−</button>
+    <button class="cam-btn" id="btn-reset">⟲</button>
   </div>
 
   <div class="bottom-dock">
     <div class="dock-bar">
-      <div class="dock-item active" onclick="closeShop()"><div>🧊</div>Arena</div>
-      <div class="dock-item" onclick="openShop()"><div>🧙‍♂️</div>Dükkan</div>
-      <div class="dock-item" onclick="navigator.clipboard.writeText('https://t.me'); alert('Davet linki kopyalandı!')"><div>👥</div>Davet</div>
+      <div class="dock-item active" id="nav-arena"><div>🧊</div>Arena</div>
+      <div class="dock-item" id="nav-shop"><div>🧙‍♂️</div>Dükkan</div>
+      <div class="dock-item" id="nav-invite"><div>👥</div>Davet</div>
     </div>
   </div>
 
-  <div class="modal" id="shop-modal" onclick="if(event.target===this) closeShop()">
+  <div class="modal" id="shop-modal">
     <div class="shop-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3>3D Karakter Dükkanı</h3>
-        <span style="font-size:20px; cursor:pointer;" onclick="closeShop()">✕</span>
+        <span style="font-size:20px; cursor:pointer;" id="close-shop">✕</span>
       </div>
       <div id="char-list"></div>
-      <button class="buy-cta" id="buy-btn" onclick="buySelectedChar()">Aktifleştir / Satın Al</button>
+      <button class="buy-cta" id="buy-btn">Aktifleştir / Satın Al</button>
     </div>
   </div>
 
-  <script>
-    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand();
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     const CHARACTERS = [
       { id: 'wiz_purple', name: 'Mor Büyücü (Orijinal)', tint: null, icon: '🧙‍♂️', price: 0, daily: 12.50 },
@@ -174,15 +180,15 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.getElementById('scene-container').appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
     dirLight.position.set(5, 12, 7);
     scene.add(dirLight);
 
-    // Petek (Altıgen Karo) Dokusu
+    // Petek Dokulu Buz Zemini
     function createHexSnowTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512; canvas.height = 512;
@@ -279,7 +285,7 @@
 
     let mixer = null;
     let loadedModel = null;
-    const loader = new THREE.GLTFLoader();
+    const loader = new GLTFLoader();
 
     function loadWizard(tintColor) {
       if (loadedModel) {
@@ -288,7 +294,7 @@
       }
 
       loader.load(
-        'Wizard.gltf',
+        './Wizard.gltf',
         (gltf) => {
           loadedModel = gltf.scene;
           loadedModel.scale.set(0.85, 0.85, 0.85);
@@ -312,7 +318,7 @@
         },
         undefined,
         (err) => {
-          console.error('Model yüklenemedi:', err);
+          console.error('Model hatası:', err);
         }
       );
     }
@@ -365,30 +371,29 @@
       }
     }
 
-    function zoomCam(dir) {
-      camera.position.z = Math.max(5.5, Math.min(13, camera.position.z + dir * 1.2));
+    // Buton Bağlantıları
+    document.getElementById('btn-zoom-in').onclick = () => {
+      camera.position.z = Math.max(5.5, camera.position.z - 1.2);
       camera.position.y = camera.position.z * 0.85;
       camera.lookAt(0, 0, 0);
-    }
-    function resetCam() {
+    };
+    document.getElementById('btn-zoom-out').onclick = () => {
+      camera.position.z = Math.min(13, camera.position.z + 1.2);
+      camera.position.y = camera.position.z * 0.85;
+      camera.lookAt(0, 0, 0);
+    };
+    document.getElementById('btn-reset').onclick = () => {
       camera.position.set(0, 7.2, 8.5);
       camera.lookAt(0, 0, 0);
-    }
+    };
 
-    setInterval(() => {
-      const mult = state.isBoosted ? 2 : 1;
-      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
-      state.mined += perTick;
-      document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
-    }, 100);
-
-    function collectEarnings() {
+    document.getElementById('collect-btn').onclick = () => {
       if (state.mined <= 0) return;
       state.balance += state.mined;
       state.mined = 0;
       document.getElementById('balance').innerText = state.balance.toFixed(3);
       document.getElementById('mined-amt').innerText = '0.00000000';
-    }
+    };
 
     function openShop() {
       const list = document.getElementById('char-list');
@@ -415,22 +420,33 @@
       document.getElementById('shop-modal').classList.add('open');
     }
 
-    function buySelectedChar() {
+    document.getElementById('nav-shop').onclick = openShop;
+    document.getElementById('nav-arena').onclick = () => document.getElementById('shop-modal').classList.remove('open');
+    document.getElementById('close-shop').onclick = () => document.getElementById('shop-modal').classList.remove('open');
+    document.getElementById('nav-invite').onclick = () => {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Oyun bağlantısı kopyalandı!');
+    };
+
+    document.getElementById('buy-btn').onclick = () => {
       const c = state.selectedShopChar;
       if (state.balance >= c.price) {
         state.balance -= c.price;
         state.activeChar = c;
         document.getElementById('balance').innerText = state.balance.toFixed(3);
         loadWizard(c.tint);
-        closeShop();
+        document.getElementById('shop-modal').classList.remove('open');
       } else {
         alert('Yetersiz bakiye!');
       }
-    }
+    };
 
-    function closeShop() {
-      document.getElementById('shop-modal').classList.remove('open');
-    }
+    setInterval(() => {
+      const mult = state.isBoosted ? 2 : 1;
+      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
+      state.mined += perTick;
+      document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
+    }, 100);
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
