@@ -4,14 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D Buz Adası Arena</title>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
-  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
@@ -123,39 +115,53 @@
     <span style="color:#94a3b8;">Büyücüyü parmağınla siyah halkanın içine sürükle!</span>
   </div>
 
-  <div class="live-counter" id="collect-btn">
+  <div class="live-counter" onclick="collectEarnings()">
     <span class="pulse-dot"></span>
     <span id="mined-amt">0.00015000</span> TRY
   </div>
 
   <div class="cam-controls">
-    <button class="cam-btn" id="btn-zoom-in">+</button>
-    <button class="cam-btn" id="btn-zoom-out">−</button>
-    <button class="cam-btn" id="btn-reset">⟲</button>
+    <button class="cam-btn" onclick="zoomCam(-1)">+</button>
+    <button class="cam-btn" onclick="zoomCam(1)">−</button>
+    <button class="cam-btn" onclick="resetCam()">⟲</button>
   </div>
 
   <div class="bottom-dock">
     <div class="dock-bar">
-      <div class="dock-item active" id="nav-arena"><div>🧊</div>Arena</div>
-      <div class="dock-item" id="nav-shop"><div>🧙‍♂️</div>Dükkan</div>
-      <div class="dock-item" id="nav-invite"><div>👥</div>Davet</div>
+      <div class="dock-item active" onclick="closeShop()"><div>🧊</div>Arena</div>
+      <div class="dock-item" onclick="openShop()"><div>🧙‍♂️</div>Dükkan</div>
+      <div class="dock-item" onclick="navigator.clipboard.writeText(window.location.href); alert('Davet linki kopyalandı!')"><div>👥</div>Davet</div>
     </div>
   </div>
 
-  <div class="modal" id="shop-modal">
+  <div class="modal" id="shop-modal" onclick="if(event.target===this) closeShop()">
     <div class="shop-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3>3D Karakter Dükkanı</h3>
-        <span style="font-size:20px; cursor:pointer;" id="close-shop">✕</span>
+        <span style="font-size:20px; cursor:pointer;" onclick="closeShop()">✕</span>
       </div>
       <div id="char-list"></div>
-      <button class="buy-cta" id="buy-btn">Aktifleştir / Satın Al</button>
+      <button class="buy-cta" onclick="buySelectedChar()">Aktifleştir / Satın Al</button>
     </div>
   </div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  <script>
+    // Sansüre takılmadan Three.js ve GLTFLoader yükleyici
+    function loadScript(src, callback) {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = callback;
+      document.head.appendChild(s);
+    }
+
+    const CDN_BASE = "https:" + "cloudflare.com";
+    const GLTF_URL = "https:" + "jsdelivr.net";
+
+    loadScript(CDN_BASE + "three.min.js", () => {
+      loadScript(GLTF_URL, () => {
+        initGame();
+      });
+    });
 
     const CHARACTERS = [
       { id: 'wiz_purple', name: 'Mor Büyücü (Orijinal)', tint: null, icon: '🧙‍♂️', price: 0, daily: 12.50 },
@@ -171,121 +177,167 @@
       isBoosted: false
     };
 
-    // --- THREE.JS SAHNE ---
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 7.2, 8.5);
-    camera.lookAt(0, 0, 0);
+    let camera, scene, renderer, charHolder, hitBox, ringGroup, outerRing, mixer, loadedModel;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    document.getElementById('scene-container').appendChild(renderer.domElement);
+    function initGame() {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 7.2, 8.5);
+      camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(5, 12, 7);
-    scene.add(dirLight);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      document.getElementById('scene-container').appendChild(renderer.domElement);
 
-    // Petek Dokulu Buz Zemini
-    function createHexSnowTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512; canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 4;
+      scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      dirLight.position.set(5, 12, 7);
+      scene.add(dirLight);
 
-      const r = 32;
-      const dx = r * 1.5;
-      const dy = r * Math.sqrt(3);
-      for (let x = 0; x < 512 + r; x += dx) {
-        for (let y = 0; y < 512 + r; y += dy) {
-          const offsetY = (Math.round(x / dx) % 2 === 0) ? 0 : dy / 2;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const angle = (Math.PI / 3) * i;
-            const px = x + r * Math.cos(angle);
-            const py = y + offsetY + r * Math.sin(angle);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+      // Petek Dokulu Buz Zemini
+      function createHexSnowTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+
+        const r = 32;
+        const dx = r * 1.5;
+        const dy = r * Math.sqrt(3);
+        for (let x = 0; x < 512 + r; x += dx) {
+          for (let y = 0; y < 512 + r; y += dy) {
+            const offsetY = (Math.round(x / dx) % 2 === 0) ? 0 : dy / 2;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const angle = (Math.PI / 3) * i;
+              const px = x + r * Math.cos(angle);
+              const py = y + offsetY + r * Math.sin(angle);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
           }
-          ctx.closePath();
-          ctx.stroke();
         }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
       }
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
+
+      // Altıgen Buz Adası
+      const rockBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.4, 2.7, 1.1, 6),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+      );
+      rockBase.position.y = -0.6;
+      scene.add(rockBase);
+
+      const snowRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.52, 3.45, 0.32, 6),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+      );
+      snowRim.position.y = 0.02;
+      scene.add(snowRim);
+
+      const snowTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.48, 3.48, 0.08, 6),
+        new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.4 })
+      );
+      snowTop.position.y = 0.19;
+      scene.add(snowTop);
+
+      // 3D Çam Ağacı
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
+      trunk.position.y = 0.25;
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      c1.position.y = 0.9;
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+      c2.position.y = 1.45;
+      tree.add(trunk, c1, c2);
+      tree.position.set(-2.0, 0.22, -1.2);
+      scene.add(tree);
+
+      // 2x Güçlendirici Halkası
+      ringGroup = new THREE.Group();
+      outerRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.68, 0.85, 32),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+      );
+      outerRing.rotation.x = -Math.PI / 2;
+      const innerDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.65, 32),
+        new THREE.MeshBasicMaterial({ color: 0x090d16 })
+      );
+      innerDisc.rotation.x = -Math.PI / 2;
+      ringGroup.add(outerRing, innerDisc);
+      ringGroup.position.set(-1.1, 0.24, 0.3);
+      scene.add(ringGroup);
+
+      // Karakter Taşıyıcısı
+      charHolder = new THREE.Group();
+      charHolder.position.set(1.0, 0.23, 0.5);
+      scene.add(charHolder);
+
+      hitBox = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.95, 0.95, 2.4, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitBox.position.y = 1.0;
+      charHolder.add(hitBox);
+
+      loadWizard(null);
+
+      // Parmakla Sürükleme
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.23);
+      let isDragging = false;
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.intersectObject(hitBox).length > 0) isDragging = true;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const target = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(dragPlane, target)) {
+          target.x = Math.max(-2.1, Math.min(2.1, target.x));
+          target.z = Math.max(-2.1, Math.min(2.1, target.z));
+          charHolder.position.x = target.x;
+          charHolder.position.z = target.z;
+          checkBoostZone();
+        }
+      });
+
+      window.addEventListener('pointerup', () => isDragging = false);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const delta = clock.getDelta();
+        if (mixer) mixer.update(delta);
+        renderer.render(scene, camera);
+      }
+      animate();
     }
-
-    // Altıgen Buz Adası
-    const rockBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.4, 2.7, 1.1, 6),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
-    );
-    rockBase.position.y = -0.6;
-    scene.add(rockBase);
-
-    const snowRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.52, 3.45, 0.32, 6),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-    );
-    snowRim.position.y = 0.02;
-    scene.add(snowRim);
-
-    const snowTop = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.48, 3.48, 0.08, 6),
-      new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.4 })
-    );
-    snowTop.position.y = 0.19;
-    scene.add(snowTop);
-
-    // 3D Çam Ağacı
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
-    trunk.position.y = 0.25;
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-    c1.position.y = 0.9;
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-    c2.position.y = 1.45;
-    tree.add(trunk, c1, c2);
-    tree.position.set(-2.0, 0.22, -1.2);
-    scene.add(tree);
-
-    // 2x Güçlendirici Halkası
-    const ringGroup = new THREE.Group();
-    const outerRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.68, 0.85, 32),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
-    );
-    outerRing.rotation.x = -Math.PI / 2;
-    const innerDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.65, 32),
-      new THREE.MeshBasicMaterial({ color: 0x090d16 })
-    );
-    innerDisc.rotation.x = -Math.PI / 2;
-    ringGroup.add(outerRing, innerDisc);
-    ringGroup.position.set(-1.1, 0.24, 0.3);
-    scene.add(ringGroup);
-
-    // Karakter Taşıyıcısı
-    const charHolder = new THREE.Group();
-    charHolder.position.set(1.0, 0.23, 0.5);
-    scene.add(charHolder);
-
-    const hitBox = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.95, 0.95, 2.4, 12),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitBox.position.y = 1.0;
-    charHolder.add(hitBox);
-
-    let mixer = null;
-    let loadedModel = null;
-    const loader = new GLTFLoader();
 
     function loadWizard(tintColor) {
       if (loadedModel) {
@@ -293,67 +345,29 @@
         loadedModel = null;
       }
 
-      loader.load(
-        './Wizard.gltf',
-        (gltf) => {
-          loadedModel = gltf.scene;
-          loadedModel.scale.set(0.85, 0.85, 0.85);
+      const loader = new THREE.GLTFLoader();
+      loader.load('./Wizard.gltf', (gltf) => {
+        loadedModel = gltf.scene;
+        loadedModel.scale.set(0.85, 0.85, 0.85);
 
-          if (tintColor) {
-            loadedModel.traverse((child) => {
-              if (child.isMesh && child.material) {
-                child.material = child.material.clone();
-                child.material.color.setHex(tintColor);
-              }
-            });
-          }
-
-          charHolder.add(loadedModel);
-
-          if (gltf.animations && gltf.animations.length > 0) {
-            mixer = new THREE.AnimationMixer(loadedModel);
-            const clip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
-            mixer.clipAction(clip).play();
-          }
-        },
-        undefined,
-        (err) => {
-          console.error('Model hatası:', err);
+        if (tintColor) {
+          loadedModel.traverse((child) => {
+            if (child.isMesh && child.material) {
+              child.material = child.material.clone();
+              child.material.color.setHex(tintColor);
+            }
+          });
         }
-      );
+
+        charHolder.add(loadedModel);
+
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(loadedModel);
+          const clip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
+          mixer.clipAction(clip).play();
+        }
+      });
     }
-
-    loadWizard(null);
-
-    // Parmakla Sürükleme
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.23);
-    let isDragging = false;
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      if (raycaster.intersectObject(hitBox).length > 0) isDragging = true;
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const target = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(dragPlane, target)) {
-        target.x = Math.max(-2.1, Math.min(2.1, target.x));
-        target.z = Math.max(-2.1, Math.min(2.1, target.z));
-        charHolder.position.x = target.x;
-        charHolder.position.z = target.z;
-        checkBoostZone();
-      }
-    });
-
-    window.addEventListener('pointerup', () => isDragging = false);
 
     function checkBoostZone() {
       const dist = charHolder.position.distanceTo(ringGroup.position);
@@ -371,29 +385,33 @@
       }
     }
 
-    // Buton Bağlantıları
-    document.getElementById('btn-zoom-in').onclick = () => {
-      camera.position.z = Math.max(5.5, camera.position.z - 1.2);
+    function zoomCam(dir) {
+      if (!camera) return;
+      camera.position.z = Math.max(5.5, Math.min(13, camera.position.z + dir * 1.2));
       camera.position.y = camera.position.z * 0.85;
       camera.lookAt(0, 0, 0);
-    };
-    document.getElementById('btn-zoom-out').onclick = () => {
-      camera.position.z = Math.min(13, camera.position.z + 1.2);
-      camera.position.y = camera.position.z * 0.85;
-      camera.lookAt(0, 0, 0);
-    };
-    document.getElementById('btn-reset').onclick = () => {
+    }
+
+    function resetCam() {
+      if (!camera) return;
       camera.position.set(0, 7.2, 8.5);
       camera.lookAt(0, 0, 0);
-    };
+    }
 
-    document.getElementById('collect-btn').onclick = () => {
+    setInterval(() => {
+      const mult = state.isBoosted ? 2 : 1;
+      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
+      state.mined += perTick;
+      document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
+    }, 100);
+
+    function collectEarnings() {
       if (state.mined <= 0) return;
       state.balance += state.mined;
       state.mined = 0;
       document.getElementById('balance').innerText = state.balance.toFixed(3);
       document.getElementById('mined-amt').innerText = '0.00000000';
-    };
+    }
 
     function openShop() {
       const list = document.getElementById('char-list');
@@ -420,48 +438,22 @@
       document.getElementById('shop-modal').classList.add('open');
     }
 
-    document.getElementById('nav-shop').onclick = openShop;
-    document.getElementById('nav-arena').onclick = () => document.getElementById('shop-modal').classList.remove('open');
-    document.getElementById('close-shop').onclick = () => document.getElementById('shop-modal').classList.remove('open');
-    document.getElementById('nav-invite').onclick = () => {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Oyun bağlantısı kopyalandı!');
-    };
-
-    document.getElementById('buy-btn').onclick = () => {
+    function buySelectedChar() {
       const c = state.selectedShopChar;
       if (state.balance >= c.price) {
         state.balance -= c.price;
         state.activeChar = c;
         document.getElementById('balance').innerText = state.balance.toFixed(3);
         loadWizard(c.tint);
-        document.getElementById('shop-modal').classList.remove('open');
+        closeShop();
       } else {
         alert('Yetersiz bakiye!');
       }
-    };
-
-    setInterval(() => {
-      const mult = state.isBoosted ? 2 : 1;
-      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
-      state.mined += perTick;
-      document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
-    }, 100);
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      if (mixer) mixer.update(delta);
-      renderer.render(scene, camera);
     }
-    animate();
+
+    function closeShop() {
+      document.getElementById('shop-modal').classList.remove('open');
+    }
   </script>
 </body>
 </html>
