@@ -2,267 +2,215 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Köy Çiftliği Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select: none">
+  <title>Köy Meydanı Mini App</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
-      background: linear-gradient(180deg, #68b849 0%, #4b9632 50%, #3a7d23 100%);
+      background: radial-gradient(circle at center, #7cc957 0%, #4b9632 65%, #2f6b1b 100%);
       color: #fff;
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
     }
 
-    /* Üst Bakiye Barı */
-    .top-bar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(62, 39, 35, 0.94);
-      border-bottom: 3px solid #3e2723;
+    /* Üst Şeffaf Bilgi Barı */
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 15px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%);
+      z-index: 50;
     }
-    .bal-group { display: flex; gap: 8px; }
-    .bal-box {
-      background: #5d4037; border: 2px solid #8d6e63;
-      padding: 5px 10px; border-radius: 10px;
-      font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 6px;
-    }
-    .plus-btn {
-      background: #ffb300; color: #3e2723; border: none;
-      width: 22px; height: 22px; border-radius: 50%; font-weight: bold; cursor: pointer;
+    .pill {
+      background: rgba(46, 29, 23, 0.88);
+      border: 2px solid #ffb300;
+      padding: 6px 14px; border-radius: 20px;
+      font-weight: bold; font-size: 14px;
+      display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
 
-    /* Sağ Yüzen Menü */
-    .side-menu {
-      position: fixed; right: 8px; top: 52%; transform: translateY(-50%);
-      z-index: 100; display: flex; flex-direction: column; gap: 8px;
+    /* Orta Etkileşimli Köy Haritası */
+    .village-map {
+      flex: 1; position: relative;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 10px;
     }
-    .side-btn {
-      width: 60px; height: 60px; background: rgba(62, 39, 35, 0.92);
-      border: 2px solid #8d6e63; border-radius: 12px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: bold; color: #fff; cursor: pointer;
+    .env-decor {
+      position: absolute; pointer-events: none; opacity: 0.92;
     }
-    .side-btn.active { border-color: #ffca28; background: #4e342e; }
-    .side-btn img { width: 28px; height: 28px; object-fit: contain; margin-bottom: 2px; }
+    .plots-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+      width: 100%; max-width: 350px; z-index: 10;
+    }
+    .plot-card {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 3px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 22px; padding: 14px 10px;
+      display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.15s, border-color 0.2s;
+      cursor: pointer; position: relative;
+    }
+    .plot-card.owned {
+      background: rgba(62, 39, 35, 0.45);
+      border: 3px solid #ffca28;
+    }
+    .plot-card:active { transform: scale(0.95); }
+    .plot-card img { width: 82px; height: 82px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.4)); }
+    .plot-badge {
+      position: absolute; top: -10px; right: -6px;
+      background: #ff8f00; color: #fff; font-weight: bold;
+      font-size: 11px; padding: 3px 8px; border-radius: 12px;
+      border: 2px solid #fff;
+    }
+    .plot-title { font-weight: bold; font-size: 13px; margin-top: 6px; text-shadow: 0 2px 3px #000; }
+    .plot-cost {
+      margin-top: 5px; background: #1e88e5; padding: 4px 12px;
+      border-radius: 12px; font-size: 12px; font-weight: bold;
+      box-shadow: 0 3px 0 #1565c0;
+    }
 
-    /* Sayfa Alanı */
-    .page {
-      flex: 1; padding: 68px 76px 25px 12px;
-      overflow-y: auto; display: none; position: relative;
+    /* Alt Yüzen Dock Menü */
+    .dock-wrapper {
+      padding: 12px 15px 18px;
+      display: flex; justify-content: center; z-index: 50;
     }
-    .page.active { display: block; }
+    .dock {
+      background: rgba(46, 29, 23, 0.95);
+      border: 2px solid #8d6e63;
+      border-radius: 24px;
+      display: flex; justify-content: space-around; align-items: center;
+      width: 100%; max-width: 380px; padding: 8px 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .dock-btn {
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 11px; color: #d7ccc8; cursor: pointer; gap: 3px;
+    }
+    .dock-btn.active { color: #ffca28; font-weight: bold; transform: translateY(-3px); }
+    .dock-btn img { width: 28px; height: 28px; object-fit: contain; }
 
-    /* Harita Dekorasyonları (PNG'leriniz) */
-    .decor-bar {
-      display: flex; justify-content: space-around; align-items: flex-end;
-      margin-bottom: 10px; pointer-events: none;
+    /* Açılır Alt Pencere (Modal - Market / Arkadaşlar / Ödeme) */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: flex-end; justify-content: center; z-index: 200;
     }
-    .decor-bar img { height: 48px; object-fit: contain; }
-
-    /* Ahşap Tabelalar */
-    .wood-sign {
-      background: #6d4c41; border: 4px solid #3e2723;
-      border-radius: 14px; padding: 12px; margin-bottom: 16px;
-      box-shadow: 0 5px 0 #3e2723; text-align: center; position: relative;
+    .modal-overlay.open { display: flex; }
+    .bottom-sheet {
+      background: #5d4037; border-top: 4px solid #ffb300;
+      border-radius: 24px 24px 0 0; padding: 20px;
+      width: 100%; max-width: 440px; text-align: center;
+      animation: slideUp 0.25s ease-out;
     }
-    .item-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
-    }
-    .building-img {
-      width: 72px; height: 72px; object-fit: contain;
-      background: rgba(255,255,255,0.12); border-radius: 12px; padding: 4px;
-    }
-    .btn-blue {
-      width: 100%; padding: 10px; border: none; border-radius: 10px;
-      background: linear-gradient(180deg, #42a5f5, #1e88e5);
-      box-shadow: 0 3px 0 #1565c0; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer;
-    }
-    .btn-blue:active { transform: scale(0.97); }
-    .btn-green {
-      width: 100%; padding: 10px; border: none; border-radius: 10px;
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .action-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 14px;
       background: linear-gradient(180deg, #66bb6a, #43a047);
-      box-shadow: 0 3px 0 #2e7d32; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer;
+      box-shadow: 0 4px 0 #2e7d32; color: #fff; font-weight: bold; font-size: 15px;
+      margin-top: 10px; cursor: pointer;
     }
-
-    /* Kripto Grid */
-    .crypto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .crypto-item {
-      background: #5d4037; border: 2px solid #3e2723; border-radius: 10px;
-      padding: 10px; text-align: left; font-size: 12px; font-weight: bold; cursor: pointer;
+    .crypto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .crypto-box {
+      background: #3e2723; border: 2px solid #8d6e63; border-radius: 12px;
+      padding: 10px; font-size: 12px; font-weight: bold; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- Üst Bakiye Barı -->
-  <div class="top-bar">
-    <div class="bal-group">
-      <div class="bal-box">💵 <span id="cash">0.00</span></div>
-      <div class="bal-box">
-        🪙 <span id="coins">15,000</span>
-        <button class="plus-btn" onclick="openPage('market', document.getElementById('nav-market'))">+</button>
-      </div>
-    </div>
-    <img src="signpost-0.png" style="height:30px;" alt="">
+  <!-- Üst Bakiye & Hız Barı -->
+  <div class="hud-top">
+    <div class="pill">🪙 <span id="coins">15,000</span></div>
+    <div class="pill" style="border-color:#66bb6a;">⚡ <span id="hourly-prod">0</span> / saat</div>
   </div>
 
-  <!-- Sağ Yüzen Menü (PNG'leriniz ile) -->
-  <div class="side-menu">
-    <div class="side-btn" id="nav-market" onclick="openPage('market', this)">
-      <img src="market-stall-0.png" alt="🏪">Market
-    </div>
-    <div class="side-btn active" id="nav-farm" onclick="openPage('farm', this)">
-      <img src="amber-cottage-0.png" alt="🏡">Çiftlik
-    </div>
-    <div class="side-btn" id="nav-friends" onclick="openPage('friends', this)">
-      <img src="grain-sack-0.png" alt="👥">Arkadaşlar
-    </div>
-    <div class="side-btn" id="nav-crypto" onclick="openPage('crypto', this)">
-      <img src="oak-barrel-0.png" alt="💳">Ödeme
-    </div>
-  </div>
+  <!-- Orta Kuşbakışı Köy Haritası -->
+  <div class="village-map">
+    <!-- Çevre Dekorasyonları -->
+    <img src="pine-tree-0.png" class="env-decor" style="top:10px; left:15px; width:55px;" alt="">
+    <img src="broadleaf-tree-0.png" class="env-decor" style="top:15px; right:18px; width:60px;" alt="">
+    <img src="village-well-0.png" class="env-decor" style="bottom:12px; left:20px; width:50px;" alt="">
+    <img src="hay-cart-0.png" class="env-decor" style="bottom:12px; right:20px; width:58px;" alt="">
 
-  <!-- 1. SAYFA: ÇİFTLİK HARİTASI -->
-  <div id="page-farm" class="page active">
-    
-    <!-- Üst Köy Dekorasyonu -->
-    <div class="decor-bar">
-      <img src="pine-tree-0.png" alt="">
-      <img src="fence-0.png" alt="">
-      <img src="village-well-0.png" alt="">
-      <img src="broadleaf-tree-0.png" alt="">
-    </div>
-
-    <!-- Üretim Özeti -->
-    <div class="wood-sign" style="background:#4e342e; padding:10px;">
-      <div style="font-size:13px; color:#ffca28;">Saatlik Üretim: <strong id="hourly-prod">0</strong> Coin / Saat</div>
-    </div>
-
-    <!-- 1. Üretim Birimi: Buğday Tarlası -->
-    <div class="wood-sign">
-      <div class="item-row">
-        <img src="wheat-patch-0.png" class="building-img" alt="🌾">
-        <div style="text-align:right; flex:1;">
-          <div style="font-weight:bold; font-size:15px;">Buğday Tarlası (<span id="count-wheat">0</span>)</div>
-          <div style="font-size:12px; color:#d7ccc8;">+150 Coin / Saat</div>
-          <div style="color:#ffca28; font-weight:bold; margin-top:3px;">5,000 🪙</div>
-        </div>
+    <!-- 2x2 Etkileşimli Parseller -->
+    <div class="plots-grid">
+      <div class="plot-card" id="card-wheat" onclick="buyItem('wheat', 5000, 150)">
+        <span class="plot-badge" id="lvl-wheat">0 Adet</span>
+        <img src="wheat-patch-0.png" alt="">
+        <div class="plot-title">Buğday Tarlası</div>
+        <div class="plot-cost">5,000 🪙</div>
       </div>
-      <button class="btn-blue" onclick="buyItem('wheat', 5000, 150)">Satın Al</button>
-    </div>
 
-    <!-- 2. Üretim Birimi: Balkabağı Tarlası -->
-    <div class="wood-sign">
-      <div class="item-row">
-        <img src="pumpkin-patch-0.png" class="building-img" alt="🎃">
-        <div style="text-align:right; flex:1;">
-          <div style="font-weight:bold; font-size:15px;">Balkabağı Bahçesi (<span id="count-pumpkin">0</span>)</div>
-          <div style="font-size:12px; color:#d7ccc8;">+800 Coin / Saat</div>
-          <div style="color:#ffca28; font-weight:bold; margin-top:3px;">25,000 🪙</div>
-        </div>
+      <div class="plot-card" id="card-pumpkin" onclick="buyItem('pumpkin', 25000, 800)">
+        <span class="plot-badge" id="lvl-pumpkin">0 Adet</span>
+        <img src="pumpkin-patch-0.png" alt="">
+        <div class="plot-title">Balkabağı</div>
+        <div class="plot-cost">25,000 🪙</div>
       </div>
-      <button class="btn-blue" onclick="buyItem('pumpkin', 25000, 800)">Satın Al</button>
-    </div>
 
-    <!-- Ara Dekorasyon -->
-    <div class="decor-bar">
-      <img src="hay-bale-0.png" alt="">
-      <img src="hay-cart-0.png" alt="">
-      <img src="rose-bush-0.png" alt="">
-    </div>
-
-    <!-- 3. Üretim Birimi: Köy Kulübesi -->
-    <div class="wood-sign">
-      <div class="item-row">
-        <img src="teal-cottage-0.png" class="building-img" alt="🏠">
-        <div style="text-align:right; flex:1;">
-          <div style="font-weight:bold; font-size:15px;">Çiftçi Kulübesi (<span id="count-cottage">0</span>)</div>
-          <div style="font-size:12px; color:#d7ccc8;">+3,500 Coin / Saat</div>
-          <div style="color:#ffca28; font-weight:bold; margin-top:3px;">100,000 🪙</div>
-        </div>
+      <div class="plot-card" id="card-cottage" onclick="buyItem('cottage', 100000, 3500)">
+        <span class="plot-badge" id="lvl-cottage">0 Adet</span>
+        <img src="amber-cottage-0.png" alt="">
+        <div class="plot-title">Köy Kulübesi</div>
+        <div class="plot-cost">100,000 🪙</div>
       </div>
-      <button class="btn-blue" onclick="buyItem('cottage', 100000, 3500)">Satın Al</button>
-    </div>
 
-    <!-- 4. Üretim Birimi: Su Değirmeni -->
-    <div class="wood-sign">
-      <div class="item-row">
-        <img src="watermill-0.png" class="building-img" alt="⚙️">
-        <div style="text-align:right; flex:1;">
-          <div style="font-weight:bold; font-size:15px;">Su Değirmeni (<span id="count-mill">0</span>)</div>
-          <div style="font-size:12px; color:#d7ccc8;">+18,000 Coin / Saat</div>
-          <div style="color:#ffca28; font-weight:bold; margin-top:3px;">500,000 🪙</div>
-        </div>
+      <div class="plot-card" id="card-mill" onclick="buyItem('mill', 500000, 18000)">
+        <span class="plot-badge" id="lvl-mill">0 Adet</span>
+        <img src="watermill-0.png" alt="">
+        <div class="plot-title">Su Değirmeni</div>
+        <div class="plot-cost">500,000 🪙</div>
       </div>
-      <button class="btn-blue" onclick="buyItem('mill', 500000, 18000)">Satın Al</button>
-    </div>
-
-  </div>
-
-  <!-- 2. SAYFA: MARKET -->
-  <div id="page-market" class="page">
-    <div class="wood-sign">
-      <img src="market-stall-1.png" style="height:75px; margin-bottom:8px;" alt="">
-      <h3>Market - Coin Yükle</h3>
-      <p style="font-size:12px; margin:8px 0; color:#ffca28;">İlk yüklemende +20% BONUS!</p>
-      <div style="background:#4e342e; padding:12px; border-radius:10px; margin-bottom:10px;">
-        <div style="font-size:18px; font-weight:bold;">$3 Paket</div>
-        <div style="color:#66bb6a; font-weight:bold; margin-top:4px;">36,000 Coins (+20%)</div>
-      </div>
-      <button class="btn-green" onclick="openPage('crypto', document.getElementById('nav-crypto'))">Kripto ile Al</button>
     </div>
   </div>
 
-  <!-- 3. SAYFA: KRİPTO SEÇİMİ -->
-  <div id="page-crypto" class="page">
-    <div class="wood-sign">
-      <h3>Kripto para seç</h3>
-      <div class="crypto-grid">
-        <div class="crypto-item" onclick="payCrypto('TON')">💎 GRAM / TON</div>
-        <div class="crypto-item" onclick="payCrypto('TRX')">🔺 TRX (TRC20)</div>
-        <div class="crypto-item" onclick="payCrypto('BNB')">🟡 BNB (BEP20)</div>
-        <div class="crypto-item" onclick="payCrypto('USDT-TRC20')">💵 USDT (TRC20)</div>
-        <div class="crypto-item" onclick="payCrypto('USDT-TON')">💵 USDT (TON)</div>
-        <div class="crypto-item" onclick="payCrypto('SOL')">🟣 SOL (Solana)</div>
+  <!-- Alt Yüzen Menü -->
+  <div class="dock-wrapper">
+    <div class="dock">
+      <div class="dock-btn active" onclick="closeModal()">
+        <img src="teal-cottage-0.png" alt="">Köyüm
       </div>
-      <button class="btn-blue" style="margin-top:15px; background:#ffb300; color:#3e2723;" onclick="openPage('farm', document.getElementById('nav-farm'))">Geri dön</button>
+      <div class="dock-btn" onclick="openModal('market')">
+        <img src="market-stall-0.png" alt="">Market
+      </div>
+      <div class="dock-btn" onclick="openModal('friends')">
+        <img src="grain-sack-0.png" alt="">Davet Et
+      </div>
+      <div class="dock-btn" onclick="openModal('crypto')">
+        <img src="oak-barrel-0.png" alt="">Cüzdan
+      </div>
     </div>
   </div>
 
-  <!-- 4. SAYFA: ARKADAŞLAR -->
-  <div id="page-friends" class="page">
-    <div class="wood-sign">
-      <img src="grain-sack-1.png" style="height:65px; margin-bottom:8px;" alt="">
-      <h3>Referans Sistemi</h3>
-      <p style="font-size:12px; margin:8px 0;">Arkadaşlarını davet et, yüklemelerinden komisyon kazan!</p>
-      <input type="text" id="ref-input" readonly value="https://t.me" 
-             style="width:100%; padding:10px; border-radius:8px; border:none; text-align:center; font-weight:bold; color:#3e2723;">
-      <button class="btn-blue" onclick="copyRef()">Davet Linkini Kopyala</button>
-    </div>
+  <!-- Açılır Alt Pencere -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="bottom-sheet" id="modal-content"></div>
   </div>
 
   <script>
+    const BOT_USERNAME = "SeninBotAdin_bot";
+    let userId = "1001";
+
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
       tg.expand();
       if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        document.getElementById('ref-input').value = `https://t.me{tg.initDataUnsafe.user.id}`;
+        userId = tg.initDataUnsafe.user.id;
       }
     }
 
-    let game = JSON.parse(localStorage.getItem('villageFarmSave')) || {
+    let game = JSON.parse(localStorage.getItem('villageMapSave')) || {
       coins: 15000,
-      cash: 0,
       items: { wheat: 0, pumpkin: 0, cottage: 0, mill: 0 },
       rates: { wheat: 150, pumpkin: 800, cottage: 3500, mill: 18000 }
     };
 
     function saveGame() {
-      localStorage.setItem('villageFarmSave', JSON.stringify(game));
+      localStorage.setItem('villageMapSave', JSON.stringify(game));
     }
 
     function getHourlyRate() {
@@ -272,23 +220,26 @@
              (game.items.mill * game.rates.mill);
     }
 
-    function updateScreen() {
+    function updateUI() {
       document.getElementById('coins').innerText = Math.floor(game.coins).toLocaleString();
       document.getElementById('hourly-prod').innerText = getHourlyRate().toLocaleString();
-      document.getElementById('count-wheat').innerText = game.items.wheat;
-      document.getElementById('count-pumpkin').innerText = game.items.pumpkin;
-      document.getElementById('count-cottage').innerText = game.items.cottage;
-      document.getElementById('count-mill').innerText = game.items.mill;
+
+      ['wheat', 'pumpkin', 'cottage', 'mill'].forEach(key => {
+        const count = game.items[key];
+        document.getElementById('lvl-' + key).innerText = count + ' Adet';
+        const card = document.getElementById('card-' + key);
+        if (count > 0) card.classList.add('owned');
+      });
     }
 
     function buyItem(type, cost, rate) {
       if (game.coins >= cost) {
         game.coins -= cost;
         game.items[type]++;
-        updateScreen();
+        updateUI();
         saveGame();
       } else {
-        alert('Yetersiz Coin! Marketten yükleme yapabilirsiniz.');
+        openModal('market');
       }
     }
 
@@ -296,30 +247,50 @@
       const perSec = getHourlyRate() / 3600;
       if (perSec > 0) {
         game.coins += perSec;
-        updateScreen();
+        updateUI();
         saveGame();
       }
     }, 1000);
 
-    function openPage(pageName, el) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('page-' + pageName).classList.add('active');
-      if (el) el.classList.add('active');
+    function openModal(type) {
+      const box = document.getElementById('modal-content');
+      if (type === 'market') {
+        box.innerHTML = `
+          <img src="market-stall-1.png" style="height:70px; margin-bottom:8px;">
+          <h3>Köy Pazarı (+20% Bonus)</h3>
+          <p style="font-size:13px; color:#ffca28; margin:6px 0;">$3 Karşılığı 36,000 Coin</p>
+          <button class="action-btn" onclick="openModal('crypto')">Kripto ile Satın Al</button>
+          <button class="action-btn" style="background:#8d6e63; box-shadow:none;" onclick="closeModal()">Kapat</button>
+        `;
+      } else if (type === 'friends') {
+        const link = `https://t.me{BOT_USERNAME}?start=${userId}`;
+        box.innerHTML = `
+          <img src="grain-sack-1.png" style="height:65px; margin-bottom:8px;">
+          <h3>Arkadaşlarını Köye Çağır</h3>
+          <p style="font-size:12px; margin:8px 0;">Davet ettiğin her oyuncudan komisyon kazan!</p>
+          <input type="text" id="ref-copy" readonly value="${link}" style="width:100%; padding:10px; border-radius:10px; border:none; text-align:center; font-weight:bold;">
+          <button class="action-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Link kopyalandı!')">Linki Kopyala</button>
+        `;
+      } else if (type === 'crypto') {
+        box.innerHTML = `
+          <h3>Kripto Ödeme Ağı Seç</h3>
+          <div class="crypto-grid">
+            <div class="crypto-box" onclick="alert('TON ödeme adresi hazırlanıyor...')">💎 TON</div>
+            <div class="crypto-box" onclick="alert('USDT TRC20 adresi hazırlanıyor...')">💵 USDT (TRC20)</div>
+            <div class="crypto-box" onclick="alert('TRX adresi hazırlanıyor...')">🔺 TRX</div>
+            <div class="crypto-box" onclick="alert('BNB adresi hazırlanıyor...')">🟡 BNB</div>
+          </div>
+          <button class="action-btn" style="background:#8d6e63; box-shadow:none;" onclick="closeModal()">Vazgeç</button>
+        `;
+      }
+      document.getElementById('modal-overlay').classList.add('open');
     }
 
-    function copyRef() {
-      const input = document.getElementById('ref-input');
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      alert('Davet linki kopyalandı!');
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
     }
 
-    function payCrypto(network) {
-      alert(network + ' ödeme ekranı hazır! Gerçek tahsilat için Cryptomus veya NowPayments API anahtarı bağlanabilir.');
-    }
-
-    updateScreen();
+    updateUI();
   </script>
 </body>
 </html>
