@@ -17,7 +17,7 @@
     }
     #scene-container { position: fixed; inset: 0; z-index: 1; }
 
-    /* Üst Bilgi Barı */
+    /* Üst Bar */
     .top-hud {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
@@ -42,9 +42,9 @@
       box-shadow: 0 0 20px rgba(74, 222, 128, 0.55);
     }
 
-    /* Canlı 8 Basamaklı Sayaç */
+    /* Canlı Sayaç */
     .live-counter {
-      position: fixed; top: 28%; left: 50%; transform: translateX(-50%); z-index: 25;
+      position: fixed; top: 24%; left: 50%; transform: translateX(-50%); z-index: 25;
       background: #ffffff; color: #0f172a; font-weight: 900; font-size: 13px;
       padding: 6px 15px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
       cursor: pointer; display: flex; align-items: center; gap: 6px;
@@ -55,7 +55,7 @@
     }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.4); } }
 
-    /* Sağ Alt Kamera Kontrolleri (+ / - / Sıfırla) */
+    /* Sağ Alt Kamera Kontrolleri */
     .cam-controls {
       position: fixed; right: 14px; bottom: 88px; z-index: 25;
       display: flex; flex-direction: column; gap: 8px;
@@ -81,7 +81,7 @@
     .dock-item.active { color: #ffb300; font-weight: bold; }
     .dock-item div { font-size: 20px; margin-bottom: 2px; }
 
-    /* Karakter Dükkanı Modalı */
+    /* Dükkan Modalı */
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -115,7 +115,7 @@
 
   <div class="boost-panel" id="boost-box">
     <strong id="boost-title">×2 Güçlendirici Pasif</strong><br>
-    <span style="color:#94a3b8;">Karakteri parmağınla siyah halkanın içine sürükle!</span>
+    <span style="color:#94a3b8;">Büyücüyü parmağınla siyah halkanın içine sürükle!</span>
   </div>
 
   <div class="live-counter" onclick="collectEarnings()">
@@ -151,11 +151,11 @@
   <script>
     if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand();
 
-    // GitHub deponuza yüklediğiniz .gltf dosya adlarını buraya yazabilirsiniz
+    // Tek Wizard.gltf modelini farklı renk ve güçlerle çoğaltıyoruz
     const CHARACTERS = [
-      { id: 'wizard', name: 'Wizard Blob (Senin 3D Modelin)', file: 'wizard.gltf', icon: '🧙‍♂️', price: 0, daily: 12.50 },
-      { id: 'krampus', name: 'Frost Krampus', file: 'krampus.gltf', icon: '🎅', price: 75, daily: 28.00 },
-      { id: 'demon', name: 'Blue Demon', file: 'demon.gltf', icon: '👾', price: 250, daily: 85.00 }
+      { id: 'wiz_purple', name: 'Mor Büyücü (Orijinal)', tint: null, icon: '🧙‍♂️', price: 0, daily: 12.50 },
+      { id: 'wiz_blue', name: 'Buz Büyücüsü', tint: 0x38bdf8, icon: '❄️', price: 50, daily: 28.00 },
+      { id: 'wiz_gold', name: 'Altın Başbüyücü', tint: 0xfbbf24, icon: '👑', price: 150, daily: 75.00 }
     ];
 
     let state = {
@@ -166,30 +166,29 @@
       isBoosted: false
     };
 
-    // --- THREE.JS PETEK DOKULU 3D BUZ ADASI ---
+    // --- THREE.JS SAHNE ---
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 7.5, 8.8);
+    camera.position.set(0, 7.2, 8.5);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    renderer.outputEncoding = THREE.sRGBEncoding;
     document.getElementById('scene-container').appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
     dirLight.position.set(5, 12, 7);
-    dirLight.castShadow = true;
     scene.add(dirLight);
 
-    // Petek (Altıgen Karolar) Canvas Dokusu Oluşturucu
+    // Petek (Altıgen Karo) Dokusu
     function createHexSnowTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512; canvas.height = 512;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#f1f5f9';
+      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, 512, 512);
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 4;
@@ -217,9 +216,9 @@
       return tex;
     }
 
-    // Buz Adası Gövdesi (Koyu Kaya + Kar Kenar + Petek Kar Yüzeyi)
+    // Altıgen Buz Adası
     const rockBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.4, 2.8, 1.1, 6),
+      new THREE.CylinderGeometry(3.4, 2.7, 1.1, 6),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
     );
     rockBase.position.y = -0.6;
@@ -234,13 +233,12 @@
 
     const snowTop = new THREE.Mesh(
       new THREE.CylinderGeometry(3.48, 3.48, 0.08, 6),
-      new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.5 })
+      new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.4 })
     );
     snowTop.position.y = 0.19;
-    snowTop.receiveShadow = true;
     scene.add(snowTop);
 
-    // 3D Çam Ağacı Süsü (Sol Arka Köşe)
+    // 3D Çam Ağacı
     const tree = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
     trunk.position.y = 0.25;
@@ -249,10 +247,10 @@
     const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
     c2.position.y = 1.45;
     tree.add(trunk, c1, c2);
-    tree.position.set(-2.1, 0.22, -1.3);
+    tree.position.set(-2.0, 0.22, -1.2);
     scene.add(tree);
 
-    // 2x Güçlendirici Halkası (Kronaz Tarzı Siyah-Mavi Halka)
+    // 2x Güçlendirici Halkası
     const ringGroup = new THREE.Group();
     const outerRing = new THREE.Mesh(
       new THREE.RingGeometry(0.68, 0.85, 32),
@@ -268,14 +266,13 @@
     ringGroup.position.set(-1.1, 0.24, 0.3);
     scene.add(ringGroup);
 
-    // Sürüklenebilir Karakter Taşıyıcısı
+    // Karakter Taşıyıcısı
     const charHolder = new THREE.Group();
     charHolder.position.set(1.0, 0.23, 0.5);
     scene.add(charHolder);
 
-    // Görünmez Dokunma Alanı (Karakteri parmakla kolay yakalamak için)
     const hitBox = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.85, 0.85, 2.2, 12),
+      new THREE.CylinderGeometry(0.95, 0.95, 2.4, 12),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     hitBox.position.y = 1.0;
@@ -285,43 +282,45 @@
     let loadedModel = null;
     const loader = new THREE.GLTFLoader();
 
-    function loadCharacterModel(fileName) {
+    function loadWizard(tintColor) {
       if (loadedModel) {
         charHolder.remove(loadedModel);
         loadedModel = null;
       }
 
       loader.load(
-        fileName,
+        'Wizard.gltf',
         (gltf) => {
           loadedModel = gltf.scene;
           loadedModel.scale.set(0.85, 0.85, 0.85);
+
+          if (tintColor) {
+            loadedModel.traverse((child) => {
+              if (child.isMesh && child.material) {
+                child.material = child.material.clone();
+                child.material.color.setHex(tintColor);
+              }
+            });
+          }
+
           charHolder.add(loadedModel);
 
-          // Modelin kendi içindeki Idle / Dance animasyonunu oynat
           if (gltf.animations && gltf.animations.length > 0) {
             mixer = new THREE.AnimationMixer(loadedModel);
-            const idleClip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
-            mixer.clipAction(idleClip).play();
+            const clip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
+            mixer.clipAction(clip).play();
           }
         },
         undefined,
-        () => {
-          // Dosya henüz yüklenmediyse yedek 3D büyücü figürü göster
-          const fallback = new THREE.Mesh(
-            new THREE.SphereGeometry(0.55, 20, 20),
-            new THREE.MeshStandardMaterial({ color: 0x9333ea })
-          );
-          fallback.position.y = 0.55;
-          loadedModel = fallback;
-          charHolder.add(loadedModel);
+        (err) => {
+          console.error('Model yüklenemedi:', err);
         }
       );
     }
 
-    loadCharacterModel('wizard.gltf');
+    loadWizard(null);
 
-    // Parmakla Sürükleme (Drag & Drop)
+    // Parmakla Sürükleme
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.23);
@@ -331,9 +330,7 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      if (raycaster.intersectObject(hitBox).length > 0) {
-        isDragging = true;
-      }
+      if (raycaster.intersectObject(hitBox).length > 0) isDragging = true;
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -369,18 +366,16 @@
       }
     }
 
-    // Kamera Kontrolleri
     function zoomCam(dir) {
       camera.position.z = Math.max(5.5, Math.min(13, camera.position.z + dir * 1.2));
       camera.position.y = camera.position.z * 0.85;
       camera.lookAt(0, 0, 0);
     }
     function resetCam() {
-      camera.position.set(0, 7.5, 8.8);
+      camera.position.set(0, 7.2, 8.5);
       camera.lookAt(0, 0, 0);
     }
 
-    // Canlı 8 Basamaklı Sayaç
     setInterval(() => {
       const mult = state.isBoosted ? 2 : 1;
       const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
@@ -427,7 +422,7 @@
         state.balance -= c.price;
         state.activeChar = c;
         document.getElementById('balance').innerText = state.balance.toFixed(3);
-        loadCharacterModel(c.file);
+        loadWizard(c.tint);
         closeShop();
       } else {
         alert('Yetersiz bakiye!');
@@ -437,6 +432,12 @@
     function closeShop() {
       document.getElementById('shop-modal').classList.remove('open');
     }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
     const clock = new THREE.Clock();
     function animate() {
