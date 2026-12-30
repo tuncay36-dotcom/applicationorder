@@ -2,87 +2,144 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select: none">
-  <title>Köy Meydanı Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Canlı Köy Çiftliği</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at center, #7cc957 0%, #4b9632 65%, #2f6b1b 100%);
+      background: linear-gradient(180deg, #4fc3f7 0%, #81c784 22%, #558b2f 65%, #33691e 100%);
       color: #fff;
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
     }
 
-    /* Üst Şeffaf Bilgi Barı */
+    /* Gökyüzü Bulut Animasyonları */
+    .cloud {
+      position: absolute; top: 12px; font-size: 42px; opacity: 0.75;
+      pointer-events: none; z-index: 1;
+      animation: moveClouds 28s linear infinite;
+    }
+    .cloud.c2 { top: 42px; font-size: 30px; animation-duration: 40s; animation-delay: -15s; opacity: 0.55; }
+    @keyframes moveClouds {
+      from { left: -80px; }
+      to { left: 110vw; }
+    }
+
+    /* Güneş Işıltısı */
+    .sun-glow {
+      position: absolute; top: -30px; right: -30px; width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(255,238,88,0.65) 0%, rgba(255,238,88,0) 70%);
+      border-radius: 50%; pointer-events: none;
+      animation: pulseSun 4s infinite ease-in-out;
+    }
+    @keyframes pulseSun { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+
+    /* Üst Bilgi Paneli */
     .hud-top {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 15px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%);
-      z-index: 50;
+      padding: 12px 15px; z-index: 50;
     }
     .pill {
-      background: rgba(46, 29, 23, 0.88);
+      background: rgba(46, 29, 23, 0.9);
       border: 2px solid #ffb300;
       padding: 6px 14px; border-radius: 20px;
       font-weight: bold; font-size: 14px;
       display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
 
-    /* Orta Etkileşimli Köy Haritası */
-    .village-map {
+    /* Orta Canlı Köy Sahnesi */
+    .village-stage {
       flex: 1; position: relative;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      padding: 10px;
+      padding: 10px; z-index: 10;
     }
-    .env-decor {
-      position: absolute; pointer-events: none; opacity: 0.92;
+
+    /* Rüzgarda Sallanan Ağaçlar */
+    .tree-sway {
+      position: absolute; pointer-events: none; transform-origin: bottom center;
+      animation: sway 3.5s ease-in-out infinite;
     }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    /* Köy Yolunda Gidip Gelen Saman Arabası */
+    .moving-cart {
+      position: absolute; bottom: 8px; width: 58px; z-index: 5; pointer-events: none;
+      animation: driveCart 16s linear infinite;
+    }
+    @keyframes driveCart {
+      0% { left: -70px; transform: scaleX(1); }
+      48% { left: calc(100vw + 10px); transform: scaleX(1); }
+      50% { left: calc(100vw + 10px); transform: scaleX(-1); }
+      98% { left: -70px; transform: scaleX(-1); }
+      100% { left: -70px; transform: scaleX(1); }
+    }
+
+    /* Parsel Kartları ve Canlı Nefes Alma Efekti */
     .plots-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
-      width: 100%; max-width: 350px; z-index: 10;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+      width: 100%; max-width: 350px; z-index: 15;
     }
     .plot-card {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(4px);
-      border: 3px dashed rgba(255, 255, 255, 0.45);
-      border-radius: 22px; padding: 14px 10px;
+      border: 3px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 22px; padding: 12px 8px;
       display: flex; flex-direction: column; align-items: center;
-      transition: transform 0.15s, border-color 0.2s;
       cursor: pointer; position: relative;
+      transition: transform 0.12s;
     }
     .plot-card.owned {
-      background: rgba(62, 39, 35, 0.45);
+      background: rgba(62, 39, 35, 0.55);
       border: 3px solid #ffca28;
+      box-shadow: 0 0 15px rgba(255, 202, 40, 0.35);
     }
-    .plot-card:active { transform: scale(0.95); }
-    .plot-card img { width: 82px; height: 82px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.4)); }
+    .plot-card.owned img {
+      animation: buildingAlive 2.4s ease-in-out infinite;
+    }
+    @keyframes buildingAlive {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.06) translateY(-4px); }
+    }
+    .plot-card:active { transform: scale(0.92); }
+    .plot-card img { width: 80px; height: 80px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.45)); }
+
     .plot-badge {
       position: absolute; top: -10px; right: -6px;
       background: #ff8f00; color: #fff; font-weight: bold;
-      font-size: 11px; padding: 3px 8px; border-radius: 12px;
-      border: 2px solid #fff;
+      font-size: 11px; padding: 3px 8px; border-radius: 12px; border: 2px solid #fff;
     }
-    .plot-title { font-weight: bold; font-size: 13px; margin-top: 6px; text-shadow: 0 2px 3px #000; }
+    .plot-title { font-weight: bold; font-size: 13px; margin-top: 5px; text-shadow: 0 2px 3px #000; }
     .plot-cost {
-      margin-top: 5px; background: #1e88e5; padding: 4px 12px;
-      border-radius: 12px; font-size: 12px; font-weight: bold;
+      margin-top: 4px; background: linear-gradient(180deg, #42a5f5, #1e88e5);
+      padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;
       box-shadow: 0 3px 0 #1565c0;
     }
 
-    /* Alt Yüzen Dock Menü */
-    .dock-wrapper {
-      padding: 12px 15px 18px;
-      display: flex; justify-content: center; z-index: 50;
+    /* Uçan Coin Partikülleri */
+    .floating-coin {
+      position: fixed; font-weight: bold; font-size: 15px; color: #ffeb3b;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      pointer-events: none; z-index: 999;
+      animation: floatUpFade 1.2s ease-out forwards;
     }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.25); }
+    }
+
+    /* Alt Yüzen Menü */
+    .dock-wrapper { padding: 10px 15px 16px; display: flex; justify-content: center; z-index: 50; }
     .dock {
-      background: rgba(46, 29, 23, 0.95);
-      border: 2px solid #8d6e63;
-      border-radius: 24px;
+      background: rgba(46, 29, 23, 0.95); border: 2px solid #8d6e63; border-radius: 24px;
       display: flex; justify-content: space-around; align-items: center;
       width: 100%; max-width: 380px; padding: 8px 10px;
       box-shadow: 0 8px 20px rgba(0,0,0,0.45);
@@ -91,19 +148,18 @@
       display: flex; flex-direction: column; align-items: center;
       font-size: 11px; color: #d7ccc8; cursor: pointer; gap: 3px;
     }
-    .dock-btn.active { color: #ffca28; font-weight: bold; transform: translateY(-3px); }
+    .dock-btn.active { color: #ffca28; font-weight: bold; }
     .dock-btn img { width: 28px; height: 28px; object-fit: contain; }
 
-    /* Açılır Alt Pencere (Modal - Market / Arkadaşlar / Ödeme) */
+    /* Açılır Alt Pencere */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       display: none; align-items: flex-end; justify-content: center; z-index: 200;
     }
     .modal-overlay.open { display: flex; }
     .bottom-sheet {
-      background: #5d4037; border-top: 4px solid #ffb300;
-      border-radius: 24px 24px 0 0; padding: 20px;
-      width: 100%; max-width: 440px; text-align: center;
+      background: #5d4037; border-top: 4px solid #ffb300; border-radius: 24px 24px 0 0;
+      padding: 20px; width: 100%; max-width: 440px; text-align: center;
       animation: slideUp 0.25s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -120,7 +176,12 @@
     }
   </style>
 </head>
-<body>
+<body onclick="spawnTapEffect(event)">
+
+  <!-- Canlı Gökyüzü Efektleri -->
+  <div class="sun-glow"></div>
+  <div class="cloud">☁️</div>
+  <div class="cloud c2">☁️</div>
 
   <!-- Üst Bakiye & Hız Barı -->
   <div class="hud-top">
@@ -128,44 +189,46 @@
     <div class="pill" style="border-color:#66bb6a;">⚡ <span id="hourly-prod">0</span> / saat</div>
   </div>
 
-  <!-- Orta Kuşbakışı Köy Haritası -->
-  <div class="village-map">
-    <!-- Çevre Dekorasyonları -->
-    <img src="pine-tree-0.png" class="env-decor" style="top:10px; left:15px; width:55px;" alt="">
-    <img src="broadleaf-tree-0.png" class="env-decor" style="top:15px; right:18px; width:60px;" alt="">
-    <img src="village-well-0.png" class="env-decor" style="bottom:12px; left:20px; width:50px;" alt="">
-    <img src="hay-cart-0.png" class="env-decor" style="bottom:12px; right:20px; width:58px;" alt="">
+  <!-- Orta Canlı Köy Sahnesi -->
+  <div class="village-stage">
+    <!-- Sallanan Ağaçlar -->
+    <img src="pine-tree-0.png" class="tree-sway" style="top:8px; left:12px; width:56px;" alt="">
+    <img src="broadleaf-tree-0.png" class="tree-sway" style="top:12px; right:14px; width:62px; animation-delay:-1.5s;" alt="">
+    <img src="village-well-0.png" style="position:absolute; top:14px; width:44px; pointer-events:none;" alt="">
 
-    <!-- 2x2 Etkileşimli Parseller -->
+    <!-- 2x2 Animasyonlu Parseller -->
     <div class="plots-grid">
-      <div class="plot-card" id="card-wheat" onclick="buyItem('wheat', 5000, 150)">
+      <div class="plot-card" id="card-wheat" onclick="buyItem(event, 'wheat', 5000, 150)">
         <span class="plot-badge" id="lvl-wheat">0 Adet</span>
         <img src="wheat-patch-0.png" alt="">
         <div class="plot-title">Buğday Tarlası</div>
         <div class="plot-cost">5,000 🪙</div>
       </div>
 
-      <div class="plot-card" id="card-pumpkin" onclick="buyItem('pumpkin', 25000, 800)">
+      <div class="plot-card" id="card-pumpkin" onclick="buyItem(event, 'pumpkin', 25000, 800)">
         <span class="plot-badge" id="lvl-pumpkin">0 Adet</span>
         <img src="pumpkin-patch-0.png" alt="">
         <div class="plot-title">Balkabağı</div>
         <div class="plot-cost">25,000 🪙</div>
       </div>
 
-      <div class="plot-card" id="card-cottage" onclick="buyItem('cottage', 100000, 3500)">
+      <div class="plot-card" id="card-cottage" onclick="buyItem(event, 'cottage', 100000, 3500)">
         <span class="plot-badge" id="lvl-cottage">0 Adet</span>
         <img src="amber-cottage-0.png" alt="">
         <div class="plot-title">Köy Kulübesi</div>
         <div class="plot-cost">100,000 🪙</div>
       </div>
 
-      <div class="plot-card" id="card-mill" onclick="buyItem('mill', 500000, 18000)">
+      <div class="plot-card" id="card-mill" onclick="buyItem(event, 'mill', 500000, 18000)">
         <span class="plot-badge" id="lvl-mill">0 Adet</span>
         <img src="watermill-0.png" alt="">
         <div class="plot-title">Su Değirmeni</div>
         <div class="plot-cost">500,000 🪙</div>
       </div>
     </div>
+
+    <!-- Yolda Hareket Eden Saman Arabası -->
+    <img src="hay-cart-0.png" class="moving-cart" alt="">
   </div>
 
   <!-- Alt Yüzen Menü -->
@@ -203,14 +266,14 @@
       }
     }
 
-    let game = JSON.parse(localStorage.getItem('villageMapSave')) || {
+    let game = JSON.parse(localStorage.getItem('villageLiveSave')) || {
       coins: 15000,
       items: { wheat: 0, pumpkin: 0, cottage: 0, mill: 0 },
       rates: { wheat: 150, pumpkin: 800, cottage: 3500, mill: 18000 }
     };
 
     function saveGame() {
-      localStorage.setItem('villageMapSave', JSON.stringify(game));
+      localStorage.setItem('villageLiveSave', JSON.stringify(game));
     }
 
     function getHourlyRate() {
@@ -232,23 +295,52 @@
       });
     }
 
-    function buyItem(type, cost, rate) {
+    // Ekrana dokununca mini altın efekti + ekstra +1 Coin
+    function spawnTapEffect(e) {
+      if (e.target.closest('.dock') || e.target.closest('.bottom-sheet')) return;
+      game.coins += 1;
+      updateUI();
+      createParticle(e.clientX, e.clientY, '+1 🪙');
+    }
+
+    function createParticle(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'floating-coin';
+      el.innerText = text;
+      el.style.left = (x - 15) + 'px';
+      el.style.top = (y - 15) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    function buyItem(e, type, cost, rate) {
+      e.stopPropagation();
       if (game.coins >= cost) {
         game.coins -= cost;
         game.items[type]++;
         updateUI();
         saveGame();
+        createParticle(e.clientX, e.clientY, 'Seviye Atladı! ✨');
       } else {
         openModal('market');
       }
     }
 
+    // Saniyelik Üretim + Aktif Binalardan Otomatik Uçan Kazanç Baloncuğu
     setInterval(() => {
       const perSec = getHourlyRate() / 3600;
       if (perSec > 0) {
         game.coins += perSec;
         updateUI();
         saveGame();
+
+        // Sahip olunan rastgele bir binanın üzerinden kazanç balonu çıkar
+        const ownedKeys = ['wheat', 'pumpkin', 'cottage', 'mill'].filter(k => game.items[k] > 0);
+        if (ownedKeys.length > 0) {
+          const randomKey = ownedKeys[Math.floor(Math.random() * ownedKeys.length)];
+          const rect = document.getElementById('card-' + randomKey).getBoundingClientRect();
+          createParticle(rect.left + rect.width / 2, rect.top + 20, '+' + perSec.toFixed(2) + ' 🪙');
+        }
       }
     }, 1000);
 
@@ -268,7 +360,7 @@
           <img src="grain-sack-1.png" style="height:65px; margin-bottom:8px;">
           <h3>Arkadaşlarını Köye Çağır</h3>
           <p style="font-size:12px; margin:8px 0;">Davet ettiğin her oyuncudan komisyon kazan!</p>
-          <input type="text" id="ref-copy" readonly value="${link}" style="width:100%; padding:10px; border-radius:10px; border:none; text-align:center; font-weight:bold;">
+          <input type="text" readonly value="${link}" style="width:100%; padding:10px; border-radius:10px; border:none; text-align:center; font-weight:bold;">
           <button class="action-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Link kopyalandı!')">Linki Kopyala</button>
         `;
       } else if (type === 'crypto') {
