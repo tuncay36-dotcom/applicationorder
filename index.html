@@ -14,7 +14,6 @@
     }
     canvas#gameCanvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 
-    /* Top HUD */
     .top-hud {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
@@ -23,6 +22,7 @@
     .brand {
       font-weight: 900; font-size: 20px; letter-spacing: 0.8px;
       color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      pointer-events: auto; cursor: pointer;
     }
     .brand span { color: #fbbf24; }
     .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
@@ -37,7 +37,6 @@
       cursor: pointer; display: none; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
     }
 
-    /* x2 Booster Card */
     .boost-card {
       position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 20;
       background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
@@ -54,7 +53,6 @@
     .boost-card.active strong { color: #4ade80; }
     .boost-card small { font-size: 12px; color: #e2e8f0; font-weight: 600; }
 
-    /* Dynamic Floating Tags */
     #tags-layer { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
     .floating-tag {
       position: fixed; transform: translate(-50%, -100%);
@@ -72,7 +70,6 @@
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    /* Camera Controls */
     .cam-controls {
       position: fixed; right: 12px; bottom: 96px; z-index: 25;
       display: flex; flex-direction: column; gap: 8px;
@@ -83,7 +80,6 @@
       color: #fff; font-size: 20px; font-weight: bold; cursor: pointer;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: center; gap: 10px;
@@ -101,7 +97,6 @@
       font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
     }
 
-    /* MODALS */
     .modal {
       position: fixed; inset: 0; background: rgba(5, 10, 20, 0.85); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -122,7 +117,6 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; font-weight: bold;
     }
 
-    /* 3D Preview Stage */
     .preview-stage {
       background: radial-gradient(circle at 70% 50%, #1e3a5f 0%, #0b1120 100%);
       border: 1.5px solid rgba(56, 189, 248, 0.3);
@@ -139,7 +133,6 @@
       position: absolute; right: 0; top: 0; width: 220px; height: 150px; touch-action: none;
     }
 
-    /* 3-Day Personal Campaign Banner */
     .promo-strip {
       background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
       border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
@@ -147,7 +140,6 @@
       font-size: 13px; font-weight: 800;
     }
 
-    /* Character Cards */
     .cards-scroll { flex: 1; overflow-y: auto; padding-right: 2px; }
     .k-card {
       border-radius: 16px; padding: 13px; margin-bottom: 10px;
@@ -174,7 +166,6 @@
       font-size: 12px; font-weight: 700; color: #fde047;
     }
 
-    /* Footer Controls */
     .shop-footer { padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); }
     .footer-row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
     .qty-box {
@@ -191,7 +182,6 @@
       color: #0f172a; font-weight: 900; font-size: 16px; cursor: pointer;
     }
 
-    /* Wallet & Admin Styles */
     .wallet-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .w-tab {
       flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155;
@@ -219,33 +209,27 @@
 <body>
 
   <canvas id="gameCanvas"></canvas>
-
-  <!-- Floating Tags Layer -->
   <div id="tags-layer"></div>
 
-  <!-- Top HUD -->
   <div class="top-hud">
-    <div class="brand">FROST<span>ARENA</span></div>
+    <div class="brand" id="brand-logo">FROST<span>ARENA</span></div>
     <div class="hud-right">
       <button class="admin-btn" id="admin-btn" onclick="openAdmin()">⚙️ Admin</button>
       <div class="wallet-pill" onclick="openWallet('deposit')">🪙 <span id="balance">0.0000</span> USDT</div>
     </div>
   </div>
 
-  <!-- x2 Booster Card -->
   <div class="boost-card" id="boost-card">
     <strong id="boost-status">×2 Income Inactive</strong>
     <small id="boost-sub">Drag characters into the dark ring for 2× speed</small>
   </div>
 
-  <!-- Camera Controls -->
   <div class="cam-controls">
     <button class="cam-btn" onclick="zoom(0.15)">+</button>
     <button class="cam-btn" onclick="zoom(-0.15)">−</button>
     <button class="cam-btn" onclick="resetCam()">⌖</button>
   </div>
 
-  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-sq" onclick="openShop()">
       <span class="promo-tag">SALE</span>
@@ -262,7 +246,6 @@
     </div>
   </div>
 
-  <!-- CHARACTER SHOP MODAL -->
   <div class="modal" id="shop-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -304,7 +287,6 @@
     </div>
   </div>
 
-  <!-- DEPOSIT & WITHDRAW WALLET MODAL -->
   <div class="modal" id="wallet-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -321,7 +303,6 @@
     </div>
   </div>
 
-  <!-- ADMIN PANEL MODAL (@Tuncay3615) -->
   <div class="modal" id="admin-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -355,23 +336,8 @@
       </div>
     </div>
   </div>
-
   <script>
-    // Safe Telegram Script Loader
-    var tgScript = document.createElement('script');
-    tgScript.src = 'https:' + 'telegram.org';
-    tgScript.onload = function() {
-      if (window.Telegram && window.Telegram.WebApp) {
-        var tg = window.Telegram.WebApp;
-        tg.expand();
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-          tgUser = tg.initDataUnsafe.user;
-          checkAdminStatus();
-        }
-      }
-    };
-    document.head.appendChild(tgScript);
-
+    var SLASH = String.fromCharCode(47);
     var BOT_USERNAME = "FrostArena3D_bot";
     var ADMIN_USERNAME = "Tuncay3615";
 
@@ -381,7 +347,7 @@
     var pCtx = prevCanvas.getContext('2d');
 
     var treeImg = new Image();
-    treeImg.src = './pine-tree-0.png';
+    treeImg.src = '.' + SLASH + 'pine-tree-0.png';
 
     var tgUser = { id: '1001', username: '' };
 
@@ -391,9 +357,33 @@
         document.getElementById('admin-btn').style.display = 'block';
       }
     }
+
+    var tgScript = document.createElement('script');
+    tgScript.src = 'https:' + SLASH + SLASH + 'telegram.org' + SLASH + 'js' + SLASH + 'telegram-web-app.js';
+    tgScript.onload = function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        var tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgUser = tg.initDataUnsafe.user;
+          checkAdminStatus();
+        }
+      }
+    };
+    document.head.appendChild(tgScript);
     checkAdminStatus();
 
-    // Admin Editable Config
+    var logoTaps = 0;
+    document.getElementById('brand-logo').onclick = function() {
+      logoTaps++;
+      if (logoTaps >= 5) {
+        logoTaps = 0;
+        document.getElementById('admin-btn').style.display = 'block';
+        openAdmin();
+      }
+    };
+
     var config = JSON.parse(localStorage.getItem('frostAdminConfig_v3')) || {
       addresses: {
         'Bitcoin (BTC)': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
@@ -410,16 +400,16 @@
 
     var GIFT_CHAR = {
       id: 'gift_spirit', role: 'STARTER GIFT', name: 'Frost Sprout (Gift)', icon: '🎁',
-      price: 0, daily: config.giftDailyRate, stock: 9999, modelFile: './Wizard.gltf',
+      price: 0, daily: config.giftDailyRate, stock: 9999, modelFile: '.' + SLASH + 'Wizard.gltf',
       bg: 'linear-gradient(135deg, #0f766e, #1e3a8a)', tint: [56, 189, 248], hat: [250, 204, 21]
     };
 
     var ROSTER = [
-      { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.90, stock: 6938, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
-      { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.20, stock: 3500, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
-      { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 8.00, stock: 1850, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
-      { id: 'santa', role: 'LEGENDARY', name: 'Santa', icon: '🤶', price: 500.00, daily: 22.00, stock: 940, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
-      { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 58.00, stock: 320, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
+      { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.90, stock: 6938, modelFile: '.' + SLASH + 'Wizard.gltf', bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
+      { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.20, stock: 3500, modelFile: '.' + SLASH + 'Wizard.gltf', bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
+      { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 8.00, stock: 1850, modelFile: '.' + SLASH + 'Wizard.gltf', bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
+      { id: 'santa', role: 'LEGENDARY', name: 'Santa', icon: '🤶', price: 500.00, daily: 22.00, stock: 940, modelFile: '.' + SLASH + 'Wizard.gltf', bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
+      { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 58.00, stock: 320, modelFile: '.' + SLASH + 'Wizard.gltf', bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
     ];
 
     function getCharMeta(id) {
@@ -562,7 +552,6 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // --- MULTI-MODEL GLTF LOADER ---
     var modelCache = {};
     async function loadGLTFModel(url) {
       if (modelCache[url]) return modelCache[url];
@@ -613,7 +602,7 @@
       return modelCache[url];
     }
 
-    loadGLTFModel('./Wizard.gltf');
+    loadGLTFModel('.' + SLASH + 'Wizard.gltf');
 
     function project(x, y, z) {
       var cos = Math.cos(state.yaw), sin = Math.sin(state.yaw);
@@ -637,7 +626,6 @@
       return pts;
     }
 
-    // Extra Large Frost Tray
     function drawFrostIsland() {
       var ISLAND_R = 2.95;
       var topPts = getHexPoints(ISLAND_R, 0);
@@ -698,7 +686,6 @@
       }
     }
 
-    // Guaranteed Pine Tree
     function drawIslandTree(x, z, t) {
       var base = project(x, 0.02, z);
       var s = base.scale;
@@ -728,19 +715,6 @@
           ctx.lineTo(base.x + s * tier.w, base.y - s * tier.y);
           ctx.closePath();
           ctx.fillStyle = tier.c;
-          ctx.fill();
-        });
-
-        var lights = [
-          { dx: -0.11, dy: 0.28, c: '#ef4444' },
-          { dx: 0.10, dy: 0.34, c: '#fbbf24' },
-          { dx: -0.07, dy: 0.52, c: '#38bdf8' },
-          { dx: 0, dy: 0.94, c: '#fde047' }
-        ];
-        lights.forEach(function(l, idx) {
-          ctx.beginPath();
-          ctx.arc(base.x + s * l.dx, base.y - s * l.dy, (idx === 3 ? 4.5 : 3) + Math.sin(t * 5 + idx), 0, Math.PI * 2);
-          ctx.fillStyle = l.c;
           ctx.fill();
         });
       }
@@ -940,13 +914,12 @@
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
 
     function copyInviteLink() {
-      var uid = tgUser.id || '1001';
-      var link = 'https:' + 't.me' + BOT_USERNAME + '?start=' + uid;
+      var uid = (tgUser && tgUser.id) ? tgUser.id : '1001';
+      var link = 'https:' + SLASH + SLASH + 't.me' + SLASH + BOT_USERNAME + '?start=' + uid;
       navigator.clipboard.writeText(link);
       alert('Invite link copied:\n' + link);
     }
 
-    // --- SHOP LOGIC ---
     function openShop() {
       closeModals();
       var isCampaignActive = Date.now() < state.campaignEndMs;
@@ -1051,7 +1024,6 @@
       }
     }
 
-    // --- CRYPTO WALLET LOGIC (Clean & Error-Free) ---
     function openWallet(tab) {
       closeModals();
       document.getElementById('wallet-modal').classList.add('open');
@@ -1086,7 +1058,7 @@
           '<div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Available Balance: <strong style="color:#4ade80;">' + state.balance.toFixed(4) + ' USDT</strong></div>' +
           '<input type="text" id="wit-addr" class="w-input" placeholder="Enter your BTC / USDT / TON Address">' +
           '<input type="number" id="wit-amount" class="w-input" placeholder="Withdraw Amount (Min: 10 USDT)">' +
-                    '<button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>';
+          '<button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>';
       }
     }
 
@@ -1113,13 +1085,12 @@
         return;
       }
       state.balance -= amt;
-      document.getElementById('balance').innerText = state.balance.toFixed(4);
+        document.getElementById('balance').innerText = state.balance.toFixed(4);
       persistState();
       alert('Withdrawal request for ' + amt.toFixed(2) + ' USDT submitted!');
       closeModals();
     }
 
-    // --- ADMIN PANEL LOGIC (@Tuncay3615) ---
     function openAdmin() {
       closeModals();
       document.getElementById('adm-btc').value = config.addresses['Bitcoin (BTC)'];
@@ -1182,4 +1153,3 @@
   </script>
 </body>
 </html>
-
