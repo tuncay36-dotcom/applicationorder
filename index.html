@@ -15,7 +15,7 @@
     canvas#gameCanvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 
     .top-hud {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      position: fixed; top: 10px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
       pointer-events: none; gap: 6px;
     }
@@ -27,31 +27,48 @@
     .brand span { color: #fbbf24; }
     .hud-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
     .wallet-pill {
-      background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(251, 191, 36, 0.75);
-      padding: 7px 14px; border-radius: 16px; font-weight: 900; font-size: 15px;
-      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(251, 191, 36, 0.8);
+      padding: 6px 13px; border-radius: 14px; font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
     }
     .admin-btn {
       background: #dc2626; border: 2px solid #fff; color: #fff;
-      padding: 7px 12px; border-radius: 14px; font-weight: 900; font-size: 13px;
+      padding: 6px 11px; border-radius: 12px; font-weight: 900; font-size: 13px;
       cursor: pointer; display: none; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
     }
 
-    .boost-card {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 20;
-      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
-      border: 2px solid #38bdf8; border-radius: 16px;
-      padding: 8px 16px; text-align: center; pointer-events: none;
-      width: 90%; max-width: 360px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    .mega-claim-box {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 22;
+      width: 94%; max-width: 410px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
+      border: 2px solid #38bdf8; border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.55);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .boost-card.active {
+    .mega-claim-box.boost-on {
       border-color: #4ade80;
-      box-shadow: 0 0 22px rgba(74, 222, 128, 0.5);
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.45);
     }
-    .boost-card strong { font-size: 14px; color: #38bdf8; display: block; }
-    .boost-card.active strong { color: #4ade80; }
-    .boost-card small { font-size: 12px; color: #e2e8f0; font-weight: 600; }
+    .mega-left { text-align: left; }
+    .mega-rate {
+      font-size: 12px; font-weight: 800; color: #38bdf8;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .mega-claim-box.boost-on .mega-rate { color: #4ade80; }
+    .mega-counter {
+      font-size: 26px; font-weight: 900; color: #ffffff;
+      letter-spacing: -0.5px; line-height: 1.15; margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .mega-unit { font-size: 13px; color: #fbbf24; font-weight: 900; }
+    .claim-btn {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border: none; border-radius: 14px; color: #052e16;
+      font-weight: 900; font-size: 16px; padding: 14px 18px;
+      cursor: pointer; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.45);
+      white-space: nowrap;
+    }
 
     #tags-layer { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
     .floating-tag {
@@ -71,7 +88,7 @@
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     .cam-controls {
-      position: fixed; right: 12px; bottom: 96px; z-index: 25;
+      position: fixed; right: 12px; bottom: 92px; z-index: 25;
       display: flex; flex-direction: column; gap: 8px;
     }
     .cam-btn {
@@ -94,6 +111,10 @@
     .nav-sq span { font-size: 21px; margin-bottom: 2px; }
     .promo-tag {
       position: absolute; top: -9px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
+    }
+    .ref-badge {
+      position: absolute; top: -9px; background: #38bdf8; color: #0f172a;
       font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
     }
 
@@ -204,10 +225,16 @@
       color: #38bdf8; font-weight: bold;
     }
     .admin-label { font-size: 12px; color: #94a3b8; font-weight: bold; margin-top: 10px; display: block; text-align: left; }
+    .ref-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .ref-stat-card {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 14px;
+      padding: 14px; text-align: center;
+    }
+    .ref-stat-card strong { font-size: 24px; color: #fbbf24; display: block; }
+    .ref-stat-card span { font-size: 12px; color: #94a3b8; font-weight: 700; }
   </style>
 </head>
 <body>
-
   <canvas id="gameCanvas"></canvas>
   <div id="tags-layer"></div>
 
@@ -219,9 +246,12 @@
     </div>
   </div>
 
-  <div class="boost-card" id="boost-card">
-    <strong id="boost-status">×2 Income Inactive</strong>
-    <small id="boost-sub">Drag characters into the dark ring for 2× speed</small>
+  <div class="mega-claim-box" id="mega-claim-box">
+    <div class="mega-left">
+      <div class="mega-rate" id="daily-rate-label">❄️ Daily Income: 0.05 USDT / Day</div>
+      <div class="mega-counter"><span id="total-mined-big">0.00000000</span> <span class="mega-unit">USDT</span></div>
+    </div>
+    <button class="claim-btn" onclick="collectAllMined()">CLAIM</button>
   </div>
 
   <div class="cam-controls">
@@ -241,7 +271,8 @@
     <div class="nav-sq" onclick="openWallet('deposit')">
       <span>💳</span>Wallet
     </div>
-    <div class="nav-sq" onclick="copyInviteLink()">
+    <div class="nav-sq" onclick="openReferrals()">
+      <span class="ref-badge" id="nav-ref-count">0</span>
       <span>👥</span>Invite
     </div>
   </div>
@@ -287,6 +318,33 @@
     </div>
   </div>
 
+  <div class="modal" id="ref-modal" onclick="if(event.target===this) closeModals()">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>👥 Referral Program</h3>
+        <div class="close-x" onclick="closeModals()">✕</div>
+      </div>
+
+      <div class="ref-stats-grid">
+        <div class="ref-stat-card">
+          <strong id="ref-total-users">0</strong>
+          <span>Invited Friends</span>
+        </div>
+        <div class="ref-stat-card">
+          <strong id="ref-total-bonus">0.00 USDT</strong>
+          <span>Referral Rewards</span>
+        </div>
+      </div>
+
+      <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">
+        Share your personal invite link. Every friend who joins increases your referral count and earns you <strong>0.10 USDT</strong> bonus!
+      </div>
+
+      <div class="addr-box" id="ref-link-display">Loading link...</div>
+      <button class="buy-gold-btn" style="width:100%;" onclick="copyInviteLink()">📋 Copy Referral Link</button>
+    </div>
+  </div>
+
   <div class="modal" id="wallet-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -325,21 +383,28 @@
       <span class="admin-label">🎁 Gift Character Daily Rate (USDT/Day):</span>
       <input type="number" step="0.01" id="adm-gift-rate" class="w-input">
 
-      <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="saveAdminSettings()">Save Settings</button>
+      <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="saveAdminSettings()">Save Global Settings</button>
 
       <div style="border-top:1px solid #334155; margin-top:14px; padding-top:10px;">
-        <span class="admin-label">Add USDT Balance to Current Account:</span>
+        <span class="admin-label">Add USDT Balance to Your Account:</span>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <input type="number" id="adm-add-usdt" class="w-input" style="margin-top:0;" placeholder="e.g. 100">
           <button class="buy-gold-btn" style="width:120px; height:46px;" onclick="adminAddBalance()">+ Add</button>
         </div>
       </div>
+
+      <div style="border-top:1px solid #334155; margin-top:14px; padding-top:10px;">
+        <span class="admin-label">Recent Withdrawal Requests (Firebase):</span>
+        <div id="adm-withdraw-list" style="font-size:12px; color:#cbd5e1; margin-top:6px;">Loading...</div>
+      </div>
     </div>
   </div>
   <script>
     var SLASH = String.fromCharCode(47);
-    var BOT_USERNAME = "FrostArena3D_bot";
-    var ADMIN_USERNAME = "Tuncay3615";
+    var FB_HOST = 'gamelevel-5ce18' + '-default-rtdb.' + 'firebaseio.com';
+    var FB_URL = 'https:' + SLASH + SLASH + FB_HOST + SLASH + 'frost_arena_3d';
+    var BOT_USERNAME = 'FrostArena3D_bot';
+    var ADMIN_USERNAME = 'Tuncay3615';
 
     var canvas = document.getElementById('gameCanvas');
     var ctx = canvas.getContext('2d');
@@ -350,6 +415,7 @@
     treeImg.src = '.' + SLASH + 'pine-tree-0.png';
 
     var tgUser = { id: '1001', username: '' };
+    var startParam = '';
 
     function checkAdminStatus() {
       var urlParams = new URLSearchParams(window.location.search);
@@ -365,10 +431,16 @@
         var tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-          tgUser = tg.initDataUnsafe.user;
-          checkAdminStatus();
+        if (tg.initDataUnsafe) {
+          if (tg.initDataUnsafe.user) {
+            tgUser = tg.initDataUnsafe.user;
+            checkAdminStatus();
+          }
+          if (tg.initDataUnsafe.start_param) {
+            startParam = String(tg.initDataUnsafe.start_param);
+          }
         }
+        initFirebaseUserSync();
       }
     };
     document.head.appendChild(tgScript);
@@ -384,7 +456,7 @@
       }
     };
 
-    var config = JSON.parse(localStorage.getItem('frostAdminConfig_v3')) || {
+    var config = JSON.parse(localStorage.getItem('frostAdminConfig_v4')) || {
       addresses: {
         'Bitcoin (BTC)': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
         'USDT (TRC20)': 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
@@ -394,9 +466,22 @@
       giftDailyRate: 0.05
     };
 
-    function saveConfig() {
-      localStorage.setItem('frostAdminConfig_v3', JSON.stringify(config));
+    function saveConfigLocal() {
+      localStorage.setItem('frostAdminConfig_v4', JSON.stringify(config));
     }
+
+    function loadGlobalConfigFromFirebase() {
+      fetch(FB_URL + SLASH + 'config.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && data.addresses) {
+            config = data;
+            saveConfigLocal();
+          }
+        })
+        .catch(function() {});
+    }
+    loadGlobalConfigFromFirebase();
 
     var GIFT_CHAR = {
       id: 'gift_spirit', role: 'STARTER GIFT', name: 'Frost Sprout (Gift)', icon: '🎁',
@@ -422,24 +507,30 @@
 
     var MAX_SLOTS = 16;
     var THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    var saved = JSON.parse(localStorage.getItem('frostArenaProd_v3'));
+    var saved = JSON.parse(localStorage.getItem('frostArenaProd_v4'));
 
     if (!saved) {
       saved = {
         balance: 0.0000,
         lastTickMs: Date.now(),
         campaignEndMs: Date.now() + THREE_DAYS_MS,
+        referrals: 0,
+        refBonus: 0,
+        referredBy: '',
         ownedChars: [
           { uid: 'gift_1', charId: 'gift_spirit', x: 0.85, z: 0.65, mined: 0 }
         ]
       };
-      localStorage.setItem('frostArenaProd_v3', JSON.stringify(saved));
+      localStorage.setItem('frostArenaProd_v4', JSON.stringify(saved));
     }
 
     var state = {
       balance: saved.balance,
       lastTickMs: saved.lastTickMs,
       campaignEndMs: saved.campaignEndMs,
+      referrals: saved.referrals || 0,
+      refBonus: saved.refBonus || 0,
+      referredBy: saved.referredBy || '',
       ownedChars: saved.ownedChars,
       selectedChar: ROSTER[0],
       qty: 1,
@@ -451,12 +542,84 @@
     };
 
     function persistState() {
-      localStorage.setItem('frostArenaProd_v3', JSON.stringify({
+      localStorage.setItem('frostArenaProd_v4', JSON.stringify({
         balance: state.balance,
         lastTickMs: state.lastTickMs,
         campaignEndMs: state.campaignEndMs,
+        referrals: state.referrals,
+        refBonus: state.refBonus,
+        referredBy: state.referredBy,
         ownedChars: state.ownedChars
       }));
+
+      var uid = String(tgUser.id || '1001');
+      if (uid !== '1001') {
+        fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            username: tgUser.username || '',
+            balance: state.balance,
+            referrals: state.referrals,
+            refBonus: state.refBonus,
+            updatedAt: Date.now()
+          })
+        }).catch(function() {});
+      }
+    }
+
+    function initFirebaseUserSync() {
+      var uid = String(tgUser.id || '1001');
+      if (uid === '1001') return;
+
+      var urlParams = new URLSearchParams(window.location.search);
+      var refId = startParam || urlParams.get('start') || '';
+
+      fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json')
+        .then(function(r) { return r.json(); })
+        .then(function(userData) {
+          if (userData) {
+            if (typeof userData.referrals === 'number') state.referrals = userData.referrals;
+            if (typeof userData.refBonus === 'number') state.refBonus = userData.refBonus;
+            updateRefUI();
+          } else {
+            fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json', {
+              method: 'PUT',
+              body: JSON.stringify({
+                username: tgUser.username || '',
+                balance: state.balance,
+                referrals: 0,
+                refBonus: 0,
+                referredBy: (refId && refId !== uid) ? refId : '',
+                joinedAt: Date.now()
+              })
+            });
+
+            if (refId && refId !== uid && !state.referredBy) {
+              state.referredBy = refId;
+              persistState();
+              fetch(FB_URL + SLASH + 'users' + SLASH + refId + '.json')
+                .then(function(r) { return r.json(); })
+                .then(function(inviter) {
+                  if (inviter) {
+                    var newCount = (inviter.referrals || 0) + 1;
+                    var newBonus = (inviter.refBonus || 0) + 0.10;
+                    var newBal = (inviter.balance || 0) + 0.10;
+                    fetch(FB_URL + SLASH + 'users' + SLASH + refId + '.json', {
+                      method: 'PATCH',
+                      body: JSON.stringify({ referrals: newCount, refBonus: newBonus, balance: newBal })
+                    });
+                  }
+                });
+            }
+          }
+        })
+        .catch(function() {});
+    }
+
+    function updateRefUI() {
+      document.getElementById('nav-ref-count').innerText = state.referrals;
+      document.getElementById('ref-total-users').innerText = state.referrals;
+      document.getElementById('ref-total-bonus').innerText = state.refBonus.toFixed(2) + ' USDT';
     }
 
     function isCharInBoostZone(c) {
@@ -466,14 +629,20 @@
     function syncAllEarnings() {
       var now = Date.now();
       var elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
-      var boostedCount = 0;
+      var totalMinedAll = 0;
+      var totalDailyRate = 0;
+      var anyBoosted = false;
 
       state.ownedChars.forEach(function(item) {
         var meta = getCharMeta(item.charId);
         var boosted = isCharInBoostZone(item);
-        if (boosted) boostedCount++;
+        if (boosted) anyBoosted = true;
         var mult = boosted ? 2 : 1;
-        item.mined += elapsedSec * ((meta.daily / 86400) * mult);
+        var effectiveDaily = meta.daily * mult;
+
+        totalDailyRate += effectiveDaily;
+        item.mined += elapsedSec * (effectiveDaily / 86400);
+        totalMinedAll += item.mined;
 
         var tagEl = document.getElementById('tag-' + item.uid);
         if (tagEl) {
@@ -484,15 +653,14 @@
 
       state.lastTickMs = now;
 
-      var card = document.getElementById('boost-card');
-      if (boostedCount > 0) {
-        card.classList.add('active');
-        document.getElementById('boost-status').innerText = '⚡ ×2 Boost Active (' + boostedCount + ' Character' + (boostedCount > 1 ? 's' : '') + ')';
-        document.getElementById('boost-sub').innerText = 'Earning double speed inside the ring!';
+      document.getElementById('total-mined-big').innerText = totalMinedAll.toFixed(8);
+      var box = document.getElementById('mega-claim-box');
+      if (anyBoosted) {
+        box.classList.add('boost-on');
+        document.getElementById('daily-rate-label').innerText = '⚡ 2× BOOST ACTIVE: ' + totalDailyRate.toFixed(2) + ' USDT / Day';
       } else {
-        card.classList.remove('active');
-        document.getElementById('boost-status').innerText = '×2 Income Inactive';
-        document.getElementById('boost-sub').innerText = 'Drag characters into the dark ring for 2× speed';
+        box.classList.remove('boost-on');
+        document.getElementById('daily-rate-label').innerText = '❄️ Daily Income: ' + totalDailyRate.toFixed(2) + ' USDT / Day';
       }
     }
 
@@ -514,7 +682,7 @@
       updateCampaignTimer();
     }, 50);
 
-    setInterval(persistState, 2000);
+    setInterval(persistState, 3000);
 
     function collectAllMined() {
       syncAllEarnings();
@@ -526,6 +694,7 @@
       if (totalCollected <= 0) return;
       state.balance += totalCollected;
       document.getElementById('balance').innerText = state.balance.toFixed(4);
+      document.getElementById('total-mined-big').innerText = '0.00000000';
       persistState();
     }
 
@@ -611,7 +780,7 @@
       var s = Math.min(canvas.width, canvas.height) * 0.21 * state.scale;
       return {
         x: canvas.width / 2 + rx * s,
-        y: canvas.height * 0.56 + (rz * 0.54 - y * 0.85) * s,
+        y: canvas.height * 0.58 + (rz * 0.54 - y * 0.85) * s,
         zDepth: rz,
         scale: s
       };
@@ -686,7 +855,7 @@
       }
     }
 
-    function drawIslandTree(x, z, t) {
+    function drawIslandTree(x, z) {
       var base = project(x, 0.02, z);
       var s = base.scale;
 
@@ -888,7 +1057,7 @@
         var py = (e.clientY - rect.top) * (canvas.height / rect.height);
         var s = Math.min(canvas.width, canvas.height) * 0.21 * state.scale;
         var dx = (px - canvas.width / 2) / s;
-        var dz = (py - canvas.height * 0.56) / (s * 0.54);
+        var dz = (py - canvas.height * 0.58) / (s * 0.54);
 
         var cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
         var wx = dx * cos - dz * sin;
@@ -913,11 +1082,22 @@
     function zoom(delta) { state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta)); }
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
 
-    function copyInviteLink() {
+    function getMyInviteUrl() {
       var uid = (tgUser && tgUser.id) ? tgUser.id : '1001';
-      var link = 'https:' + SLASH + SLASH + 't.me' + SLASH + BOT_USERNAME + '?start=' + uid;
+      return 'https:' + SLASH + SLASH + 't.me' + SLASH + BOT_USERNAME + '?start=' + uid;
+    }
+
+    function openReferrals() {
+      closeModals();
+      updateRefUI();
+      document.getElementById('ref-link-display').innerText = getMyInviteUrl();
+      document.getElementById('ref-modal').classList.add('open');
+    }
+
+    function copyInviteLink() {
+      var link = getMyInviteUrl();
       navigator.clipboard.writeText(link);
-      alert('Invite link copied:\n' + link);
+      alert('Referral link copied:\n' + link);
     }
 
     function openShop() {
@@ -1026,6 +1206,7 @@
 
     function openWallet(tab) {
       closeModals();
+      loadGlobalConfigFromFirebase();
       document.getElementById('wallet-modal').classList.add('open');
       switchWalletTab(tab);
     }
@@ -1085,8 +1266,21 @@
         return;
       }
       state.balance -= amt;
-        document.getElementById('balance').innerText = state.balance.toFixed(4);
+      document.getElementById('balance').innerText = state.balance.toFixed(4);
       persistState();
+
+      fetch(FB_URL + SLASH + 'withdrawals.json', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: tgUser.id || '1001',
+          username: tgUser.username || 'User',
+          address: addr,
+          amount: amt,
+          status: 'PENDING',
+          createdAt: new Date().toISOString()
+        })
+      }).catch(function() {});
+
       alert('Withdrawal request for ' + amt.toFixed(2) + ' USDT submitted!');
       closeModals();
     }
@@ -1099,6 +1293,25 @@
       document.getElementById('adm-bep20').value = config.addresses['USDT (BEP20)'];
       document.getElementById('adm-gift-rate').value = config.giftDailyRate;
       document.getElementById('admin-modal').classList.add('open');
+
+      fetch(FB_URL + SLASH + 'withdrawals.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var box = document.getElementById('adm-withdraw-list');
+          if (!data) {
+            box.innerText = 'No withdrawal requests yet.';
+            return;
+          }
+          var html = '';
+          Object.keys(data).reverse().forEach(function(key) {
+            var w = data[key];
+            html += '<div style="background:#0f172a; padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid #334155;">' +
+              '<strong>@' + (w.username || w.userId) + '</strong> — <span style="color:#fbbf24;">' + w.amount + ' USDT</span><br>' +
+              '<small style="word-break:break-all; color:#38bdf8;">' + w.address + '</small>' +
+            '</div>';
+          });
+          box.innerHTML = html;
+        });
     }
 
     function saveAdminSettings() {
@@ -1110,9 +1323,18 @@
       if (!isNaN(newRate) && newRate >= 0) {
         config.giftDailyRate = newRate;
       }
-      saveConfig();
-      alert('Admin settings & crypto addresses saved!');
-      closeModals();
+      saveConfigLocal();
+
+      fetch(FB_URL + SLASH + 'config.json', {
+        method: 'PUT',
+        body: JSON.stringify(config)
+      }).then(function() {
+        alert('Global settings & crypto addresses saved to Firebase!');
+        closeModals();
+      }).catch(function() {
+        alert('Saved locally!');
+        closeModals();
+      });
     }
 
     function adminAddBalance() {
@@ -1128,11 +1350,13 @@
 
     function closeModals() {
       document.getElementById('shop-modal').classList.remove('open');
+      document.getElementById('ref-modal').classList.remove('open');
       document.getElementById('wallet-modal').classList.remove('open');
       document.getElementById('admin-modal').classList.remove('open');
     }
 
     document.getElementById('balance').innerText = state.balance.toFixed(4);
+    updateRefUI();
     rebuildFloatingTags();
     syncAllEarnings();
 
@@ -1142,7 +1366,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawFrostIsland();
-      drawIslandTree(1.55, -1.55, t);
+      drawIslandTree(1.55, -1.55);
       drawBoostRing(t);
       drawAllArenaCharacters(t);
       drawShopPreview(t);
