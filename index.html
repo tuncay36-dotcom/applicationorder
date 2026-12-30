@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D Buz Adası Arena</title>
-  <script src="three.min.js"></script>
-  <script src="GLTFLoader.js"></script>
+  <title>3D Frost Arena</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
@@ -14,34 +12,47 @@
       color: #fff;
       height: 100vh;
     }
-    #scene-container { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 
+    /* Üst Bar */
     .top-hud {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
     }
     .brand { font-weight: 900; font-size: 18px; color: #ffb300; letter-spacing: 0.5px; }
     .wallet-pill {
-      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #ffb300;
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #ffb300;
       padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px;
+      pointer-events: auto;
     }
 
+    /* 2x Güçlendirici Paneli */
     .boost-panel {
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 20;
       background: rgba(15, 23, 42, 0.88); border: 1.5px solid #38bdf8;
       padding: 6px 16px; border-radius: 16px; text-align: center;
-      font-size: 12px; width: 88%; max-width: 340px;
+      font-size: 12px; width: 88%; max-width: 340px; pointer-events: none;
     }
-    .boost-panel.active { border-color: #4ade80; box-shadow: 0 0 20px rgba(74, 222, 128, 0.55); }
+    .boost-panel.active {
+      border-color: #4ade80;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.55);
+    }
 
+    /* Canlı 8 Haneli Sayaç */
     .live-counter {
       position: fixed; top: 24%; left: 50%; transform: translateX(-50%); z-index: 25;
       background: #ffffff; color: #0f172a; font-weight: 900; font-size: 13px;
       padding: 6px 15px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
       cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .pulse-dot { width: 9px; height: 9px; background: #22c55e; border-radius: 50%; }
+    .pulse-dot {
+      width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.4); } }
 
+    /* Sağ Alt Kamera Kontrolleri */
     .cam-controls {
       position: fixed; right: 14px; bottom: 88px; z-index: 25;
       display: flex; flex-direction: column; gap: 8px;
@@ -52,6 +63,7 @@
       color: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
     }
 
+    /* Alt Menü */
     .bottom-dock {
       position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: center;
@@ -64,6 +76,7 @@
     .dock-item.active { color: #ffb300; font-weight: bold; }
     .dock-item div { font-size: 20px; margin-bottom: 2px; }
 
+    /* Dükkan Modalı */
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -88,7 +101,7 @@
 </head>
 <body>
 
-  <div id="scene-container"></div>
+  <canvas id="gameCanvas"></canvas>
 
   <div class="top-hud">
     <div class="brand">❄️ FROST ARENA</div>
@@ -97,7 +110,7 @@
 
   <div class="boost-panel" id="boost-box">
     <strong id="boost-title">×2 Güçlendirici Pasif</strong><br>
-    <span style="color:#94a3b8;">Büyücüyü parmağınla siyah halkanın içine sürükle!</span>
+    <span style="color:#94a3b8;">Karakteri parmağınla siyah halkanın içine sürükle!</span>
   </div>
 
   <div class="live-counter" onclick="collectEarnings()">
@@ -106,9 +119,9 @@
   </div>
 
   <div class="cam-controls">
-    <button class="cam-btn" onclick="zoomCam(-1)">+</button>
-    <button class="cam-btn" onclick="zoomCam(1)">−</button>
-    <button class="cam-btn" onclick="resetCam()">⟲</button>
+    <button class="cam-btn" onclick="zoom(0.15)">+</button>
+    <button class="cam-btn" onclick="zoom(-0.15)">−</button>
+    <button class="cam-btn" onclick="resetView()">⟲</button>
   </div>
 
   <div class="bottom-dock">
@@ -131,221 +144,332 @@
   </div>
 
   <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
     const CHARACTERS = [
-      { id: 'wiz_purple', name: 'Mor Büyücü (Orijinal)', tint: null, icon: '🧙‍♂️', price: 0, daily: 12.50 },
-      { id: 'wiz_blue', name: 'Buz Büyücüsü', tint: 0x38bdf8, icon: '❄️', price: 50, daily: 28.00 },
-      { id: 'wiz_gold', name: 'Altın Başbüyücü', tint: 0xfbbf24, icon: '👑', price: 150, daily: 75.00 }
+      { id: 'leo', name: 'Leo (Mavi Canavar)', body: '#2563eb', dark: '#1d4ed8', hat: 'horns', icon: '🔵', price: 0, daily: 12.50 },
+      { id: 'rozy', name: 'Rozy (Pembe Blob)', body: '#ec4899', dark: '#be185d', hat: 'crown', icon: '🩷', price: 45, daily: 26.00 },
+      { id: 'krampus', name: 'Krampus (Noel)', body: '#3b82f6', dark: '#1e40af', hat: 'santa', icon: '🎅', price: 90, daily: 55.00 },
+      { id: 'gandalf', name: 'Gandalf (Mor Büyücü)', body: '#9333ea', dark: '#6b21a8', hat: 'wizard', icon: '🧙‍♂️', price: 200, daily: 130.00 }
     ];
 
     let state = {
       balance: 100.00,
       mined: 0.00015000,
-      activeChar: CHARACTERS[0],
-      selectedShopChar: CHARACTERS[0],
-      isBoosted: false
+      activeChar: CHARACTERS[3], // Mor Büyücü ile başlar
+      selectedShopChar: CHARACTERS[3],
+      isBoosted: false,
+      scale: 1.0,
+      yaw: 0.55,
+      charPos: { x: 0.65, z: 0.45 },
+      ringPos: { x: -0.75, z: -0.25 }
     };
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 7.2, 8.5);
-    camera.lookAt(0, 0, 0);
+    function resize() {
+      canvas.width = window.innerWidth * Math.min(window.devicePixelRatio, 2);
+      canvas.height = window.innerHeight * Math.min(window.devicePixelRatio, 2);
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    document.getElementById('scene-container').appendChild(renderer.domElement);
+    // 3D -> 2D İzometrik Projeksiyon Motoru
+    function project(x, y, z) {
+      const cos = Math.cos(state.yaw);
+      const sin = Math.sin(state.yaw);
+      const rx = x * cos - z * sin;
+      const rz = x * sin + z * cos;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(5, 12, 7);
-    scene.add(dirLight);
+      const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.54;
 
-    function createHexSnowTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512; canvas.height = 512;
-      const ctx = canvas.getContext('2d');
+      return {
+        x: cx + rx * s,
+        y: cy + (rz * 0.52 - y * 0.85) * s,
+        scale: s
+      };
+    }
+
+    // Altıgen Köşe Noktaları
+    function getHexPoints(radius, y) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        pts.push(project(Math.cos(a) * radius, y, Math.sin(a) * radius));
+      }
+      return pts;
+    }
+
+    // 3D Buz Adası Çizimi
+    function drawIsland() {
+      const topPts = getHexPoints(1.85, 0);
+      const snowPts = getHexPoints(1.85, -0.18);
+      const rockPts = getHexPoints(1.55, -0.75);
+
+      // Alt Koyu Kaya Gövdesi
+      for (let i = 0; i < 6; i++) {
+        const next = (i + 1) % 6;
+        ctx.beginPath();
+        ctx.moveTo(snowPts[i].x, snowPts[i].y);
+        ctx.lineTo(snowPts[next].x, snowPts[next].y);
+        ctx.lineTo(rockPts[next].x, rockPts[next].y);
+        ctx.lineTo(rockPts[i].x, rockPts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#0f172a' : '#1e293b';
+        ctx.fill();
+      }
+
+      // Beyaz Kar Yan Duvarları
+      for (let i = 0; i < 6; i++) {
+        const next = (i + 1) % 6;
+        ctx.beginPath();
+        ctx.moveTo(topPts[i].x, topPts[i].y);
+        ctx.lineTo(topPts[next].x, topPts[next].y);
+        ctx.lineTo(snowPts[next].x, snowPts[next].y);
+        ctx.lineTo(snowPts[i].x, snowPts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#cbd5e1' : '#94a3b8';
+        ctx.fill();
+      }
+
+      // Üst Kar Yüzeyi
+      ctx.beginPath();
+      topPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 4;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
 
-      const r = 32;
-      const dx = r * 1.5;
-      const dy = r * Math.sqrt(3);
-      for (let x = 0; x < 512 + r; x += dx) {
-        for (let y = 0; y < 512 + r; y += dy) {
-          const offsetY = (Math.round(x / dx) % 2 === 0) ? 0 : dy / 2;
+      // Petek (Altıgen Karolar) Izgarası
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      const r = 0.32;
+      for (let gx = -1.2; gx <= 1.2; gx += r * 1.5) {
+        for (let gz = -1.2; gz <= 1.2; gz += r * 1.7) {
+          if (Math.hypot(gx, gz) > 1.35) continue;
           ctx.beginPath();
           for (let i = 0; i < 6; i++) {
-            const angle = (Math.PI / 3) * i;
-            const px = x + r * Math.cos(angle);
-            const py = y + offsetY + r * Math.sin(angle);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+            const a = (Math.PI / 3) * i;
+            const p = project(gx + Math.cos(a) * r * 0.9, 0.01, gz + Math.sin(a) * r * 0.9);
+            i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
           }
           ctx.closePath();
           ctx.stroke();
         }
       }
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
     }
 
-    const rockBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.4, 2.7, 1.1, 6),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
-    );
-    rockBase.position.y = -0.6;
-    scene.add(rockBase);
+    // 3D Çam Ağacı Çizimi
+    function drawTree(x, z) {
+      const base = project(x, 0, z);
+      const s = base.scale;
 
-    const snowRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.52, 3.45, 0.32, 6),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-    );
-    snowRim.position.y = 0.02;
-    scene.add(snowRim);
+      // Gövde
+      ctx.fillStyle = '#5d4037';
+      ctx.fillRect(base.x - s * 0.05, base.y - s * 0.25, s * 0.1, s * 0.25);
 
-    const snowTop = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.48, 3.48, 0.08, 6),
-      new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.4 })
-    );
-    snowTop.position.y = 0.19;
-    scene.add(snowTop);
-
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
-    trunk.position.y = 0.25;
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-    c1.position.y = 0.9;
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-    c2.position.y = 1.45;
-    tree.add(trunk, c1, c2);
-    tree.position.set(-2.0, 0.22, -1.2);
-    scene.add(tree);
-
-    const ringGroup = new THREE.Group();
-    const outerRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.68, 0.85, 32),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
-    );
-    outerRing.rotation.x = -Math.PI / 2;
-    const innerDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.65, 32),
-      new THREE.MeshBasicMaterial({ color: 0x090d16 })
-    );
-    innerDisc.rotation.x = -Math.PI / 2;
-    ringGroup.add(outerRing, innerDisc);
-    ringGroup.position.set(-1.1, 0.24, 0.3);
-    scene.add(ringGroup);
-
-    const charHolder = new THREE.Group();
-    charHolder.position.set(1.0, 0.23, 0.5);
-    scene.add(charHolder);
-
-    const hitBox = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.95, 0.95, 2.4, 12),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitBox.position.y = 1.0;
-    charHolder.add(hitBox);
-
-    let mixer = null;
-    let loadedModel = null;
-    const loader = new THREE.GLTFLoader();
-
-    function loadWizard(tintColor) {
-      if (loadedModel) {
-        charHolder.remove(loadedModel);
-        loadedModel = null;
-      }
-
-      loader.load('./Wizard.gltf', (gltf) => {
-        loadedModel = gltf.scene;
-        loadedModel.scale.set(0.85, 0.85, 0.85);
-
-        if (tintColor) {
-          loadedModel.traverse((child) => {
-            if (child.isMesh && child.material) {
-              child.material = child.material.clone();
-              child.material.color.setHex(tintColor);
-            }
-          });
-        }
-
-        charHolder.add(loadedModel);
-
-        if (gltf.animations && gltf.animations.length > 0) {
-          mixer = new THREE.AnimationMixer(loadedModel);
-          const clip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
-          mixer.clipAction(clip).play();
-        }
+      // 3 Katlı Yaprak Piramidi
+      const layers = [
+        { y: 0.2, w: 0.34, h: 0.42, c: '#15803d' },
+        { y: 0.45, w: 0.27, h: 0.38, c: '#16a34a' },
+        { y: 0.68, w: 0.19, h: 0.32, c: '#22c55e' }
+      ];
+      layers.forEach(l => {
+        ctx.beginPath();
+        ctx.moveTo(base.x, base.y - s * (l.y + l.h));
+        ctx.lineTo(base.x - s * l.w, base.y - s * l.y);
+        ctx.lineTo(base.x + s * l.w, base.y - s * l.y);
+        ctx.closePath();
+        ctx.fillStyle = l.c;
+        ctx.fill();
       });
     }
 
-    loadWizard(null);
+    // 2x Güçlendirici Halkası Çizimi
+    function drawBoostRing(time) {
+      const p = project(state.ringPos.x, 0.02, state.ringPos.z);
+      const rx = p.scale * 0.48;
+      const ry = rx * 0.52;
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.23);
-    let isDragging = false;
+      // Parlayan dış hale
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx + Math.sin(time * 4) * 4, ry + Math.sin(time * 4) * 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = state.isBoosted ? 'rgba(74, 222, 128, 0.35)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.fill();
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      if (raycaster.intersectObject(hitBox).length > 0) isDragging = true;
-    });
+      // Siyah merkez disk
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = state.isBoosted ? '#4ade80' : '#38bdf8';
+      ctx.stroke();
 
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const target = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(dragPlane, target)) {
-        target.x = Math.max(-2.1, Math.min(2.1, target.x));
-        target.z = Math.max(-2.1, Math.min(2.1, target.z));
-        charHolder.position.x = target.x;
-        charHolder.position.z = target.z;
-        checkBoostZone();
+      // 2X Yazısı
+      ctx.fillStyle = state.isBoosted ? '#4ade80' : '#38bdf8';
+      ctx.font = `900 ${Math.round(p.scale * 0.16)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('×2', p.x, p.y + 4);
+    }
+
+    // 3D Gölgeli Karakter Çizimi (Mor Büyücü / Canavar)
+    function drawCharacter(time) {
+      const p = project(state.charPos.x, 0.02, state.charPos.z);
+      const s = p.scale;
+      const bounce = Math.abs(Math.sin(time * 4)) * (s * 0.08);
+      const c = state.activeChar;
+
+      // Zemin Gölgesi
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, s * 0.28, s * 0.14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fill();
+
+      const cy = p.y - s * 0.32 - bounce;
+
+      // 3D Küresel Gövde (Işık-Gölge Gradyanlı)
+      const grad = ctx.createRadialGradient(p.x - s * 0.1, cy - s * 0.12, s * 0.05, p.x, cy, s * 0.36);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.25, c.body);
+      grad.addColorStop(1, c.dark);
+
+      ctx.beginPath();
+      ctx.arc(p.x, cy, s * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Büyük Sevimli Göz
+      ctx.beginPath();
+      ctx.arc(p.x, cy - s * 0.04, s * 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x + s * 0.02, cy - s * 0.04, s * 0.06, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      // Gülümseyen Ağız
+      ctx.beginPath();
+      ctx.arc(p.x, cy + s * 0.1, s * 0.09, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Şapka / Aksesuar
+      if (c.hat === 'wizard') {
+        // Büyücü Şapkası
+        ctx.beginPath();
+        ctx.ellipse(p.x, cy - s * 0.3, s * 0.42, s * 0.1, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#581c87';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(p.x - s * 0.25, cy - s * 0.3);
+        ctx.lineTo(p.x + s * 0.08, cy - s * 0.72);
+        ctx.lineTo(p.x + s * 0.25, cy - s * 0.3);
+        ctx.closePath();
+        ctx.fillStyle = '#7e22ce';
+        ctx.fill();
+      } else if (c.hat === 'santa') {
+        ctx.beginPath();
+        ctx.moveTo(p.x - s * 0.24, cy - s * 0.28);
+        ctx.lineTo(p.x + s * 0.05, cy - s * 0.65);
+        ctx.lineTo(p.x + s * 0.24, cy - s * 0.28);
+        ctx.closePath();
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+      } else if (c.hat === 'crown') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(p.x - s * 0.15, cy - s * 0.44, s * 0.3, s * 0.12);
+      }
+    }
+
+    // Parmakla Sürükleme & Ada Döndürme
+    let draggingChar = false;
+    let rotatingIsland = false;
+    let lastX = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      const charScreen = project(state.charPos.x, 0.25, state.charPos.z);
+      if (Math.hypot(px - charScreen.x, py - charScreen.y) < charScreen.scale * 0.55) {
+        draggingChar = true;
+      } else {
+        rotatingIsland = true;
+        lastX = e.clientX;
       }
     });
 
-    window.addEventListener('pointerup', () => isDragging = false);
+    window.addEventListener('pointermove', (e) => {
+      if (draggingChar) {
+        const rect = canvas.getBoundingClientRect();
+        const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const py = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    function checkBoostZone() {
-      const dist = charHolder.position.distanceTo(ringGroup.position);
+        const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
+        const dx = (px - canvas.width / 2) / s;
+        const dz = (py - canvas.height * 0.54) / (s * 0.52);
+
+        const cos = Math.cos(-state.yaw);
+        const sin = Math.sin(-state.yaw);
+        let wx = dx * cos - dz * sin;
+        let wz = dx * sin + dz * cos;
+
+        // Ada sınırları içinde tut
+        const dist = Math.hypot(wx, wz);
+        if (dist > 1.35) {
+          wx = (wx / dist) * 1.35;
+          wz = (wz / dist) * 1.35;
+        }
+        state.charPos.x = wx;
+        state.charPos.z = wz;
+        checkBoost();
+      } else if (rotatingIsland) {
+        state.yaw += (e.clientX - lastX) * 0.008;
+        lastX = e.clientX;
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      draggingChar = false;
+      rotatingIsland = false;
+    });
+
+    function checkBoost() {
+      const d = Math.hypot(state.charPos.x - state.ringPos.x, state.charPos.z - state.ringPos.z);
       const box = document.getElementById('boost-box');
-      if (dist < 0.9) {
+      if (d < 0.45) {
         state.isBoosted = true;
         box.classList.add('active');
         document.getElementById('boost-title').innerText = '⚡ ×2 GÜÇLENDİRİCİ AKTİF!';
-        outerRing.material.color.setHex(0x4ade80);
       } else {
         state.isBoosted = false;
         box.classList.remove('active');
         document.getElementById('boost-title').innerText = '×2 Güçlendirici Pasif';
-        outerRing.material.color.setHex(0x38bdf8);
       }
     }
 
-    function zoomCam(dir) {
-      camera.position.z = Math.max(5.5, Math.min(13, camera.position.z + dir * 1.2));
-      camera.position.y = camera.position.z * 0.85;
-      camera.lookAt(0, 0, 0);
+    function zoom(delta) {
+      state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta));
+    }
+    function resetView() {
+      state.scale = 1.0;
+      state.yaw = 0.55;
     }
 
-    function resetCam() {
-      camera.position.set(0, 7.2, 8.5);
-      camera.lookAt(0, 0, 0);
-    }
-
+    // Canlı 8 Haneli Kazanç Sayacı
     setInterval(() => {
       const mult = state.isBoosted ? 2 : 1;
-      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
-      state.mined += perTick;
+      const tick = ((state.activeChar.daily / 86400) / 10) * mult;
+      state.mined += tick;
       document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
     }, 100);
 
@@ -388,7 +512,6 @@
         state.balance -= c.price;
         state.activeChar = c;
         document.getElementById('balance').innerText = state.balance.toFixed(3);
-        loadWizard(c.tint);
         closeShop();
       } else {
         alert('Yetersiz bakiye!');
@@ -399,20 +522,20 @@
       document.getElementById('shop-modal').classList.remove('open');
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    // Ana Render Döngüsü
+    let startTime = performance.now();
+    function loop(now) {
+      const t = (now - startTime) / 1000;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      if (mixer) mixer.update(delta);
-      renderer.render(scene, camera);
+      drawIsland();
+      drawTree(-0.95, -0.85);
+      drawBoostRing(t);
+      drawCharacter(t);
+
+      requestAnimationFrame(loop);
     }
-    animate();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
