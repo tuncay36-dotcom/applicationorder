@@ -23,7 +23,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 15px;
-      background: rgba(62, 39, 35, 0.85);
+      background: rgba(62, 39, 35, 0.9);
       border-bottom: 3px solid #3e2723;
     }
     .profile { display: flex; align-items: center; gap: 10px; }
@@ -52,13 +52,13 @@
       text-align: center;
     }
 
-    /* Kavanoz ve Üretim (Oyun Sekmesi) */
-    .bees-area { font-size: 40px; margin: 15px 0; animation: float 2s infinite ease-in-out; }
+    /* Kavanoz ve Üretim */
+    .bees-area { font-size: 40px; margin: 10px 0; animation: float 2s infinite ease-in-out; }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
     .jar-container {
-      width: 160px; height: 190px;
-      border: 5px solid rgba(255,255,255,0.8);
+      width: 150px; height: 180px;
+      border: 5px solid rgba(255,255,255,0.85);
       border-radius: 25px 25px 35px 35px;
       background: rgba(255,255,255,0.25);
       position: relative; overflow: hidden; margin: 10px auto;
@@ -67,7 +67,7 @@
     .honey-fill {
       width: 100%; height: 0%;
       background: linear-gradient(180deg, #ffca28 0%, #ff8f00 100%);
-      transition: height 0.5s ease;
+      transition: height 0.4s ease;
     }
 
     /* Butonlar */
@@ -79,8 +79,9 @@
     .btn:active { transform: scale(0.97); }
     .btn-blue { background: linear-gradient(180deg, #42a5f5, #1e88e5); box-shadow: 0 4px 0 #1565c0; }
     .btn-green { background: linear-gradient(180deg, #66bb6a, #43a047); box-shadow: 0 4px 0 #2e7d32; }
+    .btn-red { background: linear-gradient(180deg, #ef5350, #d32f2f); box-shadow: 0 4px 0 #b71c1c; }
 
-    /* Kovan Izgarası (Kovan Sekmesi) */
+    /* Kovan Izgarası */
     .hive-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
     }
@@ -91,6 +92,17 @@
     }
     .lvl-tag { font-size: 10px; background: #2e7d32; padding: 2px 5px; border-radius: 6px; margin-top: 2px; }
 
+    /* Rulet Çarkı */
+    .wheel {
+      width: 180px; height: 180px; border-radius: 50%;
+      border: 8px solid #3e2723;
+      background: conic-gradient(#e53935 0deg 60deg, #ffb300 60deg 120deg, #43a047 120deg 180deg, #1e88e5 180deg 240deg, #8e24aa 240deg 300deg, #fb8c00 300deg 360deg);
+      margin: 15px auto;
+      transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+
     /* Alt Navigasyon */
     .bottom-nav {
       display: flex; justify-content: space-around;
@@ -98,10 +110,10 @@
     }
     .nav-item {
       display: flex; flex-direction: column; align-items: center;
-      font-size: 12px; color: #d7ccc8; cursor: pointer; gap: 4px;
+      font-size: 11px; color: #d7ccc8; cursor: pointer; gap: 3px;
     }
     .nav-item.active { color: #ffca28; font-weight: bold; }
-    .nav-icon { font-size: 22px; }
+    .nav-icon { font-size: 20px; }
   </style>
 </head>
 <body>
@@ -121,13 +133,13 @@
     </div>
   </div>
 
-  <!-- 1. SEKME: ARKADAŞLAR (REFERANS) -->
+  <!-- 1. SEKME: ARKADAŞLAR -->
   <div id="tab-friends" class="tab-content">
     <div class="wood-panel">
       <h3>Referans Sistemi</h3>
       <p style="font-size:13px; margin:10px 0; color:#d7ccc8;">Arkadaşlarını davet et, 3 seviyeye kadar komisyon kazan!</p>
       <input type="text" id="ref-link" readonly value="https://t.me" 
-             style="width:100%; padding:10px; border-radius:8px; border:none; text-align:center; font-weight:bold;">
+             style="width:100%; padding:10px; border-radius:8px; border:none; text-align:center; font-weight:bold; color:#3e2723;">
       <button class="btn btn-blue" onclick="copyRef()">Davet Linkini Kopyala</button>
     </div>
   </div>
@@ -137,23 +149,24 @@
     <div class="wood-panel">
       <div style="display:flex; justify-content:space-between; font-size:14px;">
         <span>Üretim Hızı:</span>
-        <strong style="color:#ffca28;"><span id="prod-rate">100</span> / saat</strong>
+        <strong style="color:#ffca28;"><span id="prod-rate">720</span> / saat</strong>
       </div>
       <div class="hive-grid" id="hive-grid"></div>
       <button class="btn btn-green" onclick="buyBee()">Arı Al (💵 <span id="bee-cost">100</span>)</button>
     </div>
   </div>
 
-  <!-- 3. SEKME: OYUN (ANA EKRAN) -->
+  <!-- 3. SEKME: OYUN -->
   <div id="tab-game" class="tab-content active">
     <div class="bees-area">🐝 🐝 🐝</div>
     <div class="jar-container">
       <div class="honey-fill" id="honey-fill"></div>
     </div>
     <div class="wood-panel">
-      <div style="font-size:15px; font-weight:bold;">
+      <div style="font-size:16px; font-weight:bold;">
         <span id="current-honey">0.00</span> / <span id="max-honey">1000</span>
       </div>
+      <div style="font-size:12px; color:#ffca28; margin-top:4px;">+<span id="sec-rate">0.20</span> bal / saniye</div>
       <button class="btn btn-blue" onclick="sellHoney()">Bal Sat</button>
     </div>
   </div>
@@ -171,55 +184,71 @@
     </div>
   </div>
 
+  <!-- 5. SEKME: MENÜ (RULET & HESAPLAYICI) -->
+  <div id="tab-menu" class="tab-content">
+    <div class="wood-panel">
+      <h3>Şans Ruleti</h3>
+      <div class="wheel" id="wheel">🐝</div>
+      <button class="btn btn-red" onclick="spinWheel()">Çevir (Ücretsiz Deneme)</button>
+    </div>
+  </div>
+
   <!-- Alt Menü -->
   <div class="bottom-nav">
     <div class="nav-item" onclick="switchTab('friends', this)"><span class="nav-icon">👥</span>Arkadaşlar</div>
     <div class="nav-item" onclick="switchTab('hive', this)"><span class="nav-icon">🪵</span>Kovan</div>
     <div class="nav-item active" onclick="switchTab('game', this)"><span class="nav-icon">🐝</span>Oyun</div>
     <div class="nav-item" onclick="switchTab('market', this)"><span class="nav-icon">🏪</span>Market</div>
+    <div class="nav-item" onclick="switchTab('menu', this)"><span class="nav-icon">🎡</span>Menü</div>
   </div>
 
   <script>
-    // Telegram WebApp Başlatma
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      const user = tg.initDataUnsafe.user;
-      document.getElementById('user-name').innerText = user.first_name;
-      document.getElementById('user-avatar').innerText = user.first_name[0];
-      document.getElementById('ref-link').value = `https://t.me{user.id}`;
+    // Güvenli Telegram WebApp Başlatma
+    const BOT_USERNAME = "SeninBotAdin_bot"; // Buraya @BotFather'dan aldığınız bot adını yazın
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const user = tg.initDataUnsafe.user;
+        document.getElementById('user-name').innerText = user.first_name;
+        document.getElementById('user-avatar').innerText = user.first_name[0];
+        document.getElementById('ref-link').value = `https://t.me{BOT_USERNAME}?start=${user.id}`;
+      }
     }
 
-    // Oyun Durumu (State)
-    let state = JSON.parse(localStorage.getItem('honeyFarmSave')) || {
+    // Oyun Durumu
+    let state = JSON.parse(localStorage.getItem('honeyFarmSave_v2')) || {
       cash: 250.00,
       coins: 0.50,
       honey: 0,
       maxHoney: 1000,
-      bees: [1], // Kovan slotlarındaki arı seviyeleri
+      bees: [1],
       beeCost: 100
     };
 
     function saveGame() {
-      localStorage.setItem('honeyFarmSave', JSON.stringify(state));
+      localStorage.setItem('honeyFarmSave_v2', JSON.stringify(state));
     }
 
     function getProductionRate() {
-      return state.bees.reduce((total, lvl) => total + (lvl * 120), 0);
+      return state.bees.reduce((total, lvl) => total + (lvl * 720), 0); // Saatte 720 = Saniyede 0.20 bal
     }
 
     function updateUI() {
+      const hourly = getProductionRate();
+      const perSec = hourly / 3600;
+
       document.getElementById('cash-bal').innerText = state.cash.toFixed(2);
       document.getElementById('coin-bal').innerText = state.coins.toFixed(2);
       document.getElementById('current-honey').innerText = state.honey.toFixed(2);
       document.getElementById('max-honey').innerText = state.maxHoney;
-      document.getElementById('prod-rate').innerText = getProductionRate();
+      document.getElementById('prod-rate').innerText = hourly;
+      document.getElementById('sec-rate').innerText = perSec.toFixed(2);
       document.getElementById('bee-cost').innerText = state.beeCost;
 
       const fillPercent = Math.min((state.honey / state.maxHoney) * 100, 100);
       document.getElementById('honey-fill').style.height = fillPercent + '%';
 
-      // Kovan ızgarasını çiz (12 slot)
       const grid = document.getElementById('hive-grid');
       grid.innerHTML = '';
       for (let i = 0; i < 12; i++) {
@@ -243,8 +272,8 @@
     }, 1000);
 
     function sellHoney() {
-      if (state.honey < 1) return;
-      const earned = state.honey * 0.1; // 10 bal = 1 nakit
+      if (state.honey < 0.1) return;
+      const earned = state.honey * 0.5;
       state.cash += earned;
       state.honey = 0;
       updateUI();
@@ -261,6 +290,20 @@
       } else {
         alert('Yetersiz bakiye veya kovan dolu!');
       }
+    }
+
+    let wheelDeg = 0;
+    function spinWheel() {
+      const extra = Math.floor(Math.random() * 360) + 1440;
+      wheelDeg += extra;
+      document.getElementById('wheel').style.transform = `rotate(${wheelDeg}deg)`;
+      setTimeout(() => {
+        const prize = Math.floor(Math.random() * 50) + 10;
+        state.cash += prize;
+        updateUI();
+        saveGame();
+        alert(`Tebrikler! 💵 ${prize} kazandınız!`);
+      }, 3100);
     }
 
     function copyRef() {
