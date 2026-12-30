@@ -3,494 +3,449 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Köy Çiftliği</title>
+  <title>3D Buz Adası Arena</title>
   <script src="https://telegram.org"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
-      background: linear-gradient(180deg, #64b5f6 0%, #9ccc65 18%, #689f38 55%, #33691e 100%);
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
       color: #fff;
       height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
     }
+    #scene-container { position: fixed; inset: 0; z-index: 1; }
 
-    /* Yumuşak Bulutlar */
-    .cloud {
-      position: absolute; top: 14px; font-size: 40px; opacity: 0.65;
-      pointer-events: none; z-index: 1; animation: moveClouds 35s linear infinite;
-    }
-    .cloud.c2 { top: 44px; font-size: 28px; animation-duration: 48s; animation-delay: -18s; opacity: 0.45; }
-    @keyframes moveClouds { from { left: -80px; } to { left: 110vw; } }
-
-    /* Üst Şeffaf Bilgi Çubuğu */
-    .hud-top {
+    /* Üst Bilgi Barı */
+    .top-hud {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; z-index: 50;
     }
-    .pill {
-      background: rgba(38, 24, 19, 0.85);
-      backdrop-filter: blur(6px);
-      border: 1.5px solid rgba(255, 193, 7, 0.75);
-      padding: 6px 14px; border-radius: 20px;
+    .brand { font-weight: 900; font-size: 18px; color: #ffb300; letter-spacing: 0.5px; }
+    .wallet-pill {
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+      border: 1.5px solid #ffb300; padding: 6px 14px; border-radius: 20px;
       font-weight: bold; font-size: 13px;
-      display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    }
-    .admin-btn {
-      background: #c62828; border: 1.5px solid #fff; padding: 5px 10px;
-      border-radius: 14px; font-size: 11px; font-weight: bold; cursor: pointer; display: none;
     }
 
-    /* AÇIK ARAZİ SAHNESİ (KUTUSUZ & DOĞAL) */
-    .landscape {
-      flex: 1; position: relative;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 10;
+    /* 2x Güçlendirici Paneli */
+    .boost-panel {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 20;
+      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #38bdf8;
+      padding: 6px 16px; border-radius: 16px; text-align: center;
+      font-size: 12px; width: 88%; max-width: 340px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+    .boost-panel.active {
+      border-color: #4ade80;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.55);
     }
 
-    /* Dev Ağaçlar */
-    .tree-left {
-      position: absolute; top: -15px; left: -22px; width: 155px; z-index: 4;
-      pointer-events: none; transform-origin: bottom center;
-      animation: sway 4.5s ease-in-out infinite;
-      filter: drop-shadow(0 12px 10px rgba(0,0,0,0.35));
+    /* Canlı 8 Basamaklı Sayaç */
+    .live-counter {
+      position: fixed; top: 28%; left: 50%; transform: translateX(-50%); z-index: 25;
+      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 13px;
+      padding: 6px 15px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .tree-right {
-      position: absolute; top: -10px; right: -22px; width: 165px; z-index: 4;
-      pointer-events: none; transform-origin: bottom center;
-      animation: sway 5s ease-in-out infinite reverse;
-      filter: drop-shadow(0 12px 10px rgba(0,0,0,0.35));
+    .pulse-dot {
+      width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
+      animation: pulse 1.2s infinite;
     }
-    @keyframes sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.4); } }
 
-    /* Su Kuyusu */
-    .well-spot {
-      position: relative; margin-bottom: 18px; z-index: 8;
-      display: flex; flex-direction: column; align-items: center;
+    /* Sağ Alt Kamera Kontrolleri (+ / - / Sıfırla) */
+    .cam-controls {
+      position: fixed; right: 14px; bottom: 88px; z-index: 25;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .well-spot img {
-      width: 92px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.4));
-    }
-
-    /* Yavaşça Süzülen Su Kovası */
-    .water-bucket {
-      position: absolute; top: 55px; left: 50%; font-size: 26px; z-index: 30;
-      pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45));
-      animation: slowWatering 9s ease-in-out infinite;
-    }
-    @keyframes slowWatering {
-      0% { transform: translate(-15px, 0px) scale(0.85); opacity: 0.85; }
-      30% { transform: translate(-70px, 85px) scale(1.05); opacity: 1; }
-      55% { transform: translate(0px, 145px) scale(1.1); opacity: 1; }
-      80% { transform: translate(70px, 85px) scale(1.05); opacity: 1; }
-      100% { transform: translate(-15px, 0px) scale(0.85); opacity: 0.85; }
-    }
-
-    /* Doğal Toprak Parseller (Çerçevesiz, Sadece Toprak Yastıklar) */
-    .open-field {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-      width: 100%; max-width: 330px; padding: 0 12px; z-index: 15;
-    }
-    .earth-patch {
-      aspect-ratio: 1;
-      background: radial-gradient(ellipse at center, #6d4c41 0%, #4e342e 75%, rgba(62,39,35,0) 100%);
-      border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer; position: relative;
-      transition: transform 0.15s;
-    }
-    .earth-patch:active { transform: scale(0.92); }
-    .earth-patch img {
-      width: 72px; height: 72px; object-fit: contain;
-      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.45));
-      animation: gentleGrow 3s ease-in-out infinite;
-    }
-    @keyframes gentleGrow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    .patch-tag {
-      position: absolute; bottom: -4px;
-      background: rgba(38, 24, 19, 0.82); color: #ffca28;
-      font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 10px;
-    }
-
-    /* Yavaş Giden Saman Arabası */
-    .moving-cart {
-      position: absolute; bottom: 6px; width: 58px; z-index: 6; pointer-events: none;
-      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.4));
-      animation: driveCart 24s linear infinite;
-    }
-    @keyframes driveCart {
-      0% { left: -70px; transform: scaleX(1); }
-      48% { left: calc(100vw + 10px); transform: scaleX(1); }
-      50% { left: calc(100vw + 10px); transform: scaleX(-1); }
-      98% { left: -70px; transform: scaleX(-1); }
-      100% { left: -70px; transform: scaleX(1); }
-    }
-
-    /* Uçan Altın Efekti */
-    .floating-coin {
-      position: fixed; font-weight: bold; font-size: 14px; color: #ffeb3b;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8); pointer-events: none; z-index: 999;
-      animation: floatUp 1.3s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-55px); }
+    .cam-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(255,255,255,0.2);
+      color: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
     }
 
     /* Alt Menü */
-    .dock-wrapper { padding: 8px 12px 14px; display: flex; justify-content: center; z-index: 50; }
-    .dock {
-      background: rgba(38, 24, 19, 0.92); backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255,255,255,0.18); border-radius: 24px;
-      display: flex; justify-content: space-around; align-items: center;
-      width: 100%; max-width: 400px; padding: 8px 6px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    .bottom-dock {
+      position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
+      display: flex; justify-content: center;
     }
-    .dock-btn {
-      display: flex; flex-direction: column; align-items: center;
-      font-size: 10px; color: #d7ccc8; cursor: pointer; gap: 3px; flex: 1;
+    .dock-bar {
+      background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 22px; display: flex; width: 100%; max-width: 400px; padding: 8px;
     }
-    .dock-btn.active { color: #ffca28; font-weight: bold; }
-    .dock-btn img { width: 26px; height: 26px; object-fit: contain; }
+    .dock-item {
+      flex: 1; text-align: center; font-size: 11px; color: #94a3b8; cursor: pointer;
+    }
+    .dock-item.active { color: #ffb300; font-weight: bold; }
+    .dock-item div { font-size: 20px; margin-bottom: 2px; }
 
-    /* Açılır Pencere (Modal) */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      display: none; align-items: flex-end; justify-content: center; z-index: 200;
+    /* Karakter Dükkanı Modalı */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
     }
-    .modal-overlay.open { display: flex; }
-    .bottom-sheet {
-      background: #4e342e; border-top: 3px solid #ffb300; border-radius: 26px 26px 0 0;
-      padding: 18px; width: 100%; max-width: 450px; max-height: 80vh; overflow-y: auto;
-      text-align: center; animation: slideUp 0.25s ease-out;
+    .modal.open { display: flex; }
+    .shop-sheet {
+      background: #1e293b; border-top: 3px solid #ffb300; border-radius: 24px 24px 0 0;
+      width: 100%; max-width: 450px; max-height: 82vh; overflow-y: auto; padding: 18px;
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-    /* Yapılar ve Market Kartları (Beğendiğiniz 2x2 Düzen) */
-    .grid-2x2 {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px;
+    .char-row {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer;
     }
-    .clean-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 202, 40, 0.4);
-      border-radius: 20px; padding: 12px 8px;
-      display: flex; flex-direction: column; align-items: center; position: relative;
-    }
-    .clean-card img { width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.4)); }
-    .badge-count {
-      position: absolute; top: 8px; right: 8px; background: #ff8f00;
-      font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 10px;
-    }
-    .buy-pill {
-      margin-top: 6px; width: 100%; padding: 6px; border: none; border-radius: 12px;
-      background: linear-gradient(180deg, #42a5f5, #1e88e5); color: #fff;
-      font-weight: bold; font-size: 12px; cursor: pointer;
-    }
-    .action-btn {
-      width: 100%; padding: 12px; border: none; border-radius: 14px;
-      background: linear-gradient(180deg, #66bb6a, #43a047); color: #fff;
-      font-weight: bold; font-size: 14px; margin-top: 12px; cursor: pointer;
-    }
-    .input-box {
-      width: 100%; padding: 10px; border-radius: 12px; border: none;
-      margin-top: 8px; font-weight: bold; text-align: center; color: #3e2723;
+    .char-row.selected { border-color: #ffb300; }
+    .buy-cta {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      background: linear-gradient(180deg, #fbbf24, #d97706); color: #0f172a;
+      font-weight: 900; font-size: 15px; margin-top: 8px; cursor: pointer;
     }
   </style>
 </head>
-<body onclick="spawnTapEffect(event)">
+<body>
 
-  <div class="cloud">☁️</div>
-  <div class="cloud c2">☁️</div>
+  <div id="scene-container"></div>
 
-  <!-- Üst Bilgi Çubuğu -->
-  <div class="hud-top">
-    <div class="pill">🪙 <span id="coins">25,000</span></div>
-    <div class="admin-btn" id="admin-btn" onclick="openModal('admin')">⚙️ Admin</div>
-    <div class="pill" style="border-color:#8bc34a;">⚡ <span id="hourly-prod">0</span> / saat</div>
+  <div class="top-hud">
+    <div class="brand">❄️ FROST ARENA</div>
+    <div class="wallet-pill">🪙 <span id="balance">100.000</span></div>
   </div>
 
-  <!-- AÇIK DOĞAL ARAZİ SAHNESİ -->
-  <div class="landscape">
-    <!-- Dev Ağaçlar -->
-    <img src="pine-tree-0.png" class="tree-left" alt="">
-    <img src="broadleaf-tree-0.png" class="tree-right" alt="">
-
-    <!-- Taş Su Kuyusu ve Yavaşça Süzülen Kova -->
-    <div class="well-spot">
-      <img src="village-well-0.png" alt="">
-      <div class="water-bucket">🪣</div>
-    </div>
-
-    <!-- Doğal Toprak Parseller -->
-    <div class="open-field" id="open-field"></div>
-
-    <!-- Yolda Giden Saman Arabası -->
-    <img src="hay-cart-0.png" class="moving-cart" alt="">
+  <div class="boost-panel" id="boost-box">
+    <strong id="boost-title">×2 Güçlendirici Pasif</strong><br>
+    <span style="color:#94a3b8;">Karakteri parmağınla siyah halkanın içine sürükle!</span>
   </div>
 
-  <!-- Alt Menü -->
-  <div class="dock-wrapper">
-    <div class="dock">
-      <div class="dock-btn active" onclick="closeModal()">
-        <img src="wheat-patch-0.png" alt="">Tarla
-      </div>
-      <div class="dock-btn" onclick="openModal('buildings')">
-        <img src="amber-cottage-0.png" alt="">Yapılar
-      </div>
-      <div class="dock-btn" onclick="openModal('market')">
-        <img src="market-stall-0.png" alt="">Market
-      </div>
-      <div class="dock-btn" onclick="openModal('friends')">
-        <img src="grain-sack-0.png" alt="">Davet
-      </div>
-      <div class="dock-btn" onclick="openModal('crypto')">
-        <img src="oak-barrel-0.png" alt="">Cüzdan
-      </div>
+  <div class="live-counter" onclick="collectEarnings()">
+    <span class="pulse-dot"></span>
+    <span id="mined-amt">0.00015000</span> TRY
+  </div>
+
+  <div class="cam-controls">
+    <button class="cam-btn" onclick="zoomCam(-1)">+</button>
+    <button class="cam-btn" onclick="zoomCam(1)">−</button>
+    <button class="cam-btn" onclick="resetCam()">⟲</button>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="dock-bar">
+      <div class="dock-item active" onclick="closeShop()"><div>🧊</div>Arena</div>
+      <div class="dock-item" onclick="openShop()"><div>🧙‍♂️</div>Dükkan</div>
+      <div class="dock-item" onclick="navigator.clipboard.writeText('https://t.me'); alert('Davet linki kopyalandı!')"><div>👥</div>Davet</div>
     </div>
   </div>
 
-  <!-- Açılır Alt Pencere -->
-  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this) closeModal()">
-    <div class="bottom-sheet" id="modal-content"></div>
+  <div class="modal" id="shop-modal" onclick="if(event.target===this) closeShop()">
+    <div class="shop-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>3D Karakter Dükkanı</h3>
+        <span style="font-size:20px; cursor:pointer;" onclick="closeShop()">✕</span>
+      </div>
+      <div id="char-list"></div>
+      <button class="buy-cta" id="buy-btn" onclick="buySelectedChar()">Aktifleştir / Satın Al</button>
+    </div>
   </div>
 
   <script>
-    const BOT_USERNAME = "SeninBotAdin_bot";
-    let userId = "1001";
+    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand();
 
-    if (new URLSearchParams(window.location.search).get('admin') === '1234') {
-      document.getElementById('admin-btn').style.display = 'block';
-    }
-
-    if (window.Telegram && window.Telegram.WebApp) {
-      const tg = window.Telegram.WebApp;
-      tg.expand();
-      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        userId = tg.initDataUnsafe.user.id;
-      }
-    }
-
-    // Yapılar Sekmesindeki 8 Üretim Birimi
-    const CATALOG = [
-      { id: 'wheat', name: 'Buğday Tarlası', img: 'wheat-patch-0.png', cost: 5000, rate: 150 },
-      { id: 'pumpkin', name: 'Balkabağı Bahçesi', img: 'pumpkin-patch-0.png', cost: 25000, rate: 800 },
-      { id: 'bale', name: 'Saman Deposu', img: 'hay-bale-0.png', cost: 50000, rate: 1700 },
-      { id: 'cart', name: 'Hasat Arabası', img: 'hay-cart-0.png', cost: 75000, rate: 2600 },
-      { id: 'cottage', name: 'Köy Kulübesi', img: 'amber-cottage-0.png', cost: 100000, rate: 3500 },
-      { id: 'teal', name: 'Mavi Çiftlik Evi', img: 'teal-cottage-0.png', cost: 250000, rate: 9000 },
-      { id: 'mill', name: 'Su Değirmeni', img: 'watermill-0.png', cost: 500000, rate: 18000 },
-      { id: 'stall', name: 'Köy Tezgahı', img: 'market-stall-0.png', cost: 1000000, rate: 40000 }
+    // GitHub deponuza yüklediğiniz .gltf dosya adlarını buraya yazabilirsiniz
+    const CHARACTERS = [
+      { id: 'wizard', name: 'Wizard Blob (Senin 3D Modelin)', file: 'wizard.gltf', icon: '🧙‍♂️', price: 0, daily: 12.50 },
+      { id: 'krampus', name: 'Frost Krampus', file: 'krampus.gltf', icon: '🎅', price: 75, daily: 28.00 },
+      { id: 'demon', name: 'Blue Demon', file: 'demon.gltf', icon: '👾', price: 250, daily: 85.00 }
     ];
 
-    // Toprağa Ekilebilecek Tohumlar
-    const SEEDS = [
-      { id: 'wheat_seed', name: 'Buğday', img: 'wheat-patch-1.png', cost: 1000, rate: 60 },
-      { id: 'pumpkin_seed', name: 'Balkabağı', img: 'pumpkin-patch-1.png', cost: 4000, rate: 250 },
-      { id: 'rose_seed', name: 'Kırmızı Gül', img: 'rose-bush-0.png', cost: 10000, rate: 650 }
-    ];
-
-    let game = JSON.parse(localStorage.getItem('villageOpenLand_v1')) || {
-      coins: 25000,
-      items: {},
-      field: [null, null, null, null, null, null]
+    let state = {
+      balance: 100.00,
+      mined: 0.00015000,
+      activeChar: CHARACTERS[0],
+      selectedShopChar: CHARACTERS[0],
+      isBoosted: false
     };
 
-    function saveGame() {
-      localStorage.setItem('villageOpenLand_v1', JSON.stringify(game));
-    }
+    // --- THREE.JS PETEK DOKULU 3D BUZ ADASI ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 7.5, 8.8);
+    camera.lookAt(0, 0, 0);
 
-    function getHourlyRate() {
-      let total = 0;
-      CATALOG.forEach(item => total += (game.items[item.id] || 0) * item.rate);
-      game.field.forEach(slot => { if (slot) total += slot.rate; });
-      return total;
-    }
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.getElementById('scene-container').appendChild(renderer.domElement);
 
-    function renderField() {
-      const field = document.getElementById('open-field');
-      field.innerHTML = '';
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(5, 12, 7);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
 
-      game.field.forEach((slot, idx) => {
-        const patch = document.createElement('div');
-        patch.className = 'earth-patch';
-        if (slot) {
-          patch.innerHTML = `<img src="${slot.img}" alt=""><span class="patch-tag">+${slot.rate}/sa</span>`;
-          patch.onclick = (e) => {
-            e.stopPropagation();
-            createParticle(e.clientX, e.clientY, '💧 Sulandı');
-          };
-        } else {
-          patch.innerHTML = `<span style="font-size:20px; opacity:0.7;">🌱</span><span class="patch-tag">Ek</span>`;
-          patch.onclick = (e) => {
-            e.stopPropagation();
-            openSeedSelector(idx);
-          };
+    // Petek (Altıgen Karolar) Canvas Dokusu Oluşturucu
+    function createHexSnowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4;
+
+      const r = 32;
+      const dx = r * 1.5;
+      const dy = r * Math.sqrt(3);
+      for (let x = 0; x < 512 + r; x += dx) {
+        for (let y = 0; y < 512 + r; y += dy) {
+          const offsetY = (Math.round(x / dx) % 2 === 0) ? 0 : dy / 2;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i;
+            const px = x + r * Math.cos(angle);
+            const py = y + offsetY + r * Math.sin(angle);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
         }
-        field.appendChild(patch);
-      });
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
     }
 
-    function updateUI() {
-      document.getElementById('coins').innerText = Math.floor(game.coins).toLocaleString();
-      document.getElementById('hourly-prod').innerText = getHourlyRate().toLocaleString();
-      renderField();
+    // Buz Adası Gövdesi (Koyu Kaya + Kar Kenar + Petek Kar Yüzeyi)
+    const rockBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 2.8, 1.1, 6),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+    );
+    rockBase.position.y = -0.6;
+    scene.add(rockBase);
+
+    const snowRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.52, 3.45, 0.32, 6),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+    );
+    snowRim.position.y = 0.02;
+    scene.add(snowRim);
+
+    const snowTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.48, 3.48, 0.08, 6),
+      new THREE.MeshStandardMaterial({ map: createHexSnowTexture(), roughness: 0.5 })
+    );
+    snowTop.position.y = 0.19;
+    snowTop.receiveShadow = true;
+    scene.add(snowTop);
+
+    // 3D Çam Ağacı Süsü (Sol Arka Köşe)
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
+    trunk.position.y = 0.25;
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+    c1.position.y = 0.9;
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    c2.position.y = 1.45;
+    tree.add(trunk, c1, c2);
+    tree.position.set(-2.1, 0.22, -1.3);
+    scene.add(tree);
+
+    // 2x Güçlendirici Halkası (Kronaz Tarzı Siyah-Mavi Halka)
+    const ringGroup = new THREE.Group();
+    const outerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.68, 0.85, 32),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+    );
+    outerRing.rotation.x = -Math.PI / 2;
+    const innerDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.65, 32),
+      new THREE.MeshBasicMaterial({ color: 0x090d16 })
+    );
+    innerDisc.rotation.x = -Math.PI / 2;
+    ringGroup.add(outerRing, innerDisc);
+    ringGroup.position.set(-1.1, 0.24, 0.3);
+    scene.add(ringGroup);
+
+    // Sürüklenebilir Karakter Taşıyıcısı
+    const charHolder = new THREE.Group();
+    charHolder.position.set(1.0, 0.23, 0.5);
+    scene.add(charHolder);
+
+    // Görünmez Dokunma Alanı (Karakteri parmakla kolay yakalamak için)
+    const hitBox = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 0.85, 2.2, 12),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBox.position.y = 1.0;
+    charHolder.add(hitBox);
+
+    let mixer = null;
+    let loadedModel = null;
+    const loader = new THREE.GLTFLoader();
+
+    function loadCharacterModel(fileName) {
+      if (loadedModel) {
+        charHolder.remove(loadedModel);
+        loadedModel = null;
+      }
+
+      loader.load(
+        fileName,
+        (gltf) => {
+          loadedModel = gltf.scene;
+          loadedModel.scale.set(0.85, 0.85, 0.85);
+          charHolder.add(loadedModel);
+
+          // Modelin kendi içindeki Idle / Dance animasyonunu oynat
+          if (gltf.animations && gltf.animations.length > 0) {
+            mixer = new THREE.AnimationMixer(loadedModel);
+            const idleClip = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
+            mixer.clipAction(idleClip).play();
+          }
+        },
+        undefined,
+        () => {
+          // Dosya henüz yüklenmediyse yedek 3D büyücü figürü göster
+          const fallback = new THREE.Mesh(
+            new THREE.SphereGeometry(0.55, 20, 20),
+            new THREE.MeshStandardMaterial({ color: 0x9333ea })
+          );
+          fallback.position.y = 0.55;
+          loadedModel = fallback;
+          charHolder.add(loadedModel);
+        }
+      );
     }
 
-    function openSeedSelector(slotIndex) {
-      const box = document.getElementById('modal-content');
-      let html = `<h3>🌱 Toprağa Ne Ekelim?</h3><div class="grid-2x2">`;
-      SEEDS.forEach(s => {
-        html += `
-          <div class="clean-card">
-            <img src="${s.img}" alt="">
-            <div style="font-size:13px; font-weight:bold; margin-top:4px;">${s.name}</div>
-            <div style="font-size:11px; color:#8bc34a;">+${s.rate} / saat</div>
-            <button class="buy-pill" onclick="plantSeed(${slotIndex}, '${s.id}')">${s.cost.toLocaleString()} 🪙</button>
-          </div>
-        `;
-      });
-      html += `</div><button class="action-btn" style="background:#795548;" onclick="closeModal()">Vazgeç</button>`;
-      box.innerHTML = html;
-      document.getElementById('modal-overlay').classList.add('open');
-    }
+    loadCharacterModel('wizard.gltf');
 
-    function plantSeed(slotIndex, seedId) {
-      const seed = SEEDS.find(s => s.id === seedId);
-      if (game.coins >= seed.cost) {
-        game.coins -= seed.cost;
-        game.field[slotIndex] = { id: seed.id, img: seed.img, rate: seed.rate };
-        saveGame();
-        updateUI();
-        closeModal();
+    // Parmakla Sürükleme (Drag & Drop)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.23);
+    let isDragging = false;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.intersectObject(hitBox).length > 0) {
+        isDragging = true;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const target = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(dragPlane, target)) {
+        target.x = Math.max(-2.1, Math.min(2.1, target.x));
+        target.z = Math.max(-2.1, Math.min(2.1, target.z));
+        charHolder.position.x = target.x;
+        charHolder.position.z = target.z;
+        checkBoostZone();
+      }
+    });
+
+    window.addEventListener('pointerup', () => isDragging = false);
+
+    function checkBoostZone() {
+      const dist = charHolder.position.distanceTo(ringGroup.position);
+      const box = document.getElementById('boost-box');
+      if (dist < 0.9) {
+        state.isBoosted = true;
+        box.classList.add('active');
+        document.getElementById('boost-title').innerText = '⚡ ×2 GÜÇLENDİRİCİ AKTİF!';
+        outerRing.material.color.setHex(0x4ade80);
       } else {
-        alert('Yetersiz Coin!');
+        state.isBoosted = false;
+        box.classList.remove('active');
+        document.getElementById('boost-title').innerText = '×2 Güçlendirici Pasif';
+        outerRing.material.color.setHex(0x38bdf8);
       }
     }
 
-    function buyBuilding(id) {
-      const item = CATALOG.find(c => c.id === id);
-      if (game.coins >= item.cost) {
-        game.coins -= item.cost;
-        game.items[id] = (game.items[id] || 0) + 1;
-        saveGame();
-        updateUI();
-        openModal('buildings');
-      } else {
-        alert('Yetersiz Coin!');
-      }
+    // Kamera Kontrolleri
+    function zoomCam(dir) {
+      camera.position.z = Math.max(5.5, Math.min(13, camera.position.z + dir * 1.2));
+      camera.position.y = camera.position.z * 0.85;
+      camera.lookAt(0, 0, 0);
+    }
+    function resetCam() {
+      camera.position.set(0, 7.5, 8.8);
+      camera.lookAt(0, 0, 0);
     }
 
-    function spawnTapEffect(e) {
-      if (e.target.closest('.dock') || e.target.closest('.bottom-sheet') || e.target.closest('.admin-btn')) return;
-      game.coins += 1;
-      document.getElementById('coins').innerText = Math.floor(game.coins).toLocaleString();
-      createParticle(e.clientX, e.clientY, '+1 🪙');
-    }
-
-    function createParticle(x, y, text) {
-      const el = document.createElement('div');
-      el.className = 'floating-coin';
-      el.innerText = text;
-      el.style.left = (x - 15) + 'px';
-      el.style.top = (y - 15) + 'px';
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1300);
-    }
-
+    // Canlı 8 Basamaklı Sayaç
     setInterval(() => {
-      const perSec = getHourlyRate() / 3600;
-      if (perSec > 0) {
-        game.coins += perSec;
-        document.getElementById('coins').innerText = Math.floor(game.coins).toLocaleString();
-        saveGame();
-      }
-    }, 1000);
+      const mult = state.isBoosted ? 2 : 1;
+      const perTick = ((state.activeChar.daily / 86400) / 10) * mult;
+      state.mined += perTick;
+      document.getElementById('mined-amt').innerText = state.mined.toFixed(8);
+    }, 100);
 
-    function openModal(type) {
-      const box = document.getElementById('modal-content');
-      if (type === 'buildings') {
-        let html = `<h3>🏡 Köy Yapıları (${CATALOG.length} Çeşit)</h3><div class="grid-2x2">`;
-        CATALOG.forEach(item => {
-          const count = game.items[item.id] || 0;
-          html += `
-            <div class="clean-card">
-              <span class="badge-count">${count} Adet</span>
-              <img src="${item.img}" alt="">
-              <div style="font-size:13px; font-weight:bold; margin-top:4px;">${item.name}</div>
-              <div style="font-size:11px; color:#ffca28;">+${item.rate.toLocaleString()} / saat</div>
-              <button class="buy-pill" onclick="buyBuilding('${item.id}')">${item.cost.toLocaleString()} 🪙</button>
+    function collectEarnings() {
+      if (state.mined <= 0) return;
+      state.balance += state.mined;
+      state.mined = 0;
+      document.getElementById('balance').innerText = state.balance.toFixed(3);
+      document.getElementById('mined-amt').innerText = '0.00000000';
+    }
+
+    function openShop() {
+      const list = document.getElementById('char-list');
+      list.innerHTML = '';
+      CHARACTERS.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'char-row' + (state.selectedShopChar.id === c.id ? ' selected' : '');
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:28px;">${c.icon}</span>
+            <div>
+              <strong>${c.name}</strong>
+              <div style="font-size:11px; color:#94a3b8;">Günlük: ${c.daily.toFixed(2)} TRY</div>
             </div>
-          `;
-        });
-        html += `</div><button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>`;
-        box.innerHTML = html;
-      } else if (type === 'market') {
-        box.innerHTML = `
-          <img src="market-stall-1.png" style="height:70px; margin-bottom:6px;">
-          <h3>Coin Mağazası (+20% Bonus)</h3>
-          <p style="font-size:13px; color:#ffca28; margin:6px 0;">$3 Karşılığı 36,000 Coin</p>
-          <button class="action-btn" onclick="openModal('crypto')">Kripto ile Satın Al</button>
-          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>
-        `;
-      } else if (type === 'friends') {
-        const link = `https://t.me{BOT_USERNAME}?start=${userId}`;
-        box.innerHTML = `
-          <img src="grain-sack-1.png" style="height:64px; margin-bottom:6px;">
-          <h3>Arkadaşlarını Davet Et</h3>
-          <input type="text" readonly value="${link}" class="input-box">
-          <button class="action-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Davet linki kopyalandı!')">Linki Kopyala</button>
-        `;
-      } else if (type === 'crypto') {
-        box.innerHTML = `
-          <h3>Kripto Ödeme Ağı Seç</h3>
-          <div class="grid-2x2">
-            <div class="clean-card" style="cursor:pointer;" onclick="alert('TON adresi hazırlanıyor...')">💎 TON</div>
-            <div class="clean-card" style="cursor:pointer;" onclick="alert('USDT TRC20 adresi hazırlanıyor...')">💵 USDT (TRC20)</div>
-            <div class="clean-card" style="cursor:pointer;" onclick="alert('TRX adresi hazırlanıyor...')">🔺 TRX</div>
-            <div class="clean-card" style="cursor:pointer;" onclick="alert('BNB adresi hazırlanıyor...')">🟡 BNB</div>
           </div>
-          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Vazgeç</button>
+          <strong style="color:#fbbf24;">${c.price === 0 ? 'Ücretsiz' : c.price + ' TRY'}</strong>
         `;
-      } else if (type === 'admin') {
-        box.innerHTML = `
-          <h3>⚙️ Yönetici Paneli</h3>
-          <p style="font-size:12px; color:#ffca28; margin-top:4px;">Bakiye: ${Math.floor(game.coins).toLocaleString()} Coin</p>
-          <input type="number" id="admin-coin-amt" placeholder="Eklenecek Coin (örn: 100000)" class="input-box">
-          <button class="action-btn" onclick="adminAddCoins()">Bakiye Ekle</button>
-          <button class="action-btn" style="background:#c62828;" onclick="adminReset()">Oyunu Sıfırla</button>
-          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>
-        `;
-      }
-      document.getElementById('modal-overlay').classList.add('open');
+        div.onclick = () => {
+          state.selectedShopChar = c;
+          openShop();
+        };
+        list.appendChild(div);
+      });
+      document.getElementById('shop-modal').classList.add('open');
     }
 
-    function adminAddCoins() {
-      const val = parseInt(document.getElementById('admin-coin-amt').value);
-      if (val > 0) {
-        game.coins += val;
-        saveGame();
-        updateUI();
-        alert(val.toLocaleString() + ' Coin eklendi!');
-        openModal('admin');
+    function buySelectedChar() {
+      const c = state.selectedShopChar;
+      if (state.balance >= c.price) {
+        state.balance -= c.price;
+        state.activeChar = c;
+        document.getElementById('balance').innerText = state.balance.toFixed(3);
+        loadCharacterModel(c.file);
+        closeShop();
+      } else {
+        alert('Yetersiz bakiye!');
       }
     }
 
-    function adminReset() {
-      if (confirm('Tüm ilerleme sıfırlansın mı?')) {
-        localStorage.removeItem('villageOpenLand_v1');
-        location.reload();
-      }
+    function closeShop() {
+      document.getElementById('shop-modal').classList.remove('open');
     }
 
-    function closeModal() {
-      document.getElementById('modal-overlay').classList.remove('open');
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      if (mixer) mixer.update(delta);
+      renderer.render(scene, camera);
     }
-
-    updateUI();
+    animate();
   </script>
 </body>
 </html>
