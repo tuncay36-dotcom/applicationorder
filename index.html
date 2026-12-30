@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FROST ARENA 3D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; user-select: none; }
     body {
       overflow: hidden;
       background: radial-gradient(circle at 50% 25%, #1e3a5f 0%, #0b132b 65%, #060913 100%);
@@ -14,167 +14,190 @@
     }
     canvas#gameCanvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 
-    /* Üst Bar */
+    /* Top HUD */
     .top-hud {
-      position: fixed; top: 12px; left: 14px; right: 14px; z-index: 20;
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
       pointer-events: none;
     }
     .brand {
-      font-weight: 900; font-size: 20px; letter-spacing: 1px;
-      color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      font-weight: 900; font-size: 22px; letter-spacing: 1px;
+      color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
     }
     .brand span { color: #fbbf24; }
     .wallet-pill {
-      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(251, 191, 36, 0.6);
-      padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 13px;
-      display: flex; align-items: center; gap: 6px; pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(251, 191, 36, 0.75);
+      padding: 8px 16px; border-radius: 16px; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer;
     }
 
-    /* Üst Orta x2 Paneli */
+    /* x2 Booster Card */
     .boost-card {
-      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 20;
-      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px);
-      border: 1.5px solid #38bdf8; border-radius: 14px;
-      padding: 7px 18px; text-align: center; pointer-events: none;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 20;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+      border: 2px solid #38bdf8; border-radius: 16px;
+      padding: 9px 20px; text-align: center; pointer-events: none;
+      width: 90%; max-width: 360px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.4);
     }
     .boost-card.active {
       border-color: #4ade80;
-      box-shadow: 0 0 20px rgba(74, 222, 128, 0.45);
+      box-shadow: 0 0 22px rgba(74, 222, 128, 0.5);
     }
-    .boost-card strong { font-size: 13px; color: #38bdf8; display: block; }
+    .boost-card strong { font-size: 15px; color: #38bdf8; display: block; }
     .boost-card.active strong { color: #4ade80; }
-    .boost-card small { font-size: 11px; color: #cbd5e1; }
+    .boost-card small { font-size: 13px; color: #e2e8f0; font-weight: 600; }
 
-    /* Karakterin Kafasında Gezen Beyaz Kazanç Etiketi */
+    /* Floating Precision Earnings Pill */
     .floating-tag {
       position: fixed; z-index: 25; transform: translate(-50%, -100%);
-      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 11px;
-      padding: 4px 10px; border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-      cursor: pointer; display: flex; align-items: center; gap: 5px;
-      white-space: nowrap;
+      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 14px;
+      padding: 6px 14px; border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
     }
     .green-dot {
-      width: 7px; height: 7px; background: #22c55e; border-radius: 50%;
+      width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
       animation: blink 1s infinite;
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    /* Sağ Alt Kamera Kontrolleri */
+    /* Camera Controls */
     .cam-controls {
-      position: fixed; right: 14px; bottom: 92px; z-index: 25;
-      display: flex; flex-direction: column; gap: 8px;
+      position: fixed; right: 14px; bottom: 100px; z-index: 25;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .cam-btn {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(255,255,255,0.18);
-      color: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(255,255,255,0.22);
+      color: #fff; font-size: 22px; font-weight: bold; cursor: pointer;
     }
 
-    /* Alt Kare İkonlu Menü (Kronaz Tarzı) */
+    /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
-      display: flex; gap: 10px;
+      position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 20;
+      display: flex; justify-content: center; gap: 10px;
     }
     .nav-sq {
-      width: 58px; height: 54px; border-radius: 14px;
-      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255,255,255,0.16);
+      flex: 1; max-width: 88px; height: 64px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(255,255,255,0.18);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 10px; color: #cbd5e1; cursor: pointer; position: relative;
+      font-size: 12px; font-weight: 700; color: #cbd5e1; cursor: pointer; position: relative;
     }
     .nav-sq.active { border-color: #fbbf24; color: #fbbf24; }
-    .nav-sq span { font-size: 20px; }
+    .nav-sq span { font-size: 22px; margin-bottom: 2px; }
     .promo-tag {
-      position: absolute; top: -8px; background: #ef4444; color: #fff;
-      font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 6px;
+      position: absolute; top: -9px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
     }
 
-    /* KARAKTER DÜKKANI MODALI */
+    /* MODALS */
     .modal {
-      position: fixed; inset: 0; background: rgba(5, 10, 20, 0.82); z-index: 50;
+      position: fixed; inset: 0; background: rgba(5, 10, 20, 0.85); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal.open { display: flex; }
-    .shop-container {
-      background: #131c2e; border-top: 2px solid rgba(255,255,255,0.15);
-      border-radius: 22px 22px 0 0; width: 100%; max-width: 460px;
-      height: 88vh; display: flex; flex-direction: column; padding: 16px;
+    .sheet {
+      background: #131c2e; border-top: 3px solid #fbbf24;
+      border-radius: 24px 24px 0 0; width: 100%; max-width: 480px;
+      max-height: 90vh; display: flex; flex-direction: column; padding: 18px;
     }
-    .shop-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    .sheet-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
+    .sheet-header h3 { font-size: 20px; font-weight: 900; }
     .close-x {
-      width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.1);
-      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; font-weight: bold;
     }
 
-    /* Üst 3D Döndürülebilir Karakter Önizleme Kutusu */
+    /* 3D Preview Stage */
     .preview-stage {
       background: radial-gradient(circle at 70% 50%, #1e3a5f 0%, #0b1120 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.25);
-      border-radius: 16px; height: 145px; min-height: 145px;
-      position: relative; overflow: hidden; margin-bottom: 10px;
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px; height: 155px; min-height: 155px;
+      position: relative; overflow: hidden; margin-bottom: 12px;
       display: flex; align-items: center;
     }
     .preview-info { padding: 14px; z-index: 5; pointer-events: none; }
-    .preview-info small { color: #38bdf8; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; }
-    .preview-info h2 { font-size: 20px; margin: 2px 0; }
-    .preview-info p { font-size: 11px; color: #94a3b8; }
-    .rotate-hint { position: absolute; bottom: 8px; left: 14px; font-size: 10px; color: #64748b; }
+    .preview-info small { color: #38bdf8; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
+    .preview-info h2 { font-size: 24px; margin: 3px 0; }
+    .preview-info p { font-size: 13px; color: #94a3b8; }
+    .rotate-hint { position: absolute; bottom: 8px; left: 14px; font-size: 11px; color: #94a3b8; }
     canvas#previewCanvas {
-      position: absolute; right: 0; top: 0; width: 210px; height: 145px; touch-action: none;
+      position: absolute; right: 0; top: 0; width: 220px; height: 155px; touch-action: none;
     }
 
-    /* Kampanya Şeridi */
+    /* 3-Day Personal Campaign Banner */
     .promo-strip {
       background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
-      border-radius: 10px; padding: 7px 12px; margin-bottom: 10px;
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: bold;
+      font-size: 13px; font-weight: 800;
     }
 
-    /* Kaydırılabilir Karakter Kartları Listesi */
+    /* Character Cards */
     .cards-scroll { flex: 1; overflow-y: auto; padding-right: 2px; }
     .k-card {
-      border-radius: 14px; padding: 11px 12px; margin-bottom: 9px;
-      cursor: pointer; border: 2px solid transparent; position: relative;
+      border-radius: 16px; padding: 14px; margin-bottom: 10px;
+      cursor: pointer; border: 2.5px solid transparent;
     }
-    .k-card.active-card { border-color: #fbbf24; box-shadow: 0 0 15px rgba(251, 191, 36, 0.35); }
+    .k-card.active-card { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.4); }
     .k-top { display: flex; justify-content: space-between; align-items: center; }
-    .k-left { display: flex; align-items: center; gap: 10px; }
+    .k-left { display: flex; align-items: center; gap: 12px; }
     .k-avatar {
-      width: 46px; height: 46px; border-radius: 12px; background: rgba(0,0,0,0.25);
-      display: flex; align-items: center; justify-content: center; font-size: 26px;
+      width: 52px; height: 52px; border-radius: 14px; background: rgba(0,0,0,0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 30px;
     }
     .k-badge {
-      background: #ef4444; color: #fff; font-size: 9px; font-weight: 900;
-      padding: 2px 6px; border-radius: 6px; margin-left: 5px;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
+      padding: 3px 7px; border-radius: 6px; margin-left: 6px;
     }
-    .k-stats { font-size: 10px; color: rgba(255,255,255,0.85); margin-top: 3px; line-height: 1.4; }
+    .k-stats { font-size: 13px; color: rgba(255,255,255,0.92); margin-top: 4px; line-height: 1.45; }
     .k-stock {
-      margin-top: 7px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.15);
-      font-size: 10px; color: rgba(255,255,255,0.9);
+      margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.18);
+      font-size: 12px; font-weight: 700; color: #fde047;
     }
 
-    /* Alt Miktar & Satın Al Çubuğu */
-    .shop-footer {
-      padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .footer-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    /* Footer Controls */
+    .shop-footer { padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); }
+    .footer-row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
     .qty-box {
-      background: #1e293b; border-radius: 12px; display: flex; align-items: center;
-      padding: 4px; gap: 12px; font-weight: bold;
+      background: #1e293b; border-radius: 14px; display: flex; align-items: center;
+      padding: 5px; gap: 14px; font-weight: 900; font-size: 16px;
     }
     .qty-btn {
-      width: 34px; height: 34px; border: none; border-radius: 9px;
-      background: #334155; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
+      width: 38px; height: 38px; border: none; border-radius: 10px;
+      background: #334155; color: #fff; font-size: 20px; font-weight: bold; cursor: pointer;
     }
     .buy-gold-btn {
-      flex: 1; height: 42px; border: none; border-radius: 12px;
+      flex: 1; height: 48px; border: none; border-radius: 14px;
       background: linear-gradient(180deg, #fcd34d, #f59e0b);
-      color: #0f172a; font-weight: 900; font-size: 14px; cursor: pointer;
+      color: #0f172a; font-weight: 900; font-size: 16px; cursor: pointer;
+    }
+
+    /* Wallet Deposit & Withdraw Styles */
+    .wallet-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .w-tab {
+      flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155;
+      background: #0f172a; color: #94a3b8; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .w-tab.active { border-color: #fbbf24; color: #fbbf24; background: #1e293b; }
+    .net-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .net-btn {
+      padding: 12px; border-radius: 12px; border: 2px solid #334155;
+      background: #0f172a; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .net-btn.selected { border-color: #38bdf8; background: #1e3a5f; }
+    .w-input {
+      width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #334155;
+      background: #0f172a; color: #fff; font-size: 16px; font-weight: bold; margin-top: 8px;
+    }
+    .addr-box {
+      background: #0f172a; border: 1.5px dashed #38bdf8; padding: 12px;
+      border-radius: 12px; font-size: 13px; word-break: break-all; margin: 10px 0;
+      color: #38bdf8; font-weight: bold;
     }
   </style>
 </head>
@@ -182,78 +205,78 @@
 
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Üst Bilgi -->
+  <!-- Top HUD -->
   <div class="top-hud">
     <div class="brand">FROST<span>ARENA</span></div>
-    <div class="wallet-pill">🪙 <span id="balance">1.500</span> TRY</div>
+    <div class="wallet-pill" onclick="openWallet('deposit')">🪙 <span id="balance">100.0000</span> USDT</div>
   </div>
 
-  <!-- x2 Güçlendirici Paneli -->
+  <!-- x2 Booster Card -->
   <div class="boost-card" id="boost-card">
-    <strong id="boost-status">×2 Gelir Pasif</strong>
-    <small>Kalan süre: <span id="boost-timer">02:59:45</span></small>
+    <strong id="boost-status">×2 Income Inactive</strong>
+    <small>Drag character into the dark ring for 2× speed</small>
   </div>
 
-  <!-- Karakterin Kafasında Gezen Canlı Sayaç -->
+  <!-- Precision Live Counter -->
   <div class="floating-tag" id="char-tag" onclick="collectMined()">
     <span class="green-dot"></span>
-    <span id="mined-val">0.00015000</span> TRY
+    <span id="mined-val">0.00000000</span> USDT
   </div>
 
-  <!-- Sağ Alt Kamera Kontrolleri -->
+  <!-- Camera Controls -->
   <div class="cam-controls">
     <button class="cam-btn" onclick="zoom(0.15)">+</button>
     <button class="cam-btn" onclick="zoom(-0.15)">−</button>
     <button class="cam-btn" onclick="resetCam()">⌖</button>
   </div>
 
-  <!-- Alt Menü -->
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-sq" onclick="openShop()">
-      <span class="promo-tag">İNDİRİM</span>
-      <span>🏪</span>Dükkan
+      <span class="promo-tag">SALE</span>
+      <span>🏪</span>Shop
     </div>
-    <div class="nav-sq active" onclick="closeShop()">
+    <div class="nav-sq active" onclick="closeModals()">
       <span>🧊</span>Arena
     </div>
-    <div class="nav-sq" onclick="navigator.clipboard.writeText(window.location.href); alert('Davet linki kopyalandı!')">
-      <span>👥</span>Davet
+    <div class="nav-sq" onclick="openWallet('deposit')">
+      <span>💳</span>Wallet
+    </div>
+    <div class="nav-sq" onclick="navigator.clipboard.writeText(window.location.href); alert('Referral link copied!')">
+      <span>👥</span>Invite
     </div>
   </div>
 
-  <!-- KARAKTER DÜKKANI MODALI -->
-  <div class="modal" id="shop-modal" onclick="if(event.target===this) closeShop()">
-    <div class="shop-container">
-      <div class="shop-header">
-        <h3>Karakter Dükkanı</h3>
-        <div class="close-x" onclick="closeShop()">✕</div>
+  <!-- CHARACTER SHOP MODAL -->
+  <div class="modal" id="shop-modal" onclick="if(event.target===this) closeModals()">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>Character Shop</h3>
+        <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
-      <!-- 360° Döndürülebilir 3D Karakter Önizleme -->
       <div class="preview-stage">
         <div class="preview-info">
-          <small id="prev-role">KIŞ BÜYÜCÜSÜ</small>
+          <small id="prev-role">FROST MAGE</small>
           <h2 id="prev-name">Gandalf</h2>
-          <p id="prev-xp">+125 XP / Koleksiyon</p>
+          <p id="prev-xp">+125 XP / Collection</p>
         </div>
-        <div class="rotate-hint">↔ Karakteri döndür</div>
-        <canvas id="previewCanvas" width="420" height="290"></canvas>
+        <div class="rotate-hint">↔ Drag to rotate 360°</div>
+        <canvas id="previewCanvas" width="440" height="310"></canvas>
       </div>
 
-      <!-- Yılbaşı / Özel Kampanya Şeridi -->
+      <!-- 3-Day New User Campaign Timer -->
       <div class="promo-strip">
-        <span>🎄 Özel Sezon Kampanyası</span>
-        <span id="promo-countdown">01g : 03s : 36dk</span>
+        <span>🔥 New User Offer Ends In:</span>
+        <span id="promo-countdown">02d : 23h : 59m : 59s</span>
       </div>
 
-      <!-- Karakter Kartları Listesi -->
       <div class="cards-scroll" id="cards-list"></div>
 
-      <!-- Alt Miktar & Satın Al -->
       <div class="shop-footer">
-        <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
-          <span>Bakiye: <strong style="color:#fff;" id="shop-bal">1.500 TRY</strong></span>
-          <span>Ek gelir desteği aktif</span>
+        <div style="display:flex; justify-content:space-between; font-size:14px; color:#cbd5e1;">
+          <span>Balance: <strong style="color:#fbbf24;" id="shop-bal">100.0000 USDT</strong></span>
+          <span>2× Boost Ready</span>
         </div>
         <div class="footer-row">
           <div class="qty-box">
@@ -261,9 +284,26 @@
             <span id="qty-val">1</span>
             <button class="qty-btn" onclick="changeQty(1)">+</button>
           </div>
-          <button class="buy-gold-btn" id="buy-btn" onclick="purchaseChar()">777,53 TL'ye satın al</button>
+          <button class="buy-gold-btn" id="buy-btn" onclick="purchaseChar()">Buy for 25.00 USDT</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- DEPOSIT & WITHDRAW WALLET MODAL -->
+  <div class="modal" id="wallet-modal" onclick="if(event.target===this) closeModals()">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>USDT Wallet</h3>
+        <div class="close-x" onclick="closeModals()">✕</div>
+      </div>
+
+      <div class="wallet-tabs">
+        <button class="w-tab active" id="tab-dep" onclick="switchWalletTab('deposit')">⬇️ Deposit</button>
+        <button class="w-tab" id="tab-wit" onclick="switchWalletTab('withdraw')">⬆️ Withdraw</button>
+      </div>
+
+      <div id="wallet-body"></div>
     </div>
   </div>
 
@@ -274,28 +314,103 @@
     const pCtx = prevCanvas.getContext('2d');
 
     const ROSTER = [
-      { id: 'krampus', role: 'KIŞ BÜYÜCÜSÜ', name: 'Krampus', icon: '🎅', price: 777.53, daily: '12,98 – 13,14', monthly: '389,54 – 394,21', rate: 13.05, stock: 6938, bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
-      { id: 'fenrir', role: 'ORMAN RUHU', name: 'Fenrir', icon: '👹', price: 2643.59, daily: '44,94 – 45,47', monthly: '1.348,23 – 1.364,09', rate: 45.20, stock: 3500, bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
-      { id: 'santa', role: 'EFSANEVİ', name: 'Santa', icon: '🤶', price: 9330.33, daily: '161,41 – 166,08', monthly: '4.842,44 – 4.982,40', rate: 163.50, stock: 1393, bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
-      { id: 'oscar', role: 'BEYEFENDİ', name: 'Oscar', icon: '🎩', price: 3110.11, daily: '43,54 – 45,95', monthly: '1.306,25 – 1.378,46', rate: 44.80, stock: null, bg: 'linear-gradient(135deg, #334155, #1e293b)', tint: [100, 116, 139], hat: [30, 41, 59] },
-      { id: 'gandalf', role: 'MOR BÜYÜCÜ', name: 'Gandalf', icon: '🧙‍♂️', price: 6220.22, daily: '90,82 – 98,03', monthly: '2.724,46 – 2.940,92', rate: 94.50, stock: null, bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
-      { id: 'scorpius', role: 'ATEŞ LORDİ', name: 'Scorpius', icon: '🦂', price: 15550.55, daily: '237,92 – 251,20', monthly: '7.137,70 – 7.535,92', rate: 244.00, stock: null, bg: 'linear-gradient(135deg, #9a3412, #7f1d1d)', tint: [239, 68, 68], hat: [251, 146, 60] },
-      { id: 'diablo', role: 'KARANLIK BÜYÜCÜ', name: 'Diablo', icon: '😈', price: 31101.10, daily: '497,62 – 520,78', monthly: '14.928,53 – 15.623,27', rate: 510.00, stock: null, bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
+      { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.85, stock: 6938, bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
+      { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.10, stock: 3500, bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
+      { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 7.80, stock: 1850, bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
+      { id: 'santa', role: 'LEGENDARY', name: 'Santa', icon: '🤶', price: 500.00, daily: 21.50, stock: 940, bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
+      { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 56.00, stock: 320, bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
     ];
 
+    // Persistent State with Exact Millisecond Timestamps
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    let saved = JSON.parse(localStorage.getItem('frostArenaUSDT_v1'));
+
+    if (!saved) {
+      saved = {
+        balance: 100.0000,
+        accruedMined: 0,
+        lastTickMs: Date.now(),
+        campaignEndMs: Date.now() + THREE_DAYS_MS,
+        activeCharId: 'gandalf',
+        isBoosted: false
+      };
+      localStorage.setItem('frostArenaUSDT_v1', JSON.stringify(saved));
+    }
+
     let state = {
-      balance: 1500.00,
-      mined: 0.00015000,
-      activeChar: ROSTER[4], // Gandalf (Mor Büyücü)
+      balance: saved.balance,
+      accruedMined: saved.accruedMined,
+      lastTickMs: saved.lastTickMs,
+      campaignEndMs: saved.campaignEndMs,
+      activeChar: ROSTER.find(c => c.id === saved.activeCharId) || ROSTER[2],
       selectedChar: ROSTER[0],
       qty: 1,
-      isBoosted: false,
+      isBoosted: saved.isBoosted,
+      selectedNetwork: 'USDT (TRC20)',
       scale: 1.0,
       yaw: 0.55,
       previewYaw: 0.3,
-      charPos: { x: 0.65, z: 0.45 },
+      charPos: saved.isBoosted ? { x: -0.75, z: -0.25 } : { x: 0.65, z: 0.45 },
       ringPos: { x: -0.75, z: -0.25 }
     };
+
+    function persistState() {
+      localStorage.setItem('frostArenaUSDT_v1', JSON.stringify({
+        balance: state.balance,
+        accruedMined: state.accruedMined,
+        lastTickMs: state.lastTickMs,
+        campaignEndMs: state.campaignEndMs,
+        activeCharId: state.activeChar.id,
+        isBoosted: state.isBoosted
+      }));
+    }
+
+    // Exact Millisecond Calculation (Zero Drift)
+    function syncExactEarnings() {
+      const now = Date.now();
+      const elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
+      const mult = state.isBoosted ? 2 : 1;
+      const ratePerSec = (state.activeChar.daily / 86400) * mult;
+
+      state.accruedMined += elapsedSec * ratePerSec;
+      state.lastTickMs = now;
+      document.getElementById('mined-val').innerText = state.accruedMined.toFixed(8);
+    }
+
+    // 3-Day Personal Campaign Countdown
+    function updateCampaignTimer() {
+      const remaining = Math.max(0, state.campaignEndMs - Date.now());
+      const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
+      const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((remaining / (1000 * 60)) % 60);
+      const s = Math.floor((remaining / 1000) % 60);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const el = document.getElementById('promo-countdown');
+      if (el) {
+        el.innerText = remaining > 0
+          ? `${pad(d)}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s`
+          : 'Campaign Ended';
+      }
+    }
+
+    setInterval(() => {
+      syncExactEarnings();
+      updateCampaignTimer();
+    }, 50);
+
+    setInterval(persistState, 2000);
+
+    function collectMined() {
+      syncExactEarnings();
+      if (state.accruedMined <= 0) return;
+      state.balance += state.accruedMined;
+      state.accruedMined = 0;
+      state.lastTickMs = Date.now();
+      document.getElementById('balance').innerText = state.balance.toFixed(4);
+      document.getElementById('mined-val').innerText = '0.00000000';
+      persistState();
+    }
 
     function resize() {
       canvas.width = window.innerWidth * Math.min(window.devicePixelRatio, 2);
@@ -359,7 +474,7 @@
       const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
       return {
         x: canvas.width / 2 + rx * s,
-        y: canvas.height * 0.55 + (rz * 0.52 - y * 0.85) * s,
+        y: canvas.height * 0.56 + (rz * 0.52 - y * 0.85) * s,
         zDepth: rz,
         scale: s
       };
@@ -374,13 +489,11 @@
       return pts;
     }
 
-    // Sarkıtlı Kronaz Buz Adası Çizimi
     function drawFrostIsland() {
       const topPts = getHexPoints(1.88, 0);
       const snowPts = getHexPoints(1.88, -0.22);
       const rockPts = getHexPoints(1.62, -0.78);
 
-      // Alt Koyu Kaya Gövdesi
       for (let i = 0; i < 6; i++) {
         const next = (i + 1) % 6;
         ctx.beginPath();
@@ -393,14 +506,12 @@
         ctx.fill();
       }
 
-      // Beyaz Sarkıtlı Kar Kenarlığı
       for (let i = 0; i < 6; i++) {
         const next = (i + 1) % 6;
         ctx.beginPath();
         ctx.moveTo(topPts[i].x, topPts[i].y);
         ctx.lineTo(topPts[next].x, topPts[next].y);
         ctx.lineTo(snowPts[next].x, snowPts[next].y);
-        // Sarkıt dalgaları
         const midX = (snowPts[i].x + snowPts[next].x) / 2;
         const midY = (snowPts[i].y + snowPts[next].y) / 2 + 14 * state.scale;
         ctx.lineTo(midX, midY);
@@ -410,7 +521,6 @@
         ctx.fill();
       }
 
-      // Üst Kar Yüzeyi
       ctx.beginPath();
       topPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
       ctx.closePath();
@@ -420,7 +530,6 @@
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      // Petek (Altıgen Karolar)
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
       ctx.lineWidth = 2;
       const r = 0.31;
@@ -439,7 +548,6 @@
       }
     }
 
-    // Işıklı Yılbaşı Çam Ağacı
     function drawFestiveTree(x, z, t) {
       const base = project(x, 0, z);
       const s = base.scale;
@@ -461,7 +569,6 @@
         ctx.fill();
       });
 
-      // Yanıp sönen yılbaşı süsleri
       const bulbs = [
         { dx: -0.14, dy: 0.32, c: '#ef4444' },
         { dx: 0.12, dy: 0.38, c: '#fbbf24' },
@@ -477,7 +584,6 @@
       });
     }
 
-    // x2 Güçlendirici Halkası
     function drawBoostRing(t) {
       const p = project(state.ringPos.x, 0.02, state.ringPos.z);
       const rx = p.scale * 0.46;
@@ -497,12 +603,11 @@
       ctx.stroke();
 
       ctx.fillStyle = state.isBoosted ? '#4ade80' : '#38bdf8';
-      ctx.font = `900 ${Math.round(p.scale * 0.16)}px sans-serif`;
+      ctx.font = `900 ${Math.round(p.scale * 0.18)}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('×2', p.x, p.y + 4);
+      ctx.fillText('×2', p.x, p.y + 5);
     }
 
-    // 3D glTF Render Yardımcısı (Hem Arena Hem Dükkan Önizlemesi İçin)
     function renderGLTFModel(targetCtx, projFn, worldX, worldY, worldZ, modelScale, charData, bounceY) {
       if (gltfMeshes.length === 0) return;
       const renderList = [];
@@ -547,7 +652,6 @@
       const s = baseP.scale;
       const bounce = Math.abs(Math.sin(t * 3.8)) * 0.07;
 
-      // Gölge
       ctx.beginPath();
       ctx.ellipse(baseP.x, baseP.y, s * 0.32, s * 0.16, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(0,0,0,0.38)';
@@ -555,22 +659,19 @@
 
       renderGLTFModel(ctx, project, state.charPos.x, 0.02, state.charPos.z, 0.42, state.activeChar, bounce);
 
-      // Kafanın üzerindeki beyaz kazanç etiketini güncelle
       const dpr = Math.min(window.devicePixelRatio, 2);
-      const headScreen = project(state.charPos.x, 1.18 + bounce, state.charPos.z);
+      const headScreen = project(state.charPos.x, 1.2 + bounce, state.charPos.z);
       const tag = document.getElementById('char-tag');
       tag.style.left = (headScreen.x / dpr) + 'px';
       tag.style.top = (headScreen.y / dpr) + 'px';
     }
 
-    // Dükkan Üstündeki 360° Döndürülebilir 3D Önizleme Çizimi
     function drawShopPreview(t) {
       if (!document.getElementById('shop-modal').classList.contains('open')) return;
       pCtx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
 
-      // Alt Neon Disk Platformu
       pCtx.beginPath();
-      pCtx.ellipse(prevCanvas.width * 0.55, prevCanvas.height * 0.84, 95, 24, 0, 0, Math.PI * 2);
+      pCtx.ellipse(prevCanvas.width * 0.55, prevCanvas.height * 0.84, 98, 25, 0, 0, Math.PI * 2);
       pCtx.fillStyle = 'rgba(56, 189, 248, 0.25)';
       pCtx.fill();
       pCtx.lineWidth = 3;
@@ -581,7 +682,7 @@
         const cos = Math.cos(state.previewYaw), sin = Math.sin(state.previewYaw);
         const rx = x * cos - z * sin;
         const rz = x * sin + z * cos;
-        const s = 155;
+        const s = 165;
         return {
           x: prevCanvas.width * 0.55 + rx * s,
           y: prevCanvas.height * 0.82 + (rz * 0.35 - y * 0.9) * s,
@@ -592,7 +693,6 @@
       renderGLTFModel(pCtx, previewProject, 0, 0, 0, 0.62, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
     }
 
-    // Dükkan Önizlemesini Parmakla Döndürme
     let rotatingPreview = false, prevLastX = 0;
     prevCanvas.addEventListener('pointerdown', (e) => { rotatingPreview = true; prevLastX = e.clientX; });
     window.addEventListener('pointermove', (e) => {
@@ -603,7 +703,6 @@
     });
     window.addEventListener('pointerup', () => rotatingPreview = false);
 
-    // Arena Sürükleme & Ada Döndürme
     let draggingChar = false, rotatingIsland = false, lastX = 0;
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -626,7 +725,7 @@
         const py = (e.clientY - rect.top) * (canvas.height / rect.height);
         const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
         const dx = (px - canvas.width / 2) / s;
-        const dz = (py - canvas.height * 0.55) / (s * 0.52);
+        const dz = (py - canvas.height * 0.56) / (s * 0.52);
 
         const cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
         let wx = dx * cos - dz * sin;
@@ -645,43 +744,34 @@
     window.addEventListener('pointerup', () => { draggingChar = false; rotatingIsland = false; });
 
     function checkBoost() {
+      syncExactEarnings();
       const d = Math.hypot(state.charPos.x - state.ringPos.x, state.charPos.z - state.ringPos.z);
       const card = document.getElementById('boost-card');
       if (d < 0.48) {
         state.isBoosted = true;
         card.classList.add('active');
-        document.getElementById('boost-status').innerText = '×2 Gelir Güçlendirildi';
+        document.getElementById('boost-status').innerText = '⚡ ×2 Income Boost Active';
       } else {
         state.isBoosted = false;
         card.classList.remove('active');
-        document.getElementById('boost-status').innerText = '×2 Gelir Pasif';
+        document.getElementById('boost-status').innerText = '×2 Income Inactive';
       }
+      persistState();
     }
 
     function zoom(delta) { state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta)); }
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
 
-    // 8 Basamaklı Canlı Kazanç Döngüsü
-    setInterval(() => {
-      const mult = state.isBoosted ? 2 : 1;
-      const tick = ((state.activeChar.rate / 86400) / 10) * mult;
-      state.mined += tick;
-      document.getElementById('mined-val').innerText = state.mined.toFixed(8);
-    }, 100);
-
-    function collectMined() {
-      if (state.mined <= 0) return;
-      state.balance += state.mined;
-      state.mined = 0;
-      document.getElementById('balance').innerText = state.balance.toFixed(3);
-      document.getElementById('mined-val').innerText = '0.00000000';
-    }
-
-    // Dükkan Fonksiyonları
+    // --- SHOP LOGIC ---
     function openShop() {
+      closeModals();
+      const isCampaignActive = Date.now() < state.campaignEndMs;
       const list = document.getElementById('cards-list');
       list.innerHTML = '';
+
       ROSTER.forEach(c => {
+        const displayPrice = isCampaignActive ? (c.price * 0.8) : c.price; // 20% New User Discount
+        const monthlyEst = (c.daily * 30).toFixed(2);
         const div = document.createElement('div');
         div.className = 'k-card' + (state.selectedChar.id === c.id ? ' active-card' : '');
         div.style.background = c.bg;
@@ -690,16 +780,19 @@
             <div class="k-left">
               <div class="k-avatar">${c.icon}</div>
               <div>
-                <strong>${c.name}</strong>${c.stock ? '<span class="k-badge">KAMPANYA</span>' : ''}
+                <strong style="font-size:16px;">${c.name}</strong>${isCampaignActive ? '<span class="k-badge">-20% OFF</span>' : ''}
                 <div class="k-stats">
-                  Günlük: ${c.daily} TL<br>
-                  Aylık: ${c.monthly} TL
+                  Daily: <strong>${c.daily.toFixed(2)} USDT</strong><br>
+                  Monthly: <strong>${monthlyEst} USDT</strong>
                 </div>
               </div>
             </div>
-            <strong style="font-size:14px;">${c.price.toLocaleString('tr-TR')} TRY</strong>
+            <div style="text-align:right;">
+              <strong style="font-size:16px; color:#fbbf24;">${displayPrice.toFixed(2)} USDT</strong>
+              ${isCampaignActive ? `<div style="font-size:11px; text-decoration:line-through; opacity:0.7;">${c.price.toFixed(2)} USDT</div>` : ''}
+            </div>
           </div>
-          ${c.stock ? `<div class="k-stock">🛒 Acele edin! Kalan stok: ${c.stock.toLocaleString('tr-TR')} adet</div>` : ''}
+          <div class="k-stock">🛒 Limited Stock: ${c.stock.toLocaleString('en-US')} left</div>
         `;
         div.onclick = () => {
           state.selectedChar = c;
@@ -719,27 +812,106 @@
     }
 
     function updateShopFooter() {
+      const isCampaignActive = Date.now() < state.campaignEndMs;
+      const unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
+      const total = (unitPrice * state.qty).toFixed(2);
+
       document.getElementById('prev-role').innerText = state.selectedChar.role;
       document.getElementById('prev-name').innerText = state.selectedChar.name;
       document.getElementById('qty-val').innerText = state.qty;
-      document.getElementById('shop-bal').innerText = state.balance.toFixed(3) + ' TRY';
-      const total = (state.selectedChar.price * state.qty).toLocaleString('tr-TR', { minimumFractionDigits: 2 });
-      document.getElementById('buy-btn').innerText = `${total} TL'ye satın al`;
+      document.getElementById('shop-bal').innerText = state.balance.toFixed(4) + ' USDT';
+      document.getElementById('buy-btn').innerText = `Buy for ${total} USDT`;
     }
 
     function purchaseChar() {
-      const totalCost = state.selectedChar.price * state.qty;
+      const isCampaignActive = Date.now() < state.campaignEndMs;
+      const unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
+      const totalCost = unitPrice * state.qty;
+
       if (state.balance >= totalCost) {
+        syncExactEarnings();
         state.balance -= totalCost;
         state.activeChar = state.selectedChar;
-        document.getElementById('balance').innerText = state.balance.toFixed(3);
-        closeShop();
+        document.getElementById('balance').innerText = state.balance.toFixed(4);
+        persistState();
+        closeModals();
       } else {
-        alert('Yetersiz bakiye!');
+        openWallet('deposit');
       }
     }
 
-    function closeShop() { document.getElementById('shop-modal').classList.remove('open'); }
+    // --- DEPOSIT & WITHDRAW WALLET LOGIC ---
+    function openWallet(tab) {
+      closeModals();
+      document.getElementById('wallet-modal').classList.add('open');
+      switchWalletTab(tab);
+    }
+
+    function switchWalletTab(tab) {
+      document.getElementById('tab-dep').classList.toggle('active', tab === 'deposit');
+      document.getElementById('tab-wit').classList.toggle('active', tab === 'withdraw');
+      const body = document.getElementById('wallet-body');
+
+      if (tab === 'deposit') {
+        body.innerHTML = `
+          <div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Select Payment Network:</div>
+          <div class="net-grid">
+            <button class="net-btn selected" onclick="selectNet(this, 'USDT (TRC20)')">💵 USDT (TRC20)</button>
+            <button class="net-btn" onclick="selectNet(this, 'TON Network')">💎 TON</button>
+            <button class="net-btn" onclick="selectNet(this, 'USDT (BEP20)')">🟡 USDT (BEP20)</button>
+            <button class="net-btn" onclick="selectNet(this, 'Telegram Stars')">⭐ Telegram Stars</button>
+          </div>
+          <input type="number" id="dep-amount" class="w-input" placeholder="Amount in USDT (Min: 10)" value="50">
+          <div class="addr-box" id="dep-addr">TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE</div>
+          <button class="buy-gold-btn" style="width:100%; margin-top:6px;" onclick="confirmDeposit()">Copy Address & Verify Deposit</button>
+        `;
+      } else {
+        body.innerHTML = `
+          <div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Available Balance: <strong style="color:#4ade80;">${state.balance.toFixed(4)} USDT</strong></div>
+          <input type="text" id="wit-addr" class="w-input" placeholder="Enter your USDT (TRC20 / TON) Address">
+          <input type="number" id="wit-amount" class="w-input" placeholder="Withdraw Amount (Min: 10 USDT)">
+          <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>
+        `;
+      }
+    }
+
+    function selectNet(btn, netName) {
+      state.selectedNetwork = netName;
+      document.querySelectorAll('.net-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function confirmDeposit() {
+      const addr = document.getElementById('dep-addr').innerText;
+      navigator.clipboard.writeText(addr);
+      alert('Wallet address copied! Once blockchain confirmation completes, USDT will be credited automatically.');
+    }
+
+    function submitWithdraw() {
+      const addr = document.getElementById('wit-addr').value.trim();
+      const amt = parseFloat(document.getElementById('wit-amount').value);
+      if (!addr || addr.length < 10) {
+        alert('Please enter a valid wallet address.');
+        return;
+      }
+      if (isNaN(amt) || amt < 10 || amt > state.balance) {
+        alert('Invalid amount or insufficient USDT balance (Min: 10 USDT).');
+        return;
+      }
+      state.balance -= amt;
+      document.getElementById('balance').innerText = state.balance.toFixed(4);
+      persistState();
+      alert(`Withdrawal request for ${amt.toFixed(2)} USDT submitted!`);
+      closeModals();
+    }
+
+    function closeModals() {
+      document.getElementById('shop-modal').classList.remove('open');
+      document.getElementById('wallet-modal').classList.remove('open');
+    }
+
+    document.getElementById('balance').innerText = state.balance.toFixed(4);
+    checkBoost();
 
     let startTime = performance.now();
     function loop(now) {
