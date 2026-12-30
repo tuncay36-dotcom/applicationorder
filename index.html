@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Canlı Köy & Tarla Çiftliği</title>
+  <title>Köy Çiftliği</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body {
-      background: linear-gradient(180deg, #4fc3f7 0%, #81c784 22%, #558b2f 65%, #33691e 100%);
+      background: linear-gradient(180deg, #64b5f6 0%, #9ccc65 18%, #689f38 55%, #33691e 100%);
       color: #fff;
       height: 100vh;
       overflow: hidden;
@@ -18,177 +18,186 @@
       position: relative;
     }
 
-    /* Gökyüzü Efektleri */
+    /* Yumuşak Bulutlar */
     .cloud {
-      position: absolute; top: 10px; font-size: 44px; opacity: 0.75;
-      pointer-events: none; z-index: 1; animation: moveClouds 30s linear infinite;
+      position: absolute; top: 14px; font-size: 40px; opacity: 0.65;
+      pointer-events: none; z-index: 1; animation: moveClouds 35s linear infinite;
     }
-    .cloud.c2 { top: 45px; font-size: 32px; animation-duration: 42s; animation-delay: -15s; opacity: 0.5; }
+    .cloud.c2 { top: 44px; font-size: 28px; animation-duration: 48s; animation-delay: -18s; opacity: 0.45; }
     @keyframes moveClouds { from { left: -80px; } to { left: 110vw; } }
 
-    /* Üst HUD */
+    /* Üst Şeffaf Bilgi Çubuğu */
     .hud-top {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; z-index: 50; gap: 6px;
+      padding: 12px 14px; z-index: 50;
     }
     .pill {
-      background: rgba(46, 29, 23, 0.92); border: 2px solid #ffb300;
-      padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 13px;
-      display: flex; align-items: center; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      background: rgba(38, 24, 19, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 193, 7, 0.75);
+      padding: 6px 14px; border-radius: 20px;
+      font-weight: bold; font-size: 13px;
+      display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
-    .admin-badge {
-      background: #d32f2f; border: 2px solid #fff; padding: 5px 10px;
-      border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer; display: none;
-    }
-
-    /* ANA SAHNE (TARLA & KUYU & BÜYÜK AĞAÇLAR) */
-    .farm-scene {
-      flex: 1; position: relative; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 10px; z-index: 10;
+    .admin-btn {
+      background: #c62828; border: 1.5px solid #fff; padding: 5px 10px;
+      border-radius: 14px; font-size: 11px; font-weight: bold; cursor: pointer; display: none;
     }
 
-    /* Büyük Sallanan Ağaçlar */
-    .big-tree-left {
-      position: absolute; top: -5px; left: -12px; width: 115px; z-index: 5;
-      pointer-events: none; transform-origin: bottom center; animation: sway 4s ease-in-out infinite;
-      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.4));
-    }
-    .big-tree-right {
-      position: absolute; top: -5px; right: -12px; width: 125px; z-index: 5;
-      pointer-events: none; transform-origin: bottom center; animation: sway 4.5s ease-in-out infinite reverse;
-      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.4));
-    }
-    @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-
-    /* Kuyu ve Sulama Yolu */
-    .well-zone {
-      position: relative; width: 100%; max-width: 340px; height: 95px;
-      display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
-    }
-    .well-img {
-      width: 78px; z-index: 8; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.45));
+    /* AÇIK ARAZİ SAHNESİ (KUTUSUZ & DOĞAL) */
+    .landscape {
+      flex: 1; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 10;
     }
 
-    /* Kuyu ile Tarla Arası Gidip Gelen Su Kovası */
+    /* Dev Ağaçlar */
+    .tree-left {
+      position: absolute; top: -15px; left: -22px; width: 155px; z-index: 4;
+      pointer-events: none; transform-origin: bottom center;
+      animation: sway 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 12px 10px rgba(0,0,0,0.35));
+    }
+    .tree-right {
+      position: absolute; top: -10px; right: -22px; width: 165px; z-index: 4;
+      pointer-events: none; transform-origin: bottom center;
+      animation: sway 5s ease-in-out infinite reverse;
+      filter: drop-shadow(0 12px 10px rgba(0,0,0,0.35));
+    }
+    @keyframes sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+
+    /* Su Kuyusu */
+    .well-spot {
+      position: relative; margin-bottom: 18px; z-index: 8;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .well-spot img {
+      width: 92px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.4));
+    }
+
+    /* Yavaşça Süzülen Su Kovası */
     .water-bucket {
-      position: absolute; top: 45px; left: 50%; font-size: 26px; z-index: 25;
-      pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5));
-      animation: carryWater 6s ease-in-out infinite;
+      position: absolute; top: 55px; left: 50%; font-size: 26px; z-index: 30;
+      pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45));
+      animation: slowWatering 9s ease-in-out infinite;
     }
-    @keyframes carryWater {
-      0% { transform: translate(-20px, 0px) scale(0.9); opacity: 0.9; }
-      25% { transform: translate(-75px, 65px) scale(1.1); }
-      50% { transform: translate(0px, 115px) scale(1.15); }
-      75% { transform: translate(75px, 65px) scale(1.1); }
-      100% { transform: translate(-20px, 0px) scale(0.9); opacity: 0.9; }
+    @keyframes slowWatering {
+      0% { transform: translate(-15px, 0px) scale(0.85); opacity: 0.85; }
+      30% { transform: translate(-70px, 85px) scale(1.05); opacity: 1; }
+      55% { transform: translate(0px, 145px) scale(1.1); opacity: 1; }
+      80% { transform: translate(70px, 85px) scale(1.05); opacity: 1; }
+      100% { transform: translate(-15px, 0px) scale(0.85); opacity: 0.85; }
     }
 
-    /* Ekilebilir Tarla Alanı (6 Parsel) */
-    .soil-board {
-      background: rgba(78, 52, 46, 0.85); border: 4px solid #3e2723;
-      border-radius: 22px; padding: 12px; width: 100%; max-width: 350px;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.45); z-index: 15;
+    /* Doğal Toprak Parseller (Çerçevesiz, Sadece Toprak Yastıklar) */
+    .open-field {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      width: 100%; max-width: 330px; padding: 0 12px; z-index: 15;
     }
-    .soil-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: #ffca28; font-weight: bold; margin-bottom: 8px;
+    .earth-patch {
+      aspect-ratio: 1;
+      background: radial-gradient(ellipse at center, #6d4c41 0%, #4e342e 75%, rgba(62,39,35,0) 100%);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+      transition: transform 0.15s;
     }
-    .field-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    .earth-patch:active { transform: scale(0.92); }
+    .earth-patch img {
+      width: 72px; height: 72px; object-fit: contain;
+      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.45));
+      animation: gentleGrow 3s ease-in-out infinite;
     }
-    .field-slot {
-      aspect-ratio: 1; background: #5d4037; border: 2px dashed #a1887f;
-      border-radius: 14px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; cursor: pointer;
-      position: relative; transition: transform 0.12s;
+    @keyframes gentleGrow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .patch-tag {
+      position: absolute; bottom: -4px;
+      background: rgba(38, 24, 19, 0.82); color: #ffca28;
+      font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 10px;
     }
-    .field-slot.planted {
-      background: #4e342e; border: 2px solid #8bc34a;
-    }
-    .field-slot:active { transform: scale(0.93); }
-    .field-slot img { width: 54px; height: 54px; object-fit: contain; animation: pulseCrop 2.5s infinite; }
-    @keyframes pulseCrop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
-    .slot-label { font-size: 10px; font-weight: bold; margin-top: 2px; color: #d7ccc8; }
 
-    /* Hareketli Saman Arabası */
+    /* Yavaş Giden Saman Arabası */
     .moving-cart {
-      position: absolute; bottom: 4px; width: 54px; z-index: 6; pointer-events: none;
-      animation: driveCart 18s linear infinite;
+      position: absolute; bottom: 6px; width: 58px; z-index: 6; pointer-events: none;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.4));
+      animation: driveCart 24s linear infinite;
     }
     @keyframes driveCart {
-      0% { left: -65px; transform: scaleX(1); }
+      0% { left: -70px; transform: scaleX(1); }
       48% { left: calc(100vw + 10px); transform: scaleX(1); }
       50% { left: calc(100vw + 10px); transform: scaleX(-1); }
-      98% { left: -65px; transform: scaleX(-1); }
-      100% { left: -65px; transform: scaleX(1); }
+      98% { left: -70px; transform: scaleX(-1); }
+      100% { left: -70px; transform: scaleX(1); }
     }
 
-    /* Uçan Coin Partikülleri */
+    /* Uçan Altın Efekti */
     .floating-coin {
       position: fixed; font-weight: bold; font-size: 14px; color: #ffeb3b;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.85); pointer-events: none; z-index: 999;
-      animation: floatUp 1.2s ease-out forwards;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8); pointer-events: none; z-index: 999;
+      animation: floatUp 1.3s ease-out forwards;
     }
     @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.85); }
-      100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-55px); }
     }
 
-    /* Alt Yüzen Menü (5 Sekme) */
-    .dock-wrapper { padding: 8px 10px 14px; display: flex; justify-content: center; z-index: 50; }
+    /* Alt Menü */
+    .dock-wrapper { padding: 8px 12px 14px; display: flex; justify-content: center; z-index: 50; }
     .dock {
-      background: rgba(46, 29, 23, 0.96); border: 2px solid #8d6e63; border-radius: 22px;
+      background: rgba(38, 24, 19, 0.92); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.18); border-radius: 24px;
       display: flex; justify-content: space-around; align-items: center;
-      width: 100%; max-width: 400px; padding: 7px 6px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      width: 100%; max-width: 400px; padding: 8px 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
     .dock-btn {
       display: flex; flex-direction: column; align-items: center;
-      font-size: 10px; color: #d7ccc8; cursor: pointer; gap: 2px; flex: 1;
+      font-size: 10px; color: #d7ccc8; cursor: pointer; gap: 3px; flex: 1;
     }
     .dock-btn.active { color: #ffca28; font-weight: bold; }
     .dock-btn img { width: 26px; height: 26px; object-fit: contain; }
 
     /* Açılır Pencere (Modal) */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       display: none; align-items: flex-end; justify-content: center; z-index: 200;
     }
     .modal-overlay.open { display: flex; }
     .bottom-sheet {
-      background: #5d4037; border-top: 4px solid #ffb300; border-radius: 24px 24px 0 0;
-      padding: 18px; width: 100%; max-width: 450px; max-height: 78vh; overflow-y: auto;
+      background: #4e342e; border-top: 3px solid #ffb300; border-radius: 26px 26px 0 0;
+      padding: 18px; width: 100%; max-width: 450px; max-height: 80vh; overflow-y: auto;
       text-align: center; animation: slideUp 0.25s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-    /* Market Kartları (8 Ürünlü Grid) */
-    .market-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
+    /* Yapılar ve Market Kartları (Beğendiğiniz 2x2 Düzen) */
+    .grid-2x2 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px;
     }
-    .m-card {
-      background: #4e342e; border: 2px solid #8d6e63; border-radius: 16px;
-      padding: 10px 8px; display: flex; flex-direction: column; align-items: center;
-      position: relative;
+    .clean-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 202, 40, 0.4);
+      border-radius: 20px; padding: 12px 8px;
+      display: flex; flex-direction: column; align-items: center; position: relative;
     }
-    .m-card img { width: 64px; height: 64px; object-fit: contain; }
-    .m-badge {
-      position: absolute; top: 6px; right: 6px; background: #ff8f00;
-      font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 8px;
+    .clean-card img { width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.4)); }
+    .badge-count {
+      position: absolute; top: 8px; right: 8px; background: #ff8f00;
+      font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 10px;
     }
-    .m-btn {
-      width: 100%; margin-top: 6px; padding: 6px; border: none; border-radius: 10px;
+    .buy-pill {
+      margin-top: 6px; width: 100%; padding: 6px; border: none; border-radius: 12px;
       background: linear-gradient(180deg, #42a5f5, #1e88e5); color: #fff;
       font-weight: bold; font-size: 12px; cursor: pointer;
     }
     .action-btn {
-      width: 100%; padding: 11px; border: none; border-radius: 12px;
+      width: 100%; padding: 12px; border: none; border-radius: 14px;
       background: linear-gradient(180deg, #66bb6a, #43a047); color: #fff;
-      font-weight: bold; font-size: 14px; margin-top: 10px; cursor: pointer;
+      font-weight: bold; font-size: 14px; margin-top: 12px; cursor: pointer;
     }
-    .admin-input {
-      width: 100%; padding: 10px; border-radius: 10px; border: none;
-      margin-top: 8px; font-weight: bold; text-align: center;
+    .input-box {
+      width: 100%; padding: 10px; border-radius: 12px; border: none;
+      margin-top: 8px; font-weight: bold; text-align: center; color: #3e2723;
     }
   </style>
 </head>
@@ -200,30 +209,26 @@
   <!-- Üst Bilgi Çubuğu -->
   <div class="hud-top">
     <div class="pill">🪙 <span id="coins">25,000</span></div>
-    <div class="admin-badge" id="admin-btn" onclick="openModal('admin')">⚙️ Admin</div>
-    <div class="pill" style="border-color:#66bb6a;">⚡ <span id="hourly-prod">0</span> / saat</div>
+    <div class="admin-btn" id="admin-btn" onclick="openModal('admin')">⚙️ Admin</div>
+    <div class="pill" style="border-color:#8bc34a;">⚡ <span id="hourly-prod">0</span> / saat</div>
   </div>
 
-  <!-- ANA SAYFA: TARLA + KUYU + SU KOVASI + BÜYÜK AĞAÇLAR -->
-  <div class="farm-scene">
-    <img src="pine-tree-0.png" class="big-tree-left" alt="">
-    <img src="broadleaf-tree-0.png" class="big-tree-right" alt="">
+  <!-- AÇIK DOĞAL ARAZİ SAHNESİ -->
+  <div class="landscape">
+    <!-- Dev Ağaçlar -->
+    <img src="pine-tree-0.png" class="tree-left" alt="">
+    <img src="broadleaf-tree-0.png" class="tree-right" alt="">
 
-    <!-- Su Kuyusu ve Gidip Gelen Kova -->
-    <div class="well-zone">
-      <img src="village-well-0.png" class="well-img" alt="">
-      <div class="water-bucket">🪣💧</div>
+    <!-- Taş Su Kuyusu ve Yavaşça Süzülen Kova -->
+    <div class="well-spot">
+      <img src="village-well-0.png" alt="">
+      <div class="water-bucket">🪣</div>
     </div>
 
-    <!-- 6 Bölmeli Ekilebilir Tarla -->
-    <div class="soil-board">
-      <div class="soil-header">
-        <span>🌱 Köy Tarlası (Ekmek için dokun)</span>
-        <span id="planted-count">0 / 6 Ekili</span>
-      </div>
-      <div class="field-grid" id="field-grid"></div>
-    </div>
+    <!-- Doğal Toprak Parseller -->
+    <div class="open-field" id="open-field"></div>
 
+    <!-- Yolda Giden Saman Arabası -->
     <img src="hay-cart-0.png" class="moving-cart" alt="">
   </div>
 
@@ -257,9 +262,7 @@
     const BOT_USERNAME = "SeninBotAdin_bot";
     let userId = "1001";
 
-    // URL'de ?admin=1234 varsa Admin Butonunu Göster
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('admin') === '1234') {
+    if (new URLSearchParams(window.location.search).get('admin') === '1234') {
       document.getElementById('admin-btn').style.display = 'block';
     }
 
@@ -271,72 +274,64 @@
       }
     }
 
-    // 8 Farklı Üretim Birimi (Yapılar Sekmesinde)
+    // Yapılar Sekmesindeki 8 Üretim Birimi
     const CATALOG = [
       { id: 'wheat', name: 'Buğday Tarlası', img: 'wheat-patch-0.png', cost: 5000, rate: 150 },
       { id: 'pumpkin', name: 'Balkabağı Bahçesi', img: 'pumpkin-patch-0.png', cost: 25000, rate: 800 },
       { id: 'bale', name: 'Saman Deposu', img: 'hay-bale-0.png', cost: 50000, rate: 1700 },
       { id: 'cart', name: 'Hasat Arabası', img: 'hay-cart-0.png', cost: 75000, rate: 2600 },
-      { id: 'cottage', name: 'Amber Kulübe', img: 'amber-cottage-0.png', cost: 100000, rate: 3500 },
+      { id: 'cottage', name: 'Köy Kulübesi', img: 'amber-cottage-0.png', cost: 100000, rate: 3500 },
       { id: 'teal', name: 'Mavi Çiftlik Evi', img: 'teal-cottage-0.png', cost: 250000, rate: 9000 },
       { id: 'mill', name: 'Su Değirmeni', img: 'watermill-0.png', cost: 500000, rate: 18000 },
       { id: 'stall', name: 'Köy Tezgahı', img: 'market-stall-0.png', cost: 1000000, rate: 40000 }
     ];
 
-    // Tarlaya Ekilebilecek Tohumlar
+    // Toprağa Ekilebilecek Tohumlar
     const SEEDS = [
-      { id: 'wheat_seed', name: 'Buğday Tohumu', img: 'wheat-patch-1.png', cost: 1000, rate: 60 },
-      { id: 'pumpkin_seed', name: 'Balkabağı Fidesi', img: 'pumpkin-patch-1.png', cost: 4000, rate: 250 },
-      { id: 'rose_seed', name: 'Gül Fidanı', img: 'rose-bush-0.png', cost: 10000, rate: 650 }
+      { id: 'wheat_seed', name: 'Buğday', img: 'wheat-patch-1.png', cost: 1000, rate: 60 },
+      { id: 'pumpkin_seed', name: 'Balkabağı', img: 'pumpkin-patch-1.png', cost: 4000, rate: 250 },
+      { id: 'rose_seed', name: 'Kırmızı Gül', img: 'rose-bush-0.png', cost: 10000, rate: 650 }
     ];
 
-    let game = JSON.parse(localStorage.getItem('villageFullSave_v3')) || {
+    let game = JSON.parse(localStorage.getItem('villageOpenLand_v1')) || {
       coins: 25000,
       items: {},
-      field: [null, null, null, null, null, null] // 6 tarla parseli
+      field: [null, null, null, null, null, null]
     };
 
     function saveGame() {
-      localStorage.setItem('villageFullSave_v3', JSON.stringify(game));
+      localStorage.setItem('villageOpenLand_v1', JSON.stringify(game));
     }
 
     function getHourlyRate() {
       let total = 0;
-      CATALOG.forEach(item => {
-        total += (game.items[item.id] || 0) * item.rate;
-      });
-      game.field.forEach(slot => {
-        if (slot) total += slot.rate;
-      });
+      CATALOG.forEach(item => total += (game.items[item.id] || 0) * item.rate);
+      game.field.forEach(slot => { if (slot) total += slot.rate; });
       return total;
     }
 
     function renderField() {
-      const grid = document.getElementById('field-grid');
-      grid.innerHTML = '';
-      let planted = 0;
+      const field = document.getElementById('open-field');
+      field.innerHTML = '';
 
       game.field.forEach((slot, idx) => {
-        const div = document.createElement('div');
-        div.className = 'field-slot' + (slot ? ' planted' : '');
+        const patch = document.createElement('div');
+        patch.className = 'earth-patch';
         if (slot) {
-          planted++;
-          div.innerHTML = `<img src="${slot.img}" alt=""><span class="slot-label">+${slot.rate}/sa</span>`;
-          div.onclick = (e) => {
+          patch.innerHTML = `<img src="${slot.img}" alt=""><span class="patch-tag">+${slot.rate}/sa</span>`;
+          patch.onclick = (e) => {
             e.stopPropagation();
-            createParticle(e.clientX, e.clientY, 'Sulandı! 💧');
+            createParticle(e.clientX, e.clientY, '💧 Sulandı');
           };
         } else {
-          div.innerHTML = `<span style="font-size:22px;">➕</span><span class="slot-label">Tohum Ek</span>`;
-          div.onclick = (e) => {
+          patch.innerHTML = `<span style="font-size:20px; opacity:0.7;">🌱</span><span class="patch-tag">Ek</span>`;
+          patch.onclick = (e) => {
             e.stopPropagation();
             openSeedSelector(idx);
           };
         }
-        grid.appendChild(div);
+        field.appendChild(patch);
       });
-
-      document.getElementById('planted-count').innerText = `${planted} / 6 Ekili`;
     }
 
     function updateUI() {
@@ -345,21 +340,20 @@
       renderField();
     }
 
-    // Tarla Parseline Tohum Seçme Ekranı
     function openSeedSelector(slotIndex) {
       const box = document.getElementById('modal-content');
-      let html = `<h3>🌱 Parsel #${slotIndex + 1} İçin Tohum Seç</h3><div class="market-grid">`;
+      let html = `<h3>🌱 Toprağa Ne Ekelim?</h3><div class="grid-2x2">`;
       SEEDS.forEach(s => {
         html += `
-          <div class="m-card">
+          <div class="clean-card">
             <img src="${s.img}" alt="">
-            <div style="font-size:12px; font-weight:bold; margin-top:4px;">${s.name}</div>
-            <div style="font-size:11px; color:#66bb6a;">+${s.rate} / saat</div>
-            <button class="m-btn" onclick="plantSeed(${slotIndex}, '${s.id}')">${s.cost.toLocaleString()} 🪙 Ek</button>
+            <div style="font-size:13px; font-weight:bold; margin-top:4px;">${s.name}</div>
+            <div style="font-size:11px; color:#8bc34a;">+${s.rate} / saat</div>
+            <button class="buy-pill" onclick="plantSeed(${slotIndex}, '${s.id}')">${s.cost.toLocaleString()} 🪙</button>
           </div>
         `;
       });
-      html += `</div><button class="action-btn" style="background:#8d6e63;" onclick="closeModal()">Vazgeç</button>`;
+      html += `</div><button class="action-btn" style="background:#795548;" onclick="closeModal()">Vazgeç</button>`;
       box.innerHTML = html;
       document.getElementById('modal-overlay').classList.add('open');
     }
@@ -384,16 +378,16 @@
         game.items[id] = (game.items[id] || 0) + 1;
         saveGame();
         updateUI();
-        openModal('buildings'); // Listeyi güncel göster
+        openModal('buildings');
       } else {
-        alert('Yetersiz Coin! Marketten yükleme yapabilirsiniz.');
+        alert('Yetersiz Coin!');
       }
     }
 
     function spawnTapEffect(e) {
-      if (e.target.closest('.dock') || e.target.closest('.bottom-sheet') || e.target.closest('.admin-badge')) return;
+      if (e.target.closest('.dock') || e.target.closest('.bottom-sheet') || e.target.closest('.admin-btn')) return;
       game.coins += 1;
-      updateUI();
+      document.getElementById('coins').innerText = Math.floor(game.coins).toLocaleString();
       createParticle(e.clientX, e.clientY, '+1 🪙');
     }
 
@@ -404,10 +398,9 @@
       el.style.left = (x - 15) + 'px';
       el.style.top = (y - 15) + 'px';
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1200);
+      setTimeout(() => el.remove(), 1300);
     }
 
-    // Saniyelik Üretim Döngüsü
     setInterval(() => {
       const perSec = getHourlyRate() / 3600;
       if (perSec > 0) {
@@ -420,56 +413,56 @@
     function openModal(type) {
       const box = document.getElementById('modal-content');
       if (type === 'buildings') {
-        let html = `<h3>🏡 Köy Yapıları & Üretim (${CATALOG.length} Çeşit)</h3><div class="market-grid">`;
+        let html = `<h3>🏡 Köy Yapıları (${CATALOG.length} Çeşit)</h3><div class="grid-2x2">`;
         CATALOG.forEach(item => {
           const count = game.items[item.id] || 0;
           html += `
-            <div class="m-card">
-              <span class="m-badge">${count} Adet</span>
+            <div class="clean-card">
+              <span class="badge-count">${count} Adet</span>
               <img src="${item.img}" alt="">
-              <div style="font-size:12px; font-weight:bold; margin-top:4px;">${item.name}</div>
-              <div style="font-size:11px; color:#ffca28;">+${item.rate.toLocaleString()} / sa</div>
-              <button class="m-btn" onclick="buyBuilding('${item.id}')">${item.cost.toLocaleString()} 🪙 Al</button>
+              <div style="font-size:13px; font-weight:bold; margin-top:4px;">${item.name}</div>
+              <div style="font-size:11px; color:#ffca28;">+${item.rate.toLocaleString()} / saat</div>
+              <button class="buy-pill" onclick="buyBuilding('${item.id}')">${item.cost.toLocaleString()} 🪙</button>
             </div>
           `;
         });
-        html += `</div><button class="action-btn" style="background:#8d6e63;" onclick="closeModal()">Kapat</button>`;
+        html += `</div><button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>`;
         box.innerHTML = html;
       } else if (type === 'market') {
         box.innerHTML = `
-          <img src="market-stall-1.png" style="height:68px; margin-bottom:6px;">
+          <img src="market-stall-1.png" style="height:70px; margin-bottom:6px;">
           <h3>Coin Mağazası (+20% Bonus)</h3>
           <p style="font-size:13px; color:#ffca28; margin:6px 0;">$3 Karşılığı 36,000 Coin</p>
           <button class="action-btn" onclick="openModal('crypto')">Kripto ile Satın Al</button>
-          <button class="action-btn" style="background:#8d6e63;" onclick="closeModal()">Kapat</button>
+          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>
         `;
       } else if (type === 'friends') {
         const link = `https://t.me{BOT_USERNAME}?start=${userId}`;
         box.innerHTML = `
-          <img src="grain-sack-1.png" style="height:60px; margin-bottom:6px;">
+          <img src="grain-sack-1.png" style="height:64px; margin-bottom:6px;">
           <h3>Arkadaşlarını Davet Et</h3>
-          <input type="text" readonly value="${link}" class="admin-input" style="color:#3e2723;">
+          <input type="text" readonly value="${link}" class="input-box">
           <button class="action-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Davet linki kopyalandı!')">Linki Kopyala</button>
         `;
       } else if (type === 'crypto') {
         box.innerHTML = `
           <h3>Kripto Ödeme Ağı Seç</h3>
-          <div class="market-grid">
-            <div class="m-card" onclick="alert('TON adresi hazırlanıyor...')">💎 TON</div>
-            <div class="m-card" onclick="alert('USDT TRC20 adresi hazırlanıyor...')">💵 USDT (TRC20)</div>
-            <div class="m-card" onclick="alert('TRX adresi hazırlanıyor...')">🔺 TRX</div>
-            <div class="m-card" onclick="alert('BNB adresi hazırlanıyor...')">🟡 BNB</div>
+          <div class="grid-2x2">
+            <div class="clean-card" style="cursor:pointer;" onclick="alert('TON adresi hazırlanıyor...')">💎 TON</div>
+            <div class="clean-card" style="cursor:pointer;" onclick="alert('USDT TRC20 adresi hazırlanıyor...')">💵 USDT (TRC20)</div>
+            <div class="clean-card" style="cursor:pointer;" onclick="alert('TRX adresi hazırlanıyor...')">🔺 TRX</div>
+            <div class="clean-card" style="cursor:pointer;" onclick="alert('BNB adresi hazırlanıyor...')">🟡 BNB</div>
           </div>
-          <button class="action-btn" style="background:#8d6e63;" onclick="closeModal()">Vazgeç</button>
+          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Vazgeç</button>
         `;
       } else if (type === 'admin') {
         box.innerHTML = `
-          <h3>⚙️ Yönetici (Admin) Paneli</h3>
-          <p style="font-size:12px; color:#ffca28; margin-top:4px;">Mevcut Bakiye: ${Math.floor(game.coins).toLocaleString()} Coin</p>
-          <input type="number" id="admin-coin-amt" placeholder="Eklenecek Coin Miktarı (örn: 100000)" class="admin-input" style="color:#3e2723;">
+          <h3>⚙️ Yönetici Paneli</h3>
+          <p style="font-size:12px; color:#ffca28; margin-top:4px;">Bakiye: ${Math.floor(game.coins).toLocaleString()} Coin</p>
+          <input type="number" id="admin-coin-amt" placeholder="Eklenecek Coin (örn: 100000)" class="input-box">
           <button class="action-btn" onclick="adminAddCoins()">Bakiye Ekle</button>
-          <button class="action-btn" style="background:#d32f2f;" onclick="adminReset()">Oyunu Sıfırla</button>
-          <button class="action-btn" style="background:#8d6e63;" onclick="closeModal()">Kapat</button>
+          <button class="action-btn" style="background:#c62828;" onclick="adminReset()">Oyunu Sıfırla</button>
+          <button class="action-btn" style="background:#795548;" onclick="closeModal()">Kapat</button>
         `;
       }
       document.getElementById('modal-overlay').classList.add('open');
@@ -488,7 +481,7 @@
 
     function adminReset() {
       if (confirm('Tüm ilerleme sıfırlansın mı?')) {
-        localStorage.removeItem('villageFullSave_v3');
+        localStorage.removeItem('villageOpenLand_v1');
         location.reload();
       }
     }
