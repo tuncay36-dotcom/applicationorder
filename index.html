@@ -36,8 +36,8 @@
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 20;
       background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
       border: 2px solid #38bdf8; border-radius: 16px;
-      padding: 9px 20px; text-align: center; pointer-events: none;
-      width: 90%; max-width: 360px;
+      padding: 8px 18px; text-align: center; pointer-events: none;
+      width: 90%; max-width: 370px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.4);
     }
     .boost-card.active {
@@ -48,17 +48,20 @@
     .boost-card.active strong { color: #4ade80; }
     .boost-card small { font-size: 13px; color: #e2e8f0; font-weight: 600; }
 
-    /* Floating Precision Earnings Pill */
+    /* Dynamic Floating Tags Container */
+    #tags-layer { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
     .floating-tag {
-      position: fixed; z-index: 25; transform: translate(-50%, -100%);
-      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 14px;
-      padding: 6px 14px; border-radius: 16px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
-      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      position: fixed; transform: translate(-50%, -100%);
+      background: #ffffff; color: #0f172a; font-weight: 900; font-size: 12px;
+      padding: 5px 11px; border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.5);
+      cursor: pointer; display: flex; align-items: center; gap: 5px;
       white-space: nowrap; font-variant-numeric: tabular-nums;
+      pointer-events: auto;
     }
+    .floating-tag.boosted-tag { border: 2px solid #22c55e; }
     .green-dot {
-      width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
+      width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
       animation: blink 1s infinite;
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
@@ -154,6 +157,10 @@
       background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
       padding: 3px 7px; border-radius: 6px; margin-left: 6px;
     }
+    .owned-badge {
+      background: #22c55e; color: #052e16; font-size: 10px; font-weight: 900;
+      padding: 2px 7px; border-radius: 6px; margin-left: 6px;
+    }
     .k-stats { font-size: 13px; color: rgba(255,255,255,0.92); margin-top: 4px; line-height: 1.45; }
     .k-stock {
       margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.18);
@@ -205,6 +212,9 @@
 
   <canvas id="gameCanvas"></canvas>
 
+  <!-- Floating Tags Layer for Multiple Characters -->
+  <div id="tags-layer"></div>
+
   <!-- Top HUD -->
   <div class="top-hud">
     <div class="brand">FROST<span>ARENA</span></div>
@@ -214,13 +224,7 @@
   <!-- x2 Booster Card -->
   <div class="boost-card" id="boost-card">
     <strong id="boost-status">×2 Income Inactive</strong>
-    <small>Drag character into the dark ring for 2× speed</small>
-  </div>
-
-  <!-- Precision Live Counter -->
-  <div class="floating-tag" id="char-tag" onclick="collectMined()">
-    <span class="green-dot"></span>
-    <span id="mined-val">0.00000000</span> USDT
+    <small id="boost-sub">Drag characters near the dark ring for 2× speed</small>
   </div>
 
   <!-- Camera Controls -->
@@ -251,7 +255,7 @@
   <div class="modal" id="shop-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
-        <h3>Character Shop</h3>
+        <h3>Character Shop (Max 12 on Island)</h3>
         <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
@@ -265,7 +269,6 @@
         <canvas id="previewCanvas" width="440" height="310"></canvas>
       </div>
 
-      <!-- 3-Day New User Campaign Timer -->
       <div class="promo-strip">
         <span>🔥 New User Offer Ends In:</span>
         <span id="promo-countdown">02d : 23h : 59m : 59s</span>
@@ -276,7 +279,7 @@
       <div class="shop-footer">
         <div style="display:flex; justify-content:space-between; font-size:14px; color:#cbd5e1;">
           <span>Balance: <strong style="color:#fbbf24;" id="shop-bal">100.0000 USDT</strong></span>
-          <span>2× Boost Ready</span>
+          <span>Island Slots: <strong id="slot-count">1 / 12</strong></span>
         </div>
         <div class="footer-row">
           <div class="qty-box">
@@ -284,7 +287,7 @@
             <span id="qty-val">1</span>
             <button class="qty-btn" onclick="changeQty(1)">+</button>
           </div>
-          <button class="buy-gold-btn" id="buy-btn" onclick="purchaseChar()">Buy for 25.00 USDT</button>
+          <button class="buy-gold-btn" id="buy-btn" onclick="purchaseChar()">Buy for 20.00 USDT</button>
         </div>
       </div>
     </div>
@@ -313,103 +316,143 @@
     const prevCanvas = document.getElementById('previewCanvas');
     const pCtx = prevCanvas.getContext('2d');
 
+    const treeImg = new Image();
+    treeImg.src = './tree.png';
+
+    // To add a new .gltf or .png character, add an entry here:
+    // Example with new file: modelFile: './BlueDemon.gltf' OR imgFile: './monster.png'
     const ROSTER = [
-      { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.85, stock: 6938, bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
-      { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.10, stock: 3500, bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
-      { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 7.80, stock: 1850, bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
-      { id: 'santa', role: 'LEGENDARY', name: 'Santa', icon: '🤶', price: 500.00, daily: 21.50, stock: 940, bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
-      { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 56.00, stock: 320, bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
+      { id: 'krampus', role: 'WINTER SPIRIT', name: 'Krampus', icon: '🎅', price: 25.00, daily: 0.90, stock: 6938, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #1e3a8a, #991b1b)', tint: [55, 130, 245], hat: [220, 38, 38] },
+      { id: 'fenrir', role: 'FOREST GUARDIAN', name: 'Fenrir', icon: '👹', price: 85.00, daily: 3.20, stock: 3500, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #14532d, #991b1b)', tint: [34, 197, 94], hat: [220, 38, 38] },
+      { id: 'gandalf', role: 'ARCANE WIZARD', name: 'Gandalf', icon: '🧙‍♂️', price: 200.00, daily: 8.00, stock: 1850, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #581c87, #3b0764)', tint: [168, 85, 247], hat: [107, 33, 168] },
+      { id: 'santa', role: 'LEGENDARY', name: 'Santa', icon: '🤶', price: 500.00, daily: 22.00, stock: 940, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #b45309, #991b1b)', tint: [245, 158, 11], hat: [239, 68, 68] },
+      { id: 'diablo', role: 'SHADOW LORD', name: 'Diablo', icon: '😈', price: 1200.00, daily: 58.00, stock: 320, modelFile: './Wizard.gltf', bg: 'linear-gradient(135deg, #701a75, #881337)', tint: [192, 38, 211], hat: [136, 19, 55] }
     ];
 
-    // Persistent State with Exact Millisecond Timestamps
+    const MAX_SLOTS = 12;
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    let saved = JSON.parse(localStorage.getItem('frostArenaUSDT_v1'));
+    let saved = JSON.parse(localStorage.getItem('frostArenaMulti_v1'));
 
     if (!saved) {
       saved = {
-        balance: 100.0000,
-        accruedMined: 0,
+        balance: 150.0000,
         lastTickMs: Date.now(),
         campaignEndMs: Date.now() + THREE_DAYS_MS,
-        activeCharId: 'gandalf',
-        isBoosted: false
+        ownedChars: [
+          { uid: 'c_1', charId: 'gandalf', x: 0.75, z: 0.55, mined: 0 }
+        ]
       };
-      localStorage.setItem('frostArenaUSDT_v1', JSON.stringify(saved));
+      localStorage.setItem('frostArenaMulti_v1', JSON.stringify(saved));
     }
 
     let state = {
       balance: saved.balance,
-      accruedMined: saved.accruedMined,
       lastTickMs: saved.lastTickMs,
       campaignEndMs: saved.campaignEndMs,
-      activeChar: ROSTER.find(c => c.id === saved.activeCharId) || ROSTER[2],
+      ownedChars: saved.ownedChars,
       selectedChar: ROSTER[0],
       qty: 1,
-      isBoosted: saved.isBoosted,
       selectedNetwork: 'USDT (TRC20)',
       scale: 1.0,
       yaw: 0.55,
       previewYaw: 0.3,
-      charPos: saved.isBoosted ? { x: -0.75, z: -0.25 } : { x: 0.65, z: 0.45 },
-      ringPos: { x: -0.75, z: -0.25 }
+      ringPos: { x: -0.95, z: -0.35 }
     };
 
     function persistState() {
-      localStorage.setItem('frostArenaUSDT_v1', JSON.stringify({
+      localStorage.setItem('frostArenaMulti_v1', JSON.stringify({
         balance: state.balance,
-        accruedMined: state.accruedMined,
         lastTickMs: state.lastTickMs,
         campaignEndMs: state.campaignEndMs,
-        activeCharId: state.activeChar.id,
-        isBoosted: state.isBoosted
+        ownedChars: state.ownedChars
       }));
     }
 
-    // Exact Millisecond Calculation (Zero Drift)
-    function syncExactEarnings() {
-      const now = Date.now();
-      const elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
-      const mult = state.isBoosted ? 2 : 1;
-      const ratePerSec = (state.activeChar.daily / 86400) * mult;
-
-      state.accruedMined += elapsedSec * ratePerSec;
-      state.lastTickMs = now;
-      document.getElementById('mined-val').innerText = state.accruedMined.toFixed(8);
+    function isCharInBoostZone(c) {
+      return Math.hypot(c.x - state.ringPos.x, c.z - state.ringPos.z) < 0.65;
     }
 
-    // 3-Day Personal Campaign Countdown
+    // Precision Millisecond Sync for All Characters on Island
+    function syncAllEarnings() {
+      const now = Date.now();
+      const elapsedSec = Math.max(0, (now - state.lastTickMs) / 1000);
+      let boostedCount = 0;
+
+      state.ownedChars.forEach(item => {
+        const meta = ROSTER.find(r => r.id === item.charId) || ROSTER[0];
+        const boosted = isCharInBoostZone(item);
+        if (boosted) boostedCount++;
+        const mult = boosted ? 2 : 1;
+        item.mined += elapsedSec * ((meta.daily / 86400) * mult);
+
+        const tagEl = document.getElementById('tag-' + item.uid);
+        if (tagEl) {
+          tagEl.querySelector('.val-span').innerText = item.mined.toFixed(8);
+          tagEl.classList.toggle('boosted-tag', boosted);
+        }
+      });
+
+      state.lastTickMs = now;
+
+      const card = document.getElementById('boost-card');
+      if (boostedCount > 0) {
+        card.classList.add('active');
+        document.getElementById('boost-status').innerText = `⚡ ×2 Boost Active (${boostedCount} Character${boostedCount > 1 ? 's' : ''})`;
+        document.getElementById('boost-sub').innerText = 'Earning double speed inside the ring!';
+      } else {
+        card.classList.remove('active');
+        document.getElementById('boost-status').innerText = '×2 Income Inactive';
+        document.getElementById('boost-sub').innerText = 'Drag characters into the dark ring for 2× speed';
+      }
+    }
+
     function updateCampaignTimer() {
       const remaining = Math.max(0, state.campaignEndMs - Date.now());
       const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
       const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
       const m = Math.floor((remaining / (1000 * 60)) % 60);
       const s = Math.floor((remaining / 1000) % 60);
-
       const pad = (n) => String(n).padStart(2, '0');
       const el = document.getElementById('promo-countdown');
       if (el) {
-        el.innerText = remaining > 0
-          ? `${pad(d)}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s`
-          : 'Campaign Ended';
+        el.innerText = remaining > 0 ? `${pad(d)}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s` : 'Campaign Ended';
       }
     }
 
     setInterval(() => {
-      syncExactEarnings();
+      syncAllEarnings();
       updateCampaignTimer();
     }, 50);
 
     setInterval(persistState, 2000);
 
-    function collectMined() {
-      syncExactEarnings();
-      if (state.accruedMined <= 0) return;
-      state.balance += state.accruedMined;
-      state.accruedMined = 0;
-      state.lastTickMs = Date.now();
+    function collectAllMined() {
+      syncAllEarnings();
+      let totalCollected = 0;
+      state.ownedChars.forEach(item => {
+        totalCollected += item.mined;
+        item.mined = 0;
+      });
+      if (totalCollected <= 0) return;
+      state.balance += totalCollected;
       document.getElementById('balance').innerText = state.balance.toFixed(4);
-      document.getElementById('mined-val').innerText = '0.00000000';
       persistState();
+    }
+
+    function rebuildFloatingTags() {
+      const layer = document.getElementById('tags-layer');
+      layer.innerHTML = '';
+      state.ownedChars.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'floating-tag';
+        div.id = 'tag-' + item.uid;
+        div.innerHTML = `<span class="green-dot"></span><span class="val-span">${item.mined.toFixed(8)}</span> USDT`;
+        div.onclick = (e) => {
+          e.stopPropagation();
+          collectAllMined();
+        };
+        layer.appendChild(div);
+      });
     }
 
     function resize() {
@@ -419,9 +462,13 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // --- WIZARD.GLTF 3D PARSER ---
-    let gltfMeshes = [];
-    async function loadRealGLTF(url) {
+    // --- MULTI-MODEL GLTF & PNG CACHE LOADER ---
+    const modelCache = {};
+    const imageCache = {};
+
+    async function loadGLTFModel(url) {
+      if (modelCache[url]) return modelCache[url];
+      modelCache[url] = [];
       try {
         const res = await fetch(url);
         const gltf = await res.json();
@@ -441,7 +488,7 @@
             : new Uint16Array(buffer, offset, acc.count * comps);
         }
 
-        gltfMeshes = [];
+        const meshes = [];
         gltf.meshes.forEach((mesh, mIdx) => {
           const prim = mesh.primitives[0];
           const pos = getAcc(prim.attributes.POSITION);
@@ -450,7 +497,7 @@
 
           for (let i = 0; i < indices.length; i += 3) {
             const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
-            gltfMeshes.push({
+            meshes.push({
               v0: [pos[i0], pos[i0 + 1], pos[i0 + 2]],
               v1: [pos[i1], pos[i1 + 1], pos[i1 + 2]],
               v2: [pos[i2], pos[i2 + 1], pos[i2 + 2]],
@@ -463,18 +510,29 @@
             });
           }
         });
+        modelCache[url] = meshes;
       } catch (e) { console.error(e); }
+      return modelCache[url];
     }
-    loadRealGLTF('./Wizard.gltf');
+
+    // Preload all models/images in ROSTER
+    ROSTER.forEach(c => {
+      if (c.modelFile) loadGLTFModel(c.modelFile);
+      if (c.imgFile && !imageCache[c.imgFile]) {
+        const im = new Image();
+        im.src = c.imgFile;
+        imageCache[c.imgFile] = im;
+      }
+    });
 
     function project(x, y, z) {
       const cos = Math.cos(state.yaw), sin = Math.sin(state.yaw);
       const rx = x * cos - z * sin;
       const rz = x * sin + z * cos;
-      const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
+      const s = Math.min(canvas.width, canvas.height) * 0.23 * state.scale;
       return {
         x: canvas.width / 2 + rx * s,
-        y: canvas.height * 0.56 + (rz * 0.52 - y * 0.85) * s,
+        y: canvas.height * 0.57 + (rz * 0.54 - y * 0.85) * s,
         zDepth: rz,
         scale: s
       };
@@ -490,9 +548,10 @@
     }
 
     function drawFrostIsland() {
-      const topPts = getHexPoints(1.88, 0);
-      const snowPts = getHexPoints(1.88, -0.22);
-      const rockPts = getHexPoints(1.62, -0.78);
+      const ISLAND_R = 2.38;
+      const topPts = getHexPoints(ISLAND_R, 0);
+      const snowPts = getHexPoints(ISLAND_R, -0.25);
+      const rockPts = getHexPoints(2.08, -0.88);
 
       for (let i = 0; i < 6; i++) {
         const next = (i + 1) % 6;
@@ -513,7 +572,7 @@
         ctx.lineTo(topPts[next].x, topPts[next].y);
         ctx.lineTo(snowPts[next].x, snowPts[next].y);
         const midX = (snowPts[i].x + snowPts[next].x) / 2;
-        const midY = (snowPts[i].y + snowPts[next].y) / 2 + 14 * state.scale;
+        const midY = (snowPts[i].y + snowPts[next].y) / 2 + 16 * state.scale;
         ctx.lineTo(midX, midY);
         ctx.lineTo(snowPts[i].x, snowPts[i].y);
         ctx.closePath();
@@ -530,12 +589,12 @@
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
       ctx.lineWidth = 2;
-      const r = 0.31;
-      for (let gx = -1.25; gx <= 1.25; gx += r * 1.5) {
-        for (let gz = -1.25; gz <= 1.25; gz += r * 1.7) {
-          if (Math.hypot(gx, gz) > 1.38) continue;
+      const r = 0.34;
+      for (let gx = -1.65; gx <= 1.65; gx += r * 1.5) {
+        for (let gz = -1.65; gz <= 1.65; gz += r * 1.7) {
+          if (Math.hypot(gx, gz) > 1.82) continue;
           ctx.beginPath();
           for (let i = 0; i < 6; i++) {
             const a = (Math.PI / 3) * i;
@@ -548,72 +607,64 @@
       }
     }
 
-    function drawFestiveTree(x, z, t) {
-      const base = project(x, 0, z);
+    function drawGitHubTree(x, z) {
+      const base = project(x, 0.02, z);
       const s = base.scale;
-      ctx.fillStyle = '#5d4037';
-      ctx.fillRect(base.x - s * 0.05, base.y - s * 0.25, s * 0.1, s * 0.25);
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y, s * 0.36, s * 0.16, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fill();
 
-      const layers = [
-        { y: 0.2, w: 0.35, h: 0.44, c: '#15803d' },
-        { y: 0.46, w: 0.27, h: 0.38, c: '#16a34a' },
-        { y: 0.70, w: 0.19, h: 0.32, c: '#22c55e' }
-      ];
-      layers.forEach(l => {
-        ctx.beginPath();
-        ctx.moveTo(base.x, base.y - s * (l.y + l.h));
-        ctx.lineTo(base.x - s * l.w, base.y - s * l.y);
-        ctx.lineTo(base.x + s * l.w, base.y - s * l.y);
-        ctx.closePath();
-        ctx.fillStyle = l.c;
-        ctx.fill();
-      });
-
-      const bulbs = [
-        { dx: -0.14, dy: 0.32, c: '#ef4444' },
-        { dx: 0.12, dy: 0.38, c: '#fbbf24' },
-        { dx: -0.08, dy: 0.58, c: '#38bdf8' },
-        { dx: 0.09, dy: 0.64, c: '#f472b6' },
-        { dx: 0, dy: 1.05, c: '#fde047' }
-      ];
-      bulbs.forEach((b, idx) => {
-        ctx.beginPath();
-        ctx.arc(base.x + s * b.dx, base.y - s * b.dy, (idx === 4 ? 5 : 3.5) + Math.sin(t * 5 + idx), 0, Math.PI * 2);
-        ctx.fillStyle = b.c;
-        ctx.fill();
-      });
+      if (treeImg.complete && treeImg.naturalWidth > 0) {
+        const w = s * 0.95;
+        const h = w * (treeImg.naturalHeight / treeImg.naturalWidth);
+        ctx.drawImage(treeImg, base.x - w / 2, base.y - h + s * 0.06, w, h);
+      }
     }
 
     function drawBoostRing(t) {
       const p = project(state.ringPos.x, 0.02, state.ringPos.z);
-      const rx = p.scale * 0.46;
+      const rx = p.scale * 0.56;
       const ry = rx * 0.52;
+      const anyBoosted = state.ownedChars.some(isCharInBoostZone);
 
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx + Math.sin(t * 4) * 4, ry + Math.sin(t * 4) * 2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = state.isBoosted ? 'rgba(74, 222, 128, 0.35)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.ellipse(p.x, p.y, rx + Math.sin(t * 4) * 5, ry + Math.sin(t * 4) * 2.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = anyBoosted ? 'rgba(74, 222, 128, 0.38)' : 'rgba(56, 189, 248, 0.25)';
       ctx.fill();
 
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, rx * 0.88, ry * 0.88, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#090d16';
       ctx.fill();
       ctx.lineWidth = 4;
-      ctx.strokeStyle = state.isBoosted ? '#4ade80' : '#38bdf8';
+      ctx.strokeStyle = anyBoosted ? '#4ade80' : '#38bdf8';
       ctx.stroke();
 
-      ctx.fillStyle = state.isBoosted ? '#4ade80' : '#38bdf8';
-      ctx.font = `900 ${Math.round(p.scale * 0.18)}px sans-serif`;
+      ctx.fillStyle = anyBoosted ? '#4ade80' : '#38bdf8';
+      ctx.font = `900 ${Math.round(p.scale * 0.2)}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('×2', p.x, p.y + 5);
+      ctx.fillText('×2', p.x, p.y + 6);
     }
 
-    function renderGLTFModel(targetCtx, projFn, worldX, worldY, worldZ, modelScale, charData, bounceY) {
-      if (gltfMeshes.length === 0) return;
-      const renderList = [];
+    function renderEntity(targetCtx, projFn, worldX, worldY, worldZ, modelScale, charData, bounceY) {
+      if (charData.imgFile && imageCache[charData.imgFile]) {
+        const im = imageCache[charData.imgFile];
+        if (im.complete && im.naturalWidth > 0) {
+          const p = projFn(worldX, worldY + bounceY, worldZ);
+          const w = (p.scale || 150) * 0.85;
+          const h = w * (im.naturalHeight / im.naturalWidth);
+          targetCtx.drawImage(im, p.x - w / 2, p.y - h, w, h);
+        }
+        return;
+      }
 
-      for (let i = 0; i < gltfMeshes.length; i++) {
-        const tri = gltfMeshes[i];
+      const meshes = modelCache[charData.modelFile] || [];
+      if (meshes.length === 0) return;
+
+      const renderList = [];
+      for (let i = 0; i < meshes.length; i++) {
+        const tri = meshes[i];
         const p0 = projFn(worldX + tri.v0[0] * modelScale, worldY + bounceY + tri.v0[1] * modelScale, worldZ + tri.v0[2] * modelScale);
         const p1 = projFn(worldX + tri.v1[0] * modelScale, worldY + bounceY + tri.v1[1] * modelScale, worldZ + tri.v1[2] * modelScale);
         const p2 = projFn(worldX + tri.v2[0] * modelScale, worldY + bounceY + tri.v2[1] * modelScale, worldZ + tri.v2[2] * modelScale);
@@ -647,23 +698,38 @@
       }
     }
 
-    function drawArenaCharacter(t) {
-      const baseP = project(state.charPos.x, 0.02, state.charPos.z);
-      const s = baseP.scale;
-      const bounce = Math.abs(Math.sin(t * 3.8)) * 0.07;
-
-      ctx.beginPath();
-      ctx.ellipse(baseP.x, baseP.y, s * 0.32, s * 0.16, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
-      ctx.fill();
-
-      renderGLTFModel(ctx, project, state.charPos.x, 0.02, state.charPos.z, 0.42, state.activeChar, bounce);
-
+    function drawAllArenaCharacters(t) {
       const dpr = Math.min(window.devicePixelRatio, 2);
-      const headScreen = project(state.charPos.x, 1.2 + bounce, state.charPos.z);
-      const tag = document.getElementById('char-tag');
-      tag.style.left = (headScreen.x / dpr) + 'px';
-      tag.style.top = (headScreen.y / dpr) + 'px';
+
+      // Depth sort characters back-to-front on island
+      const sorted = [...state.ownedChars].sort((a, b) => {
+        const pa = project(a.x, 0, a.z);
+        const pb = project(b.x, 0, b.z);
+        return pa.zDepth - pb.zDepth;
+      });
+
+      sorted.forEach((item, idx) => {
+        const meta = ROSTER.find(r => r.id === item.charId) || ROSTER[0];
+        const baseP = project(item.x, 0.02, item.z);
+        const s = baseP.scale;
+        const bounce = Math.abs(Math.sin(t * 3.8 + idx)) * 0.06;
+
+        // Shadow
+        ctx.beginPath();
+        ctx.ellipse(baseP.x, baseP.y, s * 0.3, s * 0.15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.fill();
+
+        renderEntity(ctx, project, item.x, 0.02, item.z, 0.40, meta, bounce);
+
+        // Update floating tag position above each character
+        const headScreen = project(item.x, 1.18 + bounce, item.z);
+        const tag = document.getElementById('tag-' + item.uid);
+        if (tag) {
+          tag.style.left = (headScreen.x / dpr) + 'px';
+          tag.style.top = (headScreen.y / dpr) + 'px';
+        }
+      });
     }
 
     function drawShopPreview(t) {
@@ -686,13 +752,15 @@
         return {
           x: prevCanvas.width * 0.55 + rx * s,
           y: prevCanvas.height * 0.82 + (rz * 0.35 - y * 0.9) * s,
-          zDepth: rz
+          zDepth: rz,
+          scale: s
         };
       }
 
-      renderGLTFModel(pCtx, previewProject, 0, 0, 0, 0.62, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
+      renderEntity(pCtx, previewProject, 0, 0, 0, 0.62, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
     }
 
+    // Rotate 3D Shop Preview
     let rotatingPreview = false, prevLastX = 0;
     prevCanvas.addEventListener('pointerdown', (e) => { rotatingPreview = true; prevLastX = e.clientX; });
     window.addEventListener('pointermove', (e) => {
@@ -703,15 +771,27 @@
     });
     window.addEventListener('pointerup', () => rotatingPreview = false);
 
-    let draggingChar = false, rotatingIsland = false, lastX = 0;
+    // Drag Any Owned Character on Island OR Rotate Island
+    let draggedCharObj = null, rotatingIsland = false, lastX = 0;
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
       const px = (e.clientX - rect.left) * (canvas.width / rect.width);
       const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-      const charScreen = project(state.charPos.x, 0.35, state.charPos.z);
 
-      if (Math.hypot(px - charScreen.x, py - charScreen.y) < charScreen.scale * 0.65) {
-        draggingChar = true;
+      // Find closest character to touch point
+      let closest = null;
+      let minDist = Infinity;
+      state.ownedChars.forEach(item => {
+        const sc = project(item.x, 0.35, item.z);
+        const d = Math.hypot(px - sc.x, py - sc.y);
+        if (d < sc.scale * 0.55 && d < minDist) {
+          minDist = d;
+          closest = item;
+        }
+      });
+
+      if (closest) {
+        draggedCharObj = closest;
       } else {
         rotatingIsland = true;
         lastX = e.clientX;
@@ -719,45 +799,33 @@
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (draggingChar) {
+      if (draggedCharObj) {
         const rect = canvas.getBoundingClientRect();
         const px = (e.clientX - rect.left) * (canvas.width / rect.width);
         const py = (e.clientY - rect.top) * (canvas.height / rect.height);
-        const s = Math.min(canvas.width, canvas.height) * 0.22 * state.scale;
+        const s = Math.min(canvas.width, canvas.height) * 0.23 * state.scale;
         const dx = (px - canvas.width / 2) / s;
-        const dz = (py - canvas.height * 0.56) / (s * 0.52);
+        const dz = (py - canvas.height * 0.57) / (s * 0.54);
 
         const cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
         let wx = dx * cos - dz * sin;
         let wz = dx * sin + dz * cos;
         const dist = Math.hypot(wx, wz);
-        if (dist > 1.38) { wx = (wx / dist) * 1.38; wz = (wz / dist) * 1.38; }
-        state.charPos.x = wx;
-        state.charPos.z = wz;
-        checkBoost();
+        if (dist > 1.82) { wx = (wx / dist) * 1.82; wz = (wz / dist) * 1.82; }
+        draggedCharObj.x = wx;
+        draggedCharObj.z = wz;
+        syncAllEarnings();
       } else if (rotatingIsland) {
         state.yaw += (e.clientX - lastX) * 0.008;
         lastX = e.clientX;
       }
     });
 
-    window.addEventListener('pointerup', () => { draggingChar = false; rotatingIsland = false; });
-
-    function checkBoost() {
-      syncExactEarnings();
-      const d = Math.hypot(state.charPos.x - state.ringPos.x, state.charPos.z - state.ringPos.z);
-      const card = document.getElementById('boost-card');
-      if (d < 0.48) {
-        state.isBoosted = true;
-        card.classList.add('active');
-        document.getElementById('boost-status').innerText = '⚡ ×2 Income Boost Active';
-      } else {
-        state.isBoosted = false;
-        card.classList.remove('active');
-        document.getElementById('boost-status').innerText = '×2 Income Inactive';
-      }
-      persistState();
-    }
+    window.addEventListener('pointerup', () => {
+      if (draggedCharObj) persistState();
+      draggedCharObj = null;
+      rotatingIsland = false;
+    });
 
     function zoom(delta) { state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta)); }
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
@@ -770,8 +838,10 @@
       list.innerHTML = '';
 
       ROSTER.forEach(c => {
-        const displayPrice = isCampaignActive ? (c.price * 0.8) : c.price; // 20% New User Discount
+        const displayPrice = isCampaignActive ? (c.price * 0.8) : c.price;
         const monthlyEst = (c.daily * 30).toFixed(2);
+        const ownedCount = state.ownedChars.filter(o => o.charId === c.id).length;
+
         const div = document.createElement('div');
         div.className = 'k-card' + (state.selectedChar.id === c.id ? ' active-card' : '');
         div.style.background = c.bg;
@@ -780,7 +850,9 @@
             <div class="k-left">
               <div class="k-avatar">${c.icon}</div>
               <div>
-                <strong style="font-size:16px;">${c.name}</strong>${isCampaignActive ? '<span class="k-badge">-20% OFF</span>' : ''}
+                <strong style="font-size:16px;">${c.name}</strong>
+                ${isCampaignActive ? '<span class="k-badge">-20% OFF</span>' : ''}
+                ${ownedCount > 0 ? `<span class="owned-badge">Owned: ${ownedCount}</span>` : ''}
                 <div class="k-stats">
                   Daily: <strong>${c.daily.toFixed(2)} USDT</strong><br>
                   Monthly: <strong>${monthlyEst} USDT</strong>
@@ -807,7 +879,8 @@
     }
 
     function changeQty(delta) {
-      state.qty = Math.max(1, Math.min(10, state.qty + delta));
+      const freeSlots = MAX_SLOTS - state.ownedChars.length;
+      state.qty = Math.max(1, Math.min(Math.max(1, freeSlots), state.qty + delta));
       updateShopFooter();
     }
 
@@ -820,19 +893,39 @@
       document.getElementById('prev-name').innerText = state.selectedChar.name;
       document.getElementById('qty-val').innerText = state.qty;
       document.getElementById('shop-bal').innerText = state.balance.toFixed(4) + ' USDT';
-      document.getElementById('buy-btn').innerText = `Buy for ${total} USDT`;
+      document.getElementById('slot-count').innerText = `${state.ownedChars.length} / ${MAX_SLOTS}`;
+      document.getElementById('buy-btn').innerText = `Buy ${state.qty}x for ${total} USDT`;
     }
 
     function purchaseChar() {
+      if (state.ownedChars.length + state.qty > MAX_SLOTS) {
+        alert(`Island limit reached (Max ${MAX_SLOTS} characters)!`);
+        return;
+      }
       const isCampaignActive = Date.now() < state.campaignEndMs;
       const unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
       const totalCost = unitPrice * state.qty;
 
       if (state.balance >= totalCost) {
-        syncExactEarnings();
+        syncAllEarnings();
         state.balance -= totalCost;
-        state.activeChar = state.selectedChar;
+
+        // Place each newly bought character at a free spot on the island
+        for (let i = 0; i < state.qty; i++) {
+          const angle = ((state.ownedChars.length) / MAX_SLOTS) * Math.PI * 2;
+          const rx = Math.cos(angle) * 0.85;
+          const rz = Math.sin(angle) * 0.85;
+          state.ownedChars.push({
+            uid: 'c_' + Date.now() + '_' + i,
+            charId: state.selectedChar.id,
+            x: rx,
+            z: rz,
+            mined: 0
+          });
+        }
+
         document.getElementById('balance').innerText = state.balance.toFixed(4);
+        rebuildFloatingTags();
         persistState();
         closeModals();
       } else {
@@ -911,7 +1004,8 @@
     }
 
     document.getElementById('balance').innerText = state.balance.toFixed(4);
-    checkBoost();
+    rebuildFloatingTags();
+    syncAllEarnings();
 
     let startTime = performance.now();
     function loop(now) {
@@ -919,9 +1013,9 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawFrostIsland();
-      drawFestiveTree(0.85, -0.85, t);
+      drawGitHubTree(1.15, -1.15);
       drawBoostRing(t);
-      drawArenaCharacter(t);
+      drawAllArenaCharacters(t);
       drawShopPreview(t);
 
       requestAnimationFrame(loop);
