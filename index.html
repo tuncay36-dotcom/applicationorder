@@ -98,24 +98,24 @@
     }
 
     .bottom-nav {
-      position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
-      display: flex; justify-content: center; gap: 10px;
+      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 20;
+      display: flex; justify-content: center; gap: 7px;
     }
     .nav-sq {
-      flex: 1; max-width: 86px; height: 62px; border-radius: 16px;
+      flex: 1; max-width: 78px; height: 62px; border-radius: 15px;
       background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(255,255,255,0.18);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: #cbd5e1; cursor: pointer; position: relative;
+      font-size: 11px; font-weight: 700; color: #cbd5e1; cursor: pointer; position: relative;
     }
     .nav-sq.active { border-color: #fbbf24; color: #fbbf24; }
-    .nav-sq span { font-size: 21px; margin-bottom: 2px; }
+    .nav-sq span { font-size: 20px; margin-bottom: 2px; }
     .promo-tag {
       position: absolute; top: -9px; background: #ef4444; color: #fff;
-      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
+      font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 8px;
     }
     .ref-badge {
       position: absolute; top: -9px; background: #38bdf8; color: #0f172a;
-      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px;
+      font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 8px;
     }
 
     .modal {
@@ -132,7 +132,7 @@
     .sheet-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
-    .sheet-header h3 { font-size: 20px; font-weight: 900; }
+    .sheet-header h3 { font-size: 19px; font-weight: 900; }
     .close-x {
       width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.12);
       display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; font-weight: bold;
@@ -200,7 +200,12 @@
     .buy-gold-btn {
       flex: 1; height: 48px; border: none; border-radius: 14px;
       background: linear-gradient(180deg, #fcd34d, #f59e0b);
-      color: #0f172a; font-weight: 900; font-size: 16px; cursor: pointer;
+      color: #0f172a; font-weight: 900; font-size: 15px; cursor: pointer;
+    }
+    .paid-green-btn {
+      width: 100%; height: 46px; border: none; border-radius: 14px;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #052e16; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 8px;
     }
 
     .wallet-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -232,6 +237,19 @@
     }
     .ref-stat-card strong { font-size: 24px; color: #fbbf24; display: block; }
     .ref-stat-card span { font-size: 12px; color: #94a3b8; font-weight: 700; }
+
+    /* Support Chat Box */
+    .chat-box {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 14px;
+      height: 240px; overflow-y: auto; padding: 12px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg-bubble {
+      padding: 9px 12px; border-radius: 12px; font-size: 13px; max-width: 85%; line-height: 1.4;
+    }
+    .msg-user { background: #1e3a5f; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .msg-admin { background: #334155; color: #fde047; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #fbbf24; }
+    .msg-sender { font-size: 10px; font-weight: 900; display: block; margin-bottom: 2px; opacity: 0.85; }
   </style>
 </head>
 <body>
@@ -275,8 +293,12 @@
       <span class="ref-badge" id="nav-ref-count">0</span>
       <span>👥</span>Invite
     </div>
+    <div class="nav-sq" onclick="openSupport()">
+      <span>💬</span>Support
+    </div>
   </div>
 
+  <!-- SHOP MODAL -->
   <div class="modal" id="shop-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -318,10 +340,11 @@
     </div>
   </div>
 
+  <!-- REFERRALS MODAL -->
   <div class="modal" id="ref-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
-        <h3>👥 Referral Program</h3>
+        <h3>👥 Referral & Welcome Rewards</h3>
         <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
@@ -336,8 +359,9 @@
         </div>
       </div>
 
-      <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">
-        Share your personal invite link. Every friend who joins increases your referral count and earns you <strong>0.10 USDT</strong> bonus!
+      <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px; line-height:1.45;">
+        • Friends who join with your link get <strong style="color:#4ade80;" id="ui-signup-bonus">0.50 USDT</strong> Signup Bonus!<br>
+        • You earn <strong style="color:#fbbf24;" id="ui-ref-reward">0.25 USDT</strong> for each invited friend!
       </div>
 
       <div class="addr-box" id="ref-link-display">Loading link...</div>
@@ -345,6 +369,29 @@
     </div>
   </div>
 
+  <!-- SUPPORT / COMPLAINT CHAT MODAL (Anonymous Admin Identity) -->
+  <div class="modal" id="support-modal" onclick="if(event.target===this) closeModals()">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>💬 Support & Complaints</h3>
+        <div class="close-x" onclick="closeModals()">✕</div>
+      </div>
+
+      <div class="chat-box" id="chat-messages">
+        <div class="msg-bubble msg-admin">
+          <span class="msg-sender">🛡️ Admin</span>
+          Welcome! Write your questions, payment issues, or feedback below.
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="chat-input" class="w-input" style="margin-top:0;" placeholder="Write message to Admin...">
+        <button class="buy-gold-btn" style="width:95px; height:46px;" onclick="sendSupportMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALLET MODAL -->
   <div class="modal" id="wallet-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
@@ -361,10 +408,11 @@
     </div>
   </div>
 
+  <!-- ADMIN PANEL MODAL -->
   <div class="modal" id="admin-modal" onclick="if(event.target===this) closeModals()">
     <div class="sheet">
       <div class="sheet-header">
-        <h3>⚙️ Admin Panel (@Tuncay3615)</h3>
+        <h3>⚙️ Admin Control Center</h3>
         <div class="close-x" onclick="closeModals()">✕</div>
       </div>
 
@@ -380,8 +428,20 @@
       <span class="admin-label">🟡 USDT (BEP20) Deposit Address:</span>
       <input type="text" id="adm-bep20" class="w-input">
 
-      <span class="admin-label">🎁 Gift Character Daily Rate (USDT/Day):</span>
-      <input type="number" step="0.01" id="adm-gift-rate" class="w-input">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
+        <div>
+          <span class="admin-label">Gift Daily:</span>
+          <input type="number" step="0.01" id="adm-gift-rate" class="w-input">
+        </div>
+        <div>
+          <span class="admin-label">Ref Reward:</span>
+          <input type="number" step="0.05" id="adm-ref-reward" class="w-input">
+        </div>
+        <div>
+          <span class="admin-label">Signup Bonus:</span>
+          <input type="number" step="0.05" id="adm-signup-bonus" class="w-input">
+        </div>
+      </div>
 
       <button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="saveAdminSettings()">Save Global Settings</button>
 
@@ -394,7 +454,12 @@
       </div>
 
       <div style="border-top:1px solid #334155; margin-top:14px; padding-top:10px;">
-        <span class="admin-label">Recent Withdrawal Requests (Firebase):</span>
+        <span class="admin-label">📥 Pending Crypto Deposits ("I Have Paid"):</span>
+        <div id="adm-deposit-list" style="font-size:12px; color:#cbd5e1; margin-top:6px;">Loading...</div>
+      </div>
+
+      <div style="border-top:1px solid #334155; margin-top:14px; padding-top:10px;">
+        <span class="admin-label">📤 All Users & Withdrawal Addresses:</span>
         <div id="adm-withdraw-list" style="font-size:12px; color:#cbd5e1; margin-top:6px;">Loading...</div>
       </div>
     </div>
@@ -416,10 +481,12 @@
 
     var tgUser = { id: '1001', username: '' };
     var startParam = '';
+    var isAdminUser = false;
 
     function checkAdminStatus() {
       var urlParams = new URLSearchParams(window.location.search);
       if ((tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) || urlParams.get('admin') === 'Tuncay3615') {
+        isAdminUser = true;
         document.getElementById('admin-btn').style.display = 'block';
       }
     }
@@ -451,23 +518,26 @@
       logoTaps++;
       if (logoTaps >= 5) {
         logoTaps = 0;
+        isAdminUser = true;
         document.getElementById('admin-btn').style.display = 'block';
         openAdmin();
       }
     };
 
-    var config = JSON.parse(localStorage.getItem('frostAdminConfig_v4')) || {
+    var config = JSON.parse(localStorage.getItem('frostAdminConfig_v5')) || {
       addresses: {
         'Bitcoin (BTC)': 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
         'USDT (TRC20)': 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
         'TON Network': 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ',
         'USDT (BEP20)': '0x71C7656EC7ab88b098defB751B7401B5f6d8976F'
       },
-      giftDailyRate: 0.05
+      giftDailyRate: 0.05,
+      refReward: 0.25,
+      signupBonus: 0.50
     };
 
     function saveConfigLocal() {
-      localStorage.setItem('frostAdminConfig_v4', JSON.stringify(config));
+      localStorage.setItem('frostAdminConfig_v5', JSON.stringify(config));
     }
 
     function loadGlobalConfigFromFirebase() {
@@ -477,6 +547,7 @@
           if (data && data.addresses) {
             config = data;
             saveConfigLocal();
+            updateRefUI();
           }
         })
         .catch(function() {});
@@ -507,7 +578,7 @@
 
     var MAX_SLOTS = 16;
     var THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    var saved = JSON.parse(localStorage.getItem('frostArenaProd_v4'));
+    var saved = JSON.parse(localStorage.getItem('frostArenaProd_v5'));
 
     if (!saved) {
       saved = {
@@ -517,11 +588,12 @@
         referrals: 0,
         refBonus: 0,
         referredBy: '',
+        withdrawAddress: '',
         ownedChars: [
           { uid: 'gift_1', charId: 'gift_spirit', x: 0.85, z: 0.65, mined: 0 }
         ]
       };
-      localStorage.setItem('frostArenaProd_v4', JSON.stringify(saved));
+      localStorage.setItem('frostArenaProd_v5', JSON.stringify(saved));
     }
 
     var state = {
@@ -531,6 +603,7 @@
       referrals: saved.referrals || 0,
       refBonus: saved.refBonus || 0,
       referredBy: saved.referredBy || '',
+      withdrawAddress: saved.withdrawAddress || '',
       ownedChars: saved.ownedChars,
       selectedChar: ROSTER[0],
       qty: 1,
@@ -542,13 +615,14 @@
     };
 
     function persistState() {
-      localStorage.setItem('frostArenaProd_v4', JSON.stringify({
+      localStorage.setItem('frostArenaProd_v5', JSON.stringify({
         balance: state.balance,
         lastTickMs: state.lastTickMs,
         campaignEndMs: state.campaignEndMs,
         referrals: state.referrals,
         refBonus: state.refBonus,
         referredBy: state.referredBy,
+        withdrawAddress: state.withdrawAddress,
         ownedChars: state.ownedChars
       }));
 
@@ -557,10 +631,11 @@
         fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json', {
           method: 'PATCH',
           body: JSON.stringify({
-            username: tgUser.username || '',
+            username: isAdminUser ? 'Admin' : (tgUser.first_name || 'Player_' + uid.slice(-4)),
             balance: state.balance,
             referrals: state.referrals,
             refBonus: state.refBonus,
+            withdrawAddress: state.withdrawAddress,
             updatedAt: Date.now()
           })
         }).catch(function() {});
@@ -572,41 +647,55 @@
       if (uid === '1001') return;
 
       var urlParams = new URLSearchParams(window.location.search);
-      var refId = startParam || urlParams.get('start') || '';
+      var refId = startParam || urlParams.get('start') || urlParams.get('startapp') || '';
 
       fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json')
         .then(function(r) { return r.json(); })
         .then(function(userData) {
           if (userData) {
+            if (typeof userData.balance === 'number' && userData.balance > state.balance) {
+              state.balance = userData.balance;
+              document.getElementById('balance').innerText = state.balance.toFixed(4);
+            }
             if (typeof userData.referrals === 'number') state.referrals = userData.referrals;
             if (typeof userData.refBonus === 'number') state.refBonus = userData.refBonus;
             updateRefUI();
           } else {
+            var bonusStart = (refId && refId !== uid) ? (config.signupBonus || 0.50) : 0;
+            if (bonusStart > 0) {
+              state.balance += bonusStart;
+              state.referredBy = refId;
+              document.getElementById('balance').innerText = state.balance.toFixed(4);
+              alert('Welcome! You received ' + bonusStart.toFixed(2) + ' USDT Signup Bonus!');
+            }
+            persistState();
+
             fetch(FB_URL + SLASH + 'users' + SLASH + uid + '.json', {
               method: 'PUT',
               body: JSON.stringify({
-                username: tgUser.username || '',
+                username: isAdminUser ? 'Admin' : (tgUser.first_name || 'Player_' + uid.slice(-4)),
                 balance: state.balance,
                 referrals: 0,
                 refBonus: 0,
                 referredBy: (refId && refId !== uid) ? refId : '',
+                withdrawAddress: '',
                 joinedAt: Date.now()
               })
             });
 
-            if (refId && refId !== uid && !state.referredBy) {
-              state.referredBy = refId;
-              persistState();
+            if (refId && refId !== uid) {
               fetch(FB_URL + SLASH + 'users' + SLASH + refId + '.json')
                 .then(function(r) { return r.json(); })
                 .then(function(inviter) {
                   if (inviter) {
-                    var newCount = (inviter.referrals || 0) + 1;
-                    var newBonus = (inviter.refBonus || 0) + 0.10;
-                    var newBal = (inviter.balance || 0) + 0.10;
+                    var reward = config.refReward || 0.25;
                     fetch(FB_URL + SLASH + 'users' + SLASH + refId + '.json', {
                       method: 'PATCH',
-                      body: JSON.stringify({ referrals: newCount, refBonus: newBonus, balance: newBal })
+                      body: JSON.stringify({
+                        referrals: (inviter.referrals || 0) + 1,
+                        refBonus: (inviter.refBonus || 0) + reward,
+                        balance: (inviter.balance || 0) + reward
+                      })
                     });
                   }
                 });
@@ -620,6 +709,10 @@
       document.getElementById('nav-ref-count').innerText = state.referrals;
       document.getElementById('ref-total-users').innerText = state.referrals;
       document.getElementById('ref-total-bonus').innerText = state.refBonus.toFixed(2) + ' USDT';
+      var sb = document.getElementById('ui-signup-bonus');
+      var rr = document.getElementById('ui-ref-reward');
+      if (sb) sb.innerText = (config.signupBonus || 0.50).toFixed(2) + ' USDT';
+      if (rr) rr.innerText = (config.refReward || 0.25).toFixed(2) + ' USDT';
     }
 
     function isCharInBoostZone(c) {
@@ -652,7 +745,6 @@
       });
 
       state.lastTickMs = now;
-
       document.getElementById('total-mined-big').innerText = totalMinedAll.toFixed(8);
       var box = document.getElementById('mega-claim-box');
       if (anyBoosted) {
@@ -706,10 +798,7 @@
         div.className = 'floating-tag';
         div.id = 'tag-' + item.uid;
         div.innerHTML = '<span class="green-dot"></span><span class="val-span">' + item.mined.toFixed(8) + '</span> USDT';
-        div.onclick = function(e) {
-          e.stopPropagation();
-          collectAllMined();
-        };
+        div.onclick = function(e) { e.stopPropagation(); collectAllMined(); };
         layer.appendChild(div);
       });
     }
@@ -770,7 +859,6 @@
       } catch (e) { console.error(e); }
       return modelCache[url];
     }
-
     loadGLTFModel('.' + SLASH + 'Wizard.gltf');
 
     function project(x, y, z) {
@@ -858,7 +946,6 @@
     function drawIslandTree(x, z) {
       var base = project(x, 0.02, z);
       var s = base.scale;
-
       ctx.beginPath();
       ctx.ellipse(base.x, base.y, s * 0.28, s * 0.13, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(0,0,0,0.32)';
@@ -871,7 +958,6 @@
       } else {
         ctx.fillStyle = '#4e342e';
         ctx.fillRect(base.x - s * 0.045, base.y - s * 0.22, s * 0.09, s * 0.22);
-
         var tiers = [
           { y: 0.18, w: 0.30, h: 0.38, c: '#15803d' },
           { y: 0.42, w: 0.23, h: 0.34, c: '#16a34a' },
@@ -924,13 +1010,10 @@
         var p0 = projFn(worldX + tri.v0[0] * modelScale, worldY + bounceY + tri.v0[1] * modelScale, worldZ + tri.v0[2] * modelScale);
         var p1 = projFn(worldX + tri.v1[0] * modelScale, worldY + bounceY + tri.v1[1] * modelScale, worldZ + tri.v1[2] * modelScale);
         var p2 = projFn(worldX + tri.v2[0] * modelScale, worldY + bounceY + tri.v2[1] * modelScale, worldZ + tri.v2[2] * modelScale);
-
         var cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
         if (cross > 0) continue;
-
         renderList.push({ p0: p0, p1: p1, p2: p2, avgZ: (p0.zDepth + p1.zDepth + p2.zDepth) / 3, n: tri.n, part: tri.part });
       }
-
       renderList.sort(function(a, b) { return a.avgZ - b.avgZ; });
 
       for (var i = 0; i < renderList.length; i++) {
@@ -957,11 +1040,8 @@
 
     function drawAllArenaCharacters(t) {
       var dpr = Math.min(window.devicePixelRatio, 2);
-
       var sorted = state.ownedChars.slice().sort(function(a, b) {
-        var pa = project(a.x, 0, a.z);
-        var pb = project(b.x, 0, b.z);
-        return pa.zDepth - pb.zDepth;
+        return project(a.x, 0, a.z).zDepth - project(b.x, 0, b.z).zDepth;
       });
 
       sorted.forEach(function(item, idx) {
@@ -1004,25 +1084,14 @@
         var rx = x * cos - z * sin;
         var rz = x * sin + z * cos;
         var s = 155;
-        return {
-          x: prevCanvas.width * 0.55 + rx * s,
-          y: prevCanvas.height * 0.82 + (rz * 0.35 - y * 0.9) * s,
-          zDepth: rz,
-          scale: s
-        };
+        return { x: prevCanvas.width * 0.55 + rx * s, y: prevCanvas.height * 0.82 + (rz * 0.35 - y * 0.9) * s, zDepth: rz, scale: s };
       }
-
       renderEntity(pCtx, previewProject, 0, 0, 0, 0.58, state.selectedChar, Math.abs(Math.sin(t * 3)) * 0.05);
     }
 
     var rotatingPreview = false, prevLastX = 0;
     prevCanvas.addEventListener('pointerdown', function(e) { rotatingPreview = true; prevLastX = e.clientX; });
-    window.addEventListener('pointermove', function(e) {
-      if (rotatingPreview) {
-        state.previewYaw += (e.clientX - prevLastX) * 0.015;
-        prevLastX = e.clientX;
-      }
-    });
+    window.addEventListener('pointermove', function(e) { if (rotatingPreview) { state.previewYaw += (e.clientX - prevLastX) * 0.015; prevLastX = e.clientX; } });
     window.addEventListener('pointerup', function() { rotatingPreview = false; });
 
     var draggedCharObj = null, rotatingIsland = false, lastX = 0;
@@ -1030,24 +1099,13 @@
       var rect = canvas.getBoundingClientRect();
       var px = (e.clientX - rect.left) * (canvas.width / rect.width);
       var py = (e.clientY - rect.top) * (canvas.height / rect.height);
-
-      var closest = null;
-      var minDist = Infinity;
+      var closest = null, minDist = Infinity;
       state.ownedChars.forEach(function(item) {
         var sc = project(item.x, 0.25, item.z);
         var d = Math.hypot(px - sc.x, py - sc.y);
-        if (d < sc.scale * 0.45 && d < minDist) {
-          minDist = d;
-          closest = item;
-        }
+        if (d < sc.scale * 0.45 && d < minDist) { minDist = d; closest = item; }
       });
-
-      if (closest) {
-        draggedCharObj = closest;
-      } else {
-        rotatingIsland = true;
-        lastX = e.clientX;
-      }
+      if (closest) { draggedCharObj = closest; } else { rotatingIsland = true; lastX = e.clientX; }
     });
 
     window.addEventListener('pointermove', function(e) {
@@ -1058,30 +1116,26 @@
         var s = Math.min(canvas.width, canvas.height) * 0.21 * state.scale;
         var dx = (px - canvas.width / 2) / s;
         var dz = (py - canvas.height * 0.58) / (s * 0.54);
-
         var cos = Math.cos(-state.yaw), sin = Math.sin(-state.yaw);
-        var wx = dx * cos - dz * sin;
-        var wz = dx * sin + dz * cos;
+        var wx = dx * cos - dz * sin, wz = dx * sin + dz * cos;
         var dist = Math.hypot(wx, wz);
         if (dist > 2.30) { wx = (wx / dist) * 2.30; wz = (wz / dist) * 2.30; }
-        draggedCharObj.x = wx;
-        draggedCharObj.z = wz;
+        draggedCharObj.x = wx; draggedCharObj.z = wz;
         syncAllEarnings();
       } else if (rotatingIsland) {
-        state.yaw += (e.clientX - lastX) * 0.008;
-        lastX = e.clientX;
+        state.yaw += (e.clientX - lastX) * 0.008; lastX = e.clientX;
       }
     });
 
     window.addEventListener('pointerup', function() {
       if (draggedCharObj) persistState();
-      draggedCharObj = null;
-      rotatingIsland = false;
+      draggedCharObj = null; rotatingIsland = false;
     });
 
     function zoom(delta) { state.scale = Math.max(0.7, Math.min(1.5, state.scale + delta)); }
     function resetCam() { state.scale = 1.0; state.yaw = 0.55; }
 
+    // --- REFERRAL SECTION ---
     function getMyInviteUrl() {
       var uid = (tgUser && tgUser.id) ? tgUser.id : '1001';
       return 'https:' + SLASH + SLASH + 't.me' + SLASH + BOT_USERNAME + '?start=' + uid;
@@ -1100,6 +1154,53 @@
       alert('Referral link copied:\n' + link);
     }
 
+    // --- SUPPORT / COMPLAINT CHAT (Admin Shows Only As "Admin", No Username) ---
+    function openSupport() {
+      closeModals();
+      document.getElementById('support-modal').classList.add('open');
+      loadChatMessages();
+    }
+
+    function loadChatMessages() {
+      fetch(FB_URL + SLASH + 'support_chat.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var box = document.getElementById('chat-messages');
+          var html = '<div class="msg-bubble msg-admin"><span class="msg-sender">🛡️ Admin</span>Welcome! Write your questions, payment issues, or feedback below.</div>';
+          if (data) {
+            Object.keys(data).forEach(function(k) {
+              var m = data[k];
+              var cls = m.isAdmin ? 'msg-admin' : 'msg-user';
+              var senderName = m.isAdmin ? '🛡️ Admin' : ('👤 ' + (m.senderLabel || 'Player'));
+              html += '<div class="msg-bubble ' + cls + '"><span class="msg-sender">' + senderName + '</span>' + m.text + '</div>';
+            });
+          }
+          box.innerHTML = html;
+          box.scrollTop = box.scrollHeight;
+        }).catch(function() {});
+    }
+
+    function sendSupportMessage() {
+      var input = document.getElementById('chat-input');
+      var txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+      var uid = String(tgUser.id || '1001');
+      var senderLabel = isAdminUser ? 'Admin' : ('Player #' + uid.slice(-4));
+
+      fetch(FB_URL + SLASH + 'support_chat.json', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: uid,
+          senderLabel: senderLabel,
+          isAdmin: isAdminUser,
+          text: txt,
+          time: Date.now()
+        })
+      }).then(function() { loadChatMessages(); });
+    }
+
+    // --- SHOP LOGIC ---
     function openShop() {
       closeModals();
       var isCampaignActive = Date.now() < state.campaignEndMs;
@@ -1110,7 +1211,6 @@
         var displayPrice = isCampaignActive ? (c.price * 0.8) : c.price;
         var monthlyEst = (c.daily * 30).toFixed(2);
         var ownedCount = state.ownedChars.filter(function(o) { return o.charId === c.id; }).length;
-
         var div = document.createElement('div');
         div.className = 'k-card' + (state.selectedChar.id === c.id ? ' active-card' : '');
         div.style.background = c.bg;
@@ -1121,29 +1221,13 @@
 
         div.innerHTML =
           '<div class="k-top">' +
-            '<div class="k-left">' +
-              '<div class="k-avatar">' + c.icon + '</div>' +
-              '<div>' +
-                '<strong style="font-size:15px;">' + c.name + '</strong>' + discountHtml + ownedHtml +
-                '<div class="k-stats">' +
-                  'Daily: <strong>' + c.daily.toFixed(2) + ' USDT</strong><br>' +
-                  'Monthly: <strong>' + monthlyEst + ' USDT</strong>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<strong style="font-size:15px; color:#fbbf24;">' + displayPrice.toFixed(2) + ' USDT</strong>' +
-              strikeHtml +
-            '</div>' +
+            '<div class="k-left"><div class="k-avatar">' + c.icon + '</div><div><strong style="font-size:15px;">' + c.name + '</strong>' + discountHtml + ownedHtml +
+            '<div class="k-stats">Daily: <strong>' + c.daily.toFixed(2) + ' USDT</strong><br>Monthly: <strong>' + monthlyEst + ' USDT</strong></div></div></div>' +
+            '<div style="text-align:right;"><strong style="font-size:15px; color:#fbbf24;">' + displayPrice.toFixed(2) + ' USDT</strong>' + strikeHtml + '</div>' +
           '</div>' +
           '<div class="k-stock">🛒 Limited Stock: ' + c.stock.toLocaleString('en-US') + ' left</div>';
 
-        div.onclick = function() {
-          state.selectedChar = c;
-          state.qty = 1;
-          updateShopFooter();
-          openShop();
-        };
+        div.onclick = function() { state.selectedChar = c; state.qty = 1; updateShopFooter(); openShop(); };
         list.appendChild(div);
       });
       updateShopFooter();
@@ -1160,7 +1244,6 @@
       var isCampaignActive = Date.now() < state.campaignEndMs;
       var unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
       var total = (unitPrice * state.qty).toFixed(2);
-
       document.getElementById('prev-role').innerText = state.selectedChar.role;
       document.getElementById('prev-name').innerText = state.selectedChar.name;
       document.getElementById('qty-val').innerText = state.qty;
@@ -1170,10 +1253,7 @@
     }
 
     function purchaseChar() {
-      if (state.ownedChars.length + state.qty > MAX_SLOTS) {
-        alert('Island limit reached (Max ' + MAX_SLOTS + ' characters)!');
-        return;
-      }
+      if (state.ownedChars.length + state.qty > MAX_SLOTS) { alert('Island limit reached (Max ' + MAX_SLOTS + ')!'); return; }
       var isCampaignActive = Date.now() < state.campaignEndMs;
       var unitPrice = isCampaignActive ? (state.selectedChar.price * 0.8) : state.selectedChar.price;
       var totalCost = unitPrice * state.qty;
@@ -1181,20 +1261,10 @@
       if (state.balance >= totalCost) {
         syncAllEarnings();
         state.balance -= totalCost;
-
         for (var i = 0; i < state.qty; i++) {
           var angle = ((state.ownedChars.length) / MAX_SLOTS) * Math.PI * 2;
-          var rx = Math.cos(angle) * 1.25;
-          var rz = Math.sin(angle) * 1.25;
-          state.ownedChars.push({
-            uid: 'c_' + Date.now() + '_' + i,
-            charId: state.selectedChar.id,
-            x: rx,
-            z: rz,
-            mined: 0
-          });
+          state.ownedChars.push({ uid: 'c_' + Date.now() + '_' + i, charId: state.selectedChar.id, x: Math.cos(angle) * 1.25, z: Math.sin(angle) * 1.25, mined: 0 });
         }
-
         document.getElementById('balance').innerText = state.balance.toFixed(4);
         rebuildFloatingTags();
         persistState();
@@ -1204,6 +1274,7 @@
       }
     }
 
+    // --- WALLET LOGIC ("I HAVE PAID" BUTTON + WITHDRAW) ---
     function openWallet(tab) {
       closeModals();
       loadGlobalConfigFromFirebase();
@@ -1233,47 +1304,63 @@
           '</div>' +
           '<input type="number" id="dep-amount" class="w-input" placeholder="Amount in USDT Value (Min: 10)" value="50">' +
           '<div class="addr-box" id="dep-addr">' + currentAddr + '</div>' +
-          '<button class="buy-gold-btn" style="width:100%; margin-top:6px;" onclick="confirmDeposit()">Copy ' + state.selectedNetwork + ' Address</button>';
+          '<button class="buy-gold-btn" style="width:100%;" onclick="confirmDeposit()">📋 Copy ' + state.selectedNetwork + ' Address</button>' +
+          '<button class="paid-green-btn" onclick="submitDepositClaim()">✅ I Have Paid (Notify Admin)</button>';
       } else {
         body.innerHTML =
           '<div style="font-size:14px; color:#cbd5e1; margin-bottom:6px;">Available Balance: <strong style="color:#4ade80;">' + state.balance.toFixed(4) + ' USDT</strong></div>' +
-          '<input type="text" id="wit-addr" class="w-input" placeholder="Enter your BTC / USDT / TON Address">' +
+          '<input type="text" id="wit-addr" class="w-input" value="' + state.withdrawAddress + '" placeholder="Enter your BTC / USDT / TON Address">' +
           '<input type="number" id="wit-amount" class="w-input" placeholder="Withdraw Amount (Min: 10 USDT)">' +
           '<button class="buy-gold-btn" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">Submit Withdrawal Request</button>';
       }
     }
 
-    function selectNet(netName) {
-      state.selectedNetwork = netName;
-      switchWalletTab('deposit');
-    }
+    function selectNet(netName) { state.selectedNetwork = netName; switchWalletTab('deposit'); }
 
     function confirmDeposit() {
       var addr = document.getElementById('dep-addr').innerText;
       navigator.clipboard.writeText(addr);
-      alert(state.selectedNetwork + ' address copied!\nSend funds to this address to credit your USDT balance.');
+      alert(state.selectedNetwork + ' address copied! After sending, click "I Have Paid".');
+    }
+
+    function submitDepositClaim() {
+      var amt = parseFloat(document.getElementById('dep-amount').value);
+      if (isNaN(amt) || amt < 5) { alert('Please enter a valid deposit amount (Min: 5 USDT).'); return; }
+      var uid = String(tgUser.id || '1001');
+
+      fetch(FB_URL + SLASH + 'deposits.json', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: uid,
+          playerLabel: 'Player #' + uid.slice(-4),
+          network: state.selectedNetwork,
+          amount: amt,
+          status: 'PENDING',
+          createdAt: new Date().toISOString()
+        })
+      }).then(function() {
+        alert('Payment notification sent! Admin will verify and credit ' + amt.toFixed(2) + ' USDT shortly.');
+        closeModals();
+      });
     }
 
     function submitWithdraw() {
       var addr = document.getElementById('wit-addr').value.trim();
       var amt = parseFloat(document.getElementById('wit-amount').value);
-      if (!addr || addr.length < 10) {
-        alert('Please enter a valid crypto wallet address.');
-        return;
-      }
-      if (isNaN(amt) || amt < 10 || amt > state.balance) {
-        alert('Invalid amount or insufficient USDT balance (Min: 10 USDT).');
-        return;
-      }
+      if (!addr || addr.length < 10) { alert('Please enter a valid crypto wallet address.'); return; }
+      if (isNaN(amt) || amt < 10 || amt > state.balance) { alert('Invalid amount or insufficient balance (Min: 10 USDT).'); return; }
+
       state.balance -= amt;
+      state.withdrawAddress = addr;
       document.getElementById('balance').innerText = state.balance.toFixed(4);
       persistState();
 
+      var uid = String(tgUser.id || '1001');
       fetch(FB_URL + SLASH + 'withdrawals.json', {
         method: 'POST',
         body: JSON.stringify({
-          userId: tgUser.id || '1001',
-          username: tgUser.username || 'User',
+          userId: uid,
+          playerLabel: 'Player #' + uid.slice(-4),
           address: addr,
           amount: amt,
           status: 'PENDING',
@@ -1285,6 +1372,7 @@
       closeModals();
     }
 
+    // --- ADMIN PANEL LOGIC ---
     function openAdmin() {
       closeModals();
       document.getElementById('adm-btc').value = config.addresses['Bitcoin (BTC)'];
@@ -1292,26 +1380,58 @@
       document.getElementById('adm-ton').value = config.addresses['TON Network'];
       document.getElementById('adm-bep20').value = config.addresses['USDT (BEP20)'];
       document.getElementById('adm-gift-rate').value = config.giftDailyRate;
+      document.getElementById('adm-ref-reward').value = config.refReward || 0.25;
+      document.getElementById('adm-signup-bonus').value = config.signupBonus || 0.50;
       document.getElementById('admin-modal').classList.add('open');
 
-      fetch(FB_URL + SLASH + 'withdrawals.json')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          var box = document.getElementById('adm-withdraw-list');
-          if (!data) {
-            box.innerText = 'No withdrawal requests yet.';
-            return;
-          }
-          var html = '';
-          Object.keys(data).reverse().forEach(function(key) {
-            var w = data[key];
-            html += '<div style="background:#0f172a; padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid #334155;">' +
-              '<strong>@' + (w.username || w.userId) + '</strong> — <span style="color:#fbbf24;">' + w.amount + ' USDT</span><br>' +
-              '<small style="word-break:break-all; color:#38bdf8;">' + w.address + '</small>' +
+      // Load Pending Deposits
+      fetch(FB_URL + SLASH + 'deposits.json').then(function(r) { return r.json(); }).then(function(data) {
+        var box = document.getElementById('adm-deposit-list');
+        if (!data) { box.innerText = 'No pending deposits.'; return; }
+        var html = '';
+        Object.keys(data).reverse().forEach(function(k) {
+          var d = data[k];
+          if (d.status === 'PENDING') {
+            html += '<div style="background:#0f172a; padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid #38bdf8;">' +
+              '<strong>' + d.playerLabel + '</strong> (' + d.network + ') — <span style="color:#4ade80;">' + d.amount + ' USDT</span><br>' +
+              '<button style="margin-top:5px; padding:5px 10px; background:#22c55e; border:none; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="approveDeposit(\'' + k + '\', \'' + d.userId + '\', ' + d.amount + ')">✅ Approve & Credit</button>' +
             '</div>';
-          });
-          box.innerHTML = html;
+          }
         });
+        box.innerHTML = html || 'No pending deposits.';
+      });
+
+      // Load All Users & Withdrawal Addresses
+      fetch(FB_URL + SLASH + 'users.json').then(function(r) { return r.json(); }).then(function(users) {
+        var box = document.getElementById('adm-withdraw-list');
+        if (!users) { box.innerText = 'No users yet.'; return; }
+        var html = '';
+        Object.keys(users).forEach(function(uid) {
+          var u = users[uid];
+          html += '<div style="background:#0f172a; padding:8px; border-radius:8px; margin-bottom:6px; border:1px solid #334155;">' +
+            '<strong>' + (u.username || uid) + '</strong> | Bal: <span style="color:#fbbf24;">' + (u.balance || 0).toFixed(2) + ' USDT</span> | Refs: ' + (u.referrals || 0) + '<br>' +
+            '<small style="color:#38bdf8; word-break:break-all;">Wallet: ' + (u.withdrawAddress || 'Not set yet') + '</small>' +
+          '</div>';
+        });
+        box.innerHTML = html;
+      });
+    }
+
+    function approveDeposit(depKey, targetUid, amount) {
+      fetch(FB_URL + SLASH + 'users' + SLASH + targetUid + '.json').then(function(r) { return r.json(); }).then(function(u) {
+        var newBal = ((u && u.balance) ? u.balance : 0) + amount;
+        fetch(FB_URL + SLASH + 'users' + SLASH + targetUid + '.json', {
+          method: 'PATCH',
+          body: JSON.stringify({ balance: newBal })
+        });
+        fetch(FB_URL + SLASH + 'deposits' + SLASH + depKey + '.json', {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'APPROVED' })
+        }).then(function() {
+          alert('Approved ' + amount + ' USDT for user ' + targetUid + '!');
+          openAdmin();
+        });
+      });
     }
 
     function saveAdminSettings() {
@@ -1319,20 +1439,16 @@
       config.addresses['USDT (TRC20)'] = document.getElementById('adm-trc20').value.trim();
       config.addresses['TON Network'] = document.getElementById('adm-ton').value.trim();
       config.addresses['USDT (BEP20)'] = document.getElementById('adm-bep20').value.trim();
-      var newRate = parseFloat(document.getElementById('adm-gift-rate').value);
-      if (!isNaN(newRate) && newRate >= 0) {
-        config.giftDailyRate = newRate;
-      }
+      config.giftDailyRate = parseFloat(document.getElementById('adm-gift-rate').value) || 0.05;
+      config.refReward = parseFloat(document.getElementById('adm-ref-reward').value) || 0.25;
+      config.signupBonus = parseFloat(document.getElementById('adm-signup-bonus').value) || 0.50;
       saveConfigLocal();
 
       fetch(FB_URL + SLASH + 'config.json', {
         method: 'PUT',
         body: JSON.stringify(config)
       }).then(function() {
-        alert('Global settings & crypto addresses saved to Firebase!');
-        closeModals();
-      }).catch(function() {
-        alert('Saved locally!');
+        alert('Global settings saved to Firebase!');
         closeModals();
       });
     }
@@ -1343,7 +1459,7 @@
         state.balance += addVal;
         document.getElementById('balance').innerText = state.balance.toFixed(4);
         persistState();
-        alert('Added ' + addVal.toFixed(2) + ' USDT to balance!');
+        alert('Added ' + addVal.toFixed(2) + ' USDT!');
         document.getElementById('adm-add-usdt').value = '';
       }
     }
@@ -1351,6 +1467,7 @@
     function closeModals() {
       document.getElementById('shop-modal').classList.remove('open');
       document.getElementById('ref-modal').classList.remove('open');
+      document.getElementById('support-modal').classList.remove('open');
       document.getElementById('wallet-modal').classList.remove('open');
       document.getElementById('admin-modal').classList.remove('open');
     }
