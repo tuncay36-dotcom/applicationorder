@@ -1554,23 +1554,33 @@
   setTimeout(showTicker, 1500);
   setInterval(showTicker, 30 * 60 * 1000);
 })();
- (function() {
-  if (typeof updateRefUI === 'function') {
-    const origUpdateRefUI = updateRefUI;
-    updateRefUI = function() {
-      origUpdateRefUI.apply(this, arguments);
-      document.querySelectorAll('input, div, span, p, code').forEach(el => {
-        if (el.children.length === 0 && el.textContent && el.textContent.includes('?start=')) {
-          el.textContent = el.textContent.replace('?start=', '?startapp=');
-        }
-        if (el.value && typeof el.value === 'string' && el.value.includes('?start=')) {
-          el.value = el.value.replace('?start=', '?startapp=');
-        }
-      });
+   (function() {
+  const fixReferralLinks = () => {
+    document.querySelectorAll('input, div, span, p, code').forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes('?start=')) {
+        el.textContent = el.textContent.replace(/\?start=/g, '/FrostArena3D?startapp=');
+      }
+      if (el.value && typeof el.value === 'string' && el.value.includes('?start=')) {
+        el.value = el.value.replace(/\?start=/g, '/FrostArena3D?startapp=');
+      }
+    });
+  };
+
+  fixReferralLinks();
+  const observer = new MutationObserver(fixReferralLinks);
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    const origWriteText = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = function(text) {
+      if (typeof text === 'string' && text.includes('?start=')) {
+        text = text.replace(/\?start=/g, '/FrostArena3D?startapp=');
+      }
+      return origWriteText(text);
     };
-    updateRefUI();
   }
-})();   
+})();
+ 
 </script>
 </body>
 </html>
