@@ -633,8 +633,6 @@
           body: JSON.stringify({
             username: isAdminUser ? 'Admin' : (tgUser.first_name || 'Player_' + uid.slice(-4)),
             balance: state.balance,
-            referrals: state.referrals,
-            refBonus: state.refBonus,
             withdrawAddress: state.withdrawAddress,
             updatedAt: Date.now()
           })
