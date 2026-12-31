@@ -1724,6 +1724,126 @@
     };
   }
 })();
+// --- KULLANICI KARTLARININ YANINA ENGELLE & ENGEL KALDIR BUTONU EKLEME (EN ALTA EKLEYİN) ---
+(function() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : null;
+    const currentUserName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username) : null;
+
+    // 1. Engelli Kullanıcı Kontrolü (Hem ID hem İsim üzerinden kontrol eder)
+    function lockScreen() {
+        document.body.innerHTML = "<div style='display:flex;justify-content:center;align-items:center;height:100vh;background:#0f172a;color:#ef4444;font-family:sans-serif;text-align:center;padding:20px;'><h2>🚫 Hesabınız yönetici tarafından engellendi.</h2></div>";
+    }
+
+    if (typeof firebase !== 'undefined') {
+        if (typeof firebase.database === 'function') {
+            firebase.database().ref('banned_users').on('value', function(snap) {
+                const bans = snap.val() || {};
+                if ((currentUserId && bans[currentUserId]) || (currentUserName && bans[currentUserName])) {
+                    lockScreen();
+                }
+            });
+        } else if (typeof firebase.firestore === 'function') {
+            firebase.firestore().collection('banned_users').onSnapshot(function(snap) {
+                snap.forEach(function(doc) {
+                    if (doc.data().banned === true && (doc.id === currentUserId || doc.id === currentUserName)) {
+                        lockScreen();
+                    }
+                });
+            });
+        }
+    }
+
+    // 2. Listedeki Her Kullanıcının Yanına "Engelle" ve "Engel Kaldır" Butonları Ekle
+    setInterval(function() {
+        // İçinde "| Bal:" ve "Wallet:" geçen kullanıcı kartlarını yakala
+        const allDivs = document.querySelectorAll('div');
+        allDivs.forEach(function(card) {
+            if (
+                card.innerText &&
+                card.innerText.includes('| Bal:') &&
+                card.innerText.includes('Wallet:') &&
+                card.children.length <= 4 &&
+                !card.querySelector('.user-ban-actions')
+            ) {
+                // Kartın en başındaki kullanıcı adını al (Örn: "mohammad")
+                const rawText = card.innerText.split('| Bal:')[0].trim();
+                const userName = rawText.replace(/[^\w\s\u0400-\u04FFçğıöşüÇĞIİÖŞÜ.-]/g, '').trim();
+                if (!userName) return;
+
+                // Buton kutusu oluştur
+                const btnWrap = document.createElement('div');
+                btnWrap.className = 'user-ban-actions';
+                btnWrap.style.cssText = "display:flex; gap:6px; margin-top:8px;";
+
+                // Engelle Butonu
+                const banBtn = document.createElement('button');
+                banBtn.innerText = "🚫 Engelle";
+                banBtn.style.cssText = "background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;";
+                banBtn.onclick = function(e) {
+                    e.stopPropagation();
+                    if (!confirm(userName + " adlı kullanıcıyı engellemek istiyor musunuz?")) return;
+                    saveBanStatus(userName, true);
+                };
+
+                // Engel Kaldır Butonu
+                const unbanBtn = document.createElement('button');
+                unbanBtn.innerText = "✅ Engel Kaldır";
+                unbanBtn.style.cssText = "background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;";
+                unbanBtn.onclick = function(e) {
+                    e.stopPropagation();
+                    if (!confirm(userName + " adlı kullanıcının engelini kaldırmak istiyor musunuz?")) return;
+                    saveBanStatus(userName, false);
+                };
+
+                btnWrap.appendChild(banBtn);
+                btnWrap.appendChild(unbanBtn);
+                card.appendChild(btnWrap);
+            }
+        });
+    }, 1000);
+
+    // 3. Firebase'e Kaydetme / Silme Fonksiyonu (Hem isim hem varsa gerçek ID'yi bulup engeller)
+    function saveBanStatus(targetName, isBan) {
+        if (typeof firebase === 'undefined') return alert("Firebase bulunamadı!");
+
+        if (typeof firebase.database === 'function') {
+            const db = firebase.database();
+            // Önce isim olarak kaydet/sil
+            if (isBan) db.ref('banned_users/' + targetName).set(true);
+            else db.ref('banned_users/' + targetName).remove();
+
+            // Ayrıca users tablosundan kullanıcının gerçek Telegram ID'sini bul ve onu da engelle/kaldır
+            db.ref('users').once('value', function(snap) {
+                const users = snap.val() || {};
+                Object.keys(users).forEach(function(uid) {
+                    const u = users[uid];
+                    const nameMatch = (u.name === targetName || u.first_name === targetName || u.username === targetName);
+                    if (nameMatch) {
+                        if (isBan) db.ref('banned_users/' + uid).set(true);
+                        else db.ref('banned_users/' + uid).remove();
+                    }
+                });
+                alert(isBan ? ("🚫 " + targetName + " engellendi!") : ("✅ " + targetName + " engeli kaldırıldı!"));
+            });
+        } else if (typeof firebase.firestore === 'function') {
+            const fs = firebase.firestore();
+            if (isBan) fs.collection('banned_users').doc(targetName).set({ banned: true });
+            else fs.collection('banned_users').doc(targetName).delete();
+
+            fs.collection('users').get().then(function(snap) {
+                snap.forEach(function(doc) {
+                    const u = doc.data();
+                    if (u.name === targetName || u.first_name === targetName || u.username === targetName) {
+                        if (isBan) fs.collection('banned_users').doc(doc.id).set({ banned: true });
+                        else fs.collection('banned_users').doc(doc.id).delete();
+                    }
+                });
+                alert(isBan ? ("🚫 " + targetName + " engellendi!") : ("✅ " + targetName + " engeli kaldırıldı!"));
+            });
+        }
+    }
+})();
 
 </script>
 </body>
