@@ -1672,6 +1672,58 @@
   moveBlackPlatform();
   setInterval(moveBlackPlatform, 10000);
 })();
+// === ADMIN PANELİ ŞİFRE KORUMASI (ŞİFRE: 2019) ===
+(function() {
+  var ADMIN_PASS = "2019";
+  var adminUnlocked = false;
+  var customTaps = 0;
+
+  // Varsayılan Admin butonunu başta gizle
+  var adminBtn = document.getElementById('admin-btn');
+  if (adminBtn) adminBtn.style.display = 'none';
+
+  // Logoya 5 kez tıklama olayını şifreli hale getir
+  var brandLogo = document.getElementById('brand-logo');
+  if (brandLogo) {
+    brandLogo.onclick = function() {
+      customTaps++;
+      if (customTaps >= 5) {
+        customTaps = 0;
+        if (adminUnlocked) {
+          if (typeof openAdmin === 'function') openAdmin();
+          return;
+        }
+        var entered = prompt("Admin Şifresini Girin:");
+        if (entered === ADMIN_PASS) {
+          adminUnlocked = true;
+          if (typeof isAdminUser !== 'undefined') isAdminUser = true;
+          if (adminBtn) adminBtn.style.display = 'block';
+          if (typeof openAdmin === 'function') openAdmin();
+        } else if (entered !== null) {
+          alert("Hatalı şifre!");
+        }
+      }
+    };
+  }
+
+  // openAdmin fonksiyonunu doğrudan çağırmaya karşı da kilitle
+  if (typeof openAdmin === 'function') {
+    var originalOpenAdmin = openAdmin;
+    window.openAdmin = function() {
+      if (!adminUnlocked) {
+        var entered = prompt("Admin Şifresini Girin:");
+        if (entered !== ADMIN_PASS) {
+          if (entered !== null) alert("Hatalı şifre!");
+          return;
+        }
+        adminUnlocked = true;
+        if (typeof isAdminUser !== 'undefined') isAdminUser = true;
+        if (adminBtn) adminBtn.style.display = 'block';
+      }
+      originalOpenAdmin.apply(this, arguments);
+    };
+  }
+})();
 
 </script>
 </body>
