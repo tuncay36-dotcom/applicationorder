@@ -1640,6 +1640,38 @@
       if (refCheckAttempts > 20) clearInterval(ensureReferralProcessed);
     }, 500);
   })();
+// === X2 SİYAH PLATFORM 3 SAATTE BİR KENAR HİZASINDA YER DEĞİŞTİRME ===
+(function() {
+  var THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+  
+  // Ekran görüntüsündeki gibi ada kenar çizgilerinin hemen içindeki noktalar
+  var EDGE_SPOTS = [
+    { x: -1.15, z: -0.65 },
+    { x:  1.15, z: -0.65 },
+    { x:  0.00, z:  1.30 },
+    { x: -1.15, z:  0.65 },
+    { x:  1.15, z:  0.65 },
+    { x:  0.00, z: -1.30 }
+  ];
+
+  function moveBlackPlatform() {
+    if (typeof state === 'undefined' || !state.ringPos) return;
+    
+    var slotIndex = Math.floor(Date.now() / THREE_HOURS_MS) % EDGE_SPOTS.length;
+    var target = EDGE_SPOTS[slotIndex];
+
+    if (state.ringPos.x !== target.x || state.ringPos.z !== target.z) {
+      state.ringPos.x = target.x;
+      state.ringPos.z = target.z;
+      if (typeof persistState === 'function') {
+        persistState();
+      }
+    }
+  }
+
+  moveBlackPlatform();
+  setInterval(moveBlackPlatform, 10000);
+})();
 
 </script>
 </body>
